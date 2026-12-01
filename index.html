@@ -114,6 +114,15 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
     <!-- 下の一覧は、JavaScriptが動かない環境（検索エンジンなど）向けの控え。
          ページを開くと、スクリプトの GAMES から作った一覧にそのまま置きかわる。
          ゲームを追加したら、ここにも同じカードを1枚足しておく。 -->
+    <a class="game" href="namae-de-ikura/">
+      <img class="thumb" src="namae-de-ikura/og.png" alt="その絵、名前でいくらになる？の画面" loading="lazy" width="1200" height="630">
+      <div class="info">
+        <span class="badge">NEW</span>
+        <h2>その絵、名前でいくらになる？</h2>
+        <p>値段の9割は名前で決まる。下手な絵でも、題名しだいで億の名画に。値段が上がるほど額縁と会場が豪華になり、1億を超えると美術館でライトアップ。</p>
+        <div class="meta"><span class="tag">3D</span><span class="tag">落書き</span><span class="tag">1分で遊べる</span><span class="date">2026.12.02</span></div>
+      </div>
+    </a>
     <a class="game" href="gunya-charger/">
       <img class="thumb" src="gunya-charger/og.png" alt="ぐにゃぐにゃ充電器、何秒で刺さる？の画面" loading="lazy" width="1200" height="630">
       <div class="info">
@@ -231,6 +240,13 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 /* ゲームを足すときは、ここに1件追加するだけ。
    slug = GitHubのフォルダ名 / thumb は省略するとそのフォルダの og.png を使う（og.jpg なら thumb: "og.jpg"） */
 const GAMES = [
+  {
+    slug: "namae-de-ikura",
+    title: "その絵、名前でいくらになる？",
+    desc: "値段の9割は名前で決まる。下手な絵でも、題名しだいで億の名画に。値段が上がるほど額縁と会場が豪華になり、1億を超えると美術館でライトアップ。",
+    tags: ["3D", "落書き", "1分で遊べる"],
+    date: "2026-12-02"
+  },
   {
     slug: "gunya-charger",
     title: "ぐにゃぐにゃ充電器、何秒で刺さる？",
