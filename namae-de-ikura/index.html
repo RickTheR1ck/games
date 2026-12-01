@@ -1560,12 +1560,15 @@ function makeShareCanvas(){
 }
 $('shareImg').addEventListener('click',async()=>{
   SE.click();let c;try{c=makeShareCanvas();}catch(e){return;}
-  c.toBlob(async blob=>{
-    if(!blob)return;const file=new File([blob],SLUG+'.png',{type:'image/png'});
-    const inapp=document.body.classList.contains('inapp');
-    if(!inapp&&navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],text:shareText()+'\nhttps://rickther1ck.com/'+SLUG+'/'});return;}catch(e){if(e&&e.name==='AbortError')return;}}
-    const url=URL.createObjectURL(blob);$('imgViewImg').src=url;$('imgView').classList.add('on');
-  },'image/png');
+  let blob=null;
+  try{
+    blob=await new Promise(r=>c.toBlob(r,'image/png'));
+    const file=new File([blob],SLUG+'.png',{type:'image/png'});
+    // 金太郎あめと同じ：使える環境ではOSの共有メニューを開く（Xなどのアプリ内ブラウザは除く）
+    if(!document.body.classList.contains('inapp')&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text:shareText()+'\nhttps://rickther1ck.com/'+SLUG+'/'});return;}
+  }catch(err){if(err&&err.name==='AbortError')return;}
+  // 共有メニューが使えないときは、画像を表示して保存してもらう
+  if(!blob)return;const url=URL.createObjectURL(blob);$('imgViewImg').src=url;$('imgView').classList.add('on');
 });
 ['pointerdown','pointerup','touchstart','touchend','click'].forEach(ev=>$('imgView').addEventListener(ev,e=>e.stopPropagation()));
 
@@ -1600,5 +1603,22 @@ if(REC){
   },800);
 }
 </script>
+<!-- rk-site-nav:start -->
+<nav id="rkSiteNav" aria-label="サイトメニュー"><a href="https://rickther1ck.com/">← ゲーム一覧</a><a href="https://rickther1ck.com/namae-de-ikura/asobikata/">遊び方・コツ</a></nav>
+<style>
+#rkSiteNav{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:2147483000;display:flex;gap:4px;pointer-events:auto;}
+#rkSiteNav a{font:700 11px/1 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#fff;background:rgba(20,20,20,.55);padding:6px 9px;border-radius:999px;text-decoration:none;-webkit-tap-highlight-color:transparent;letter-spacing:.02em;white-space:nowrap}
+#rkSiteNav a:hover{background:rgba(20,20,20,.8)}
+@media print{#rkSiteNav{display:none}}
+</style>
+<script>
+/* ゲーム側の「画面をさわったら操作する」処理に、このメニューのタップが取られないようにする */
+(function(){var n=document.getElementById('rkSiteNav');if(!n)return;
+['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown'].forEach(function(t){n.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
+n.addEventListener('touchend',function(e){var a=e.target.closest('a');if(a)location.href=a.href;});
+if(location.protocol==='file:')n.querySelectorAll('a').forEach(function(a){a.href=a.href.replace('https://rickther1ck.com/','../').replace(/\/$/,'/index.html');});
+})();
+</script>
+<!-- rk-site-nav:end -->
 </body>
 </html>

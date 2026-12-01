@@ -81,6 +81,13 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 .foot-nav a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
 .foot-nav a:hover{color:var(--pop)}
 @media (prefers-reduced-motion:reduce){.game{transition:none}}
+
+/* ヘッダーのメニュー（全ページ共通） */
+.site-nav{display:flex;flex-wrap:wrap;gap:8px}
+.site-nav a{font:900 13px var(--body);text-decoration:none;padding:6px 14px;border:3px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--line)}
+.site-nav a:hover{background:var(--pop);color:#fff}
+.site-nav a[aria-current="page"]{background:var(--ink);color:var(--ground)}
+.site-nav{width:100%}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6925940726454699"
      crossorigin="anonymous"></script>
@@ -96,6 +103,12 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
       <h1>リックザリック<small>ゲーム置き場</small></h1>
     </a>
     <p class="lead">ブラウザですぐ遊べる、くだらないゲームを作っています。登録もインストールもいりません。</p>
+    <nav class="site-nav" aria-label="メニュー">
+      <a href="" aria-current="page">ゲーム一覧</a>
+      <a href="asobikata/">遊び方ガイド</a>
+      <a href="about/">このサイトについて</a>
+      <a href="contact/">お問い合わせ</a>
+    </nav>
   </header>
 
   <div class="bar">
@@ -226,6 +239,7 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 
   <footer>
     <nav class="foot-nav" aria-label="サイト情報">
+      <a href="asobikata/">遊び方ガイド</a>
       <a href="about/">このサイトについて</a>
       <a href="privacy/">プライバシーポリシー</a>
       <a href="streaming/">配信・動画のガイドライン</a>

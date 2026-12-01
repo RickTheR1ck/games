@@ -65,3 +65,11 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
   .doc th{white-space:normal}
 }
 @media (prefers-reduced-motion:reduce){.back{transition:none}}
+
+/* ヘッダーのメニュー（全ページ共通） */
+.site-nav{display:flex;flex-wrap:wrap;gap:8px}
+.site-nav a{font:900 13px var(--body);text-decoration:none;padding:6px 14px;border:3px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--line)}
+.site-nav a:hover{background:var(--pop);color:#fff}
+.site-nav a[aria-current="page"]{background:var(--ink);color:var(--ground)}
+.crumb{margin:-8px 0 0;font-size:13px;font-weight:700;color:var(--sub)}
+.crumb a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}

@@ -608,5 +608,22 @@ c.addEventListener('click',close);
 ['keydown','keyup','keypress'].forEach(t=>addEventListener(t,e=>{if(m.classList.contains('rhow-hide'))return;e.stopImmediatePropagation();if(t==='keydown'&&e.key==='Escape'){e.preventDefault();close();}},true));
 })();
 </script>
+<!-- rk-site-nav:start -->
+<nav id="rkSiteNav" aria-label="サイトメニュー"><a href="https://rickther1ck.com/">← ゲーム一覧</a><a href="https://rickther1ck.com/trick-or-roulette/asobikata/">遊び方・コツ</a></nav>
+<style>
+#rkSiteNav{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:2147483000;display:flex;gap:4px;pointer-events:auto;}
+#rkSiteNav a{font:700 11px/1 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#fff;background:rgba(20,20,20,.55);padding:6px 9px;border-radius:999px;text-decoration:none;-webkit-tap-highlight-color:transparent;letter-spacing:.02em;white-space:nowrap}
+#rkSiteNav a:hover{background:rgba(20,20,20,.8)}
+@media print{#rkSiteNav{display:none}}
+</style>
+<script>
+/* ゲーム側の「画面をさわったら操作する」処理に、このメニューのタップが取られないようにする */
+(function(){var n=document.getElementById('rkSiteNav');if(!n)return;
+['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown'].forEach(function(t){n.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
+n.addEventListener('touchend',function(e){var a=e.target.closest('a');if(a)location.href=a.href;});
+if(location.protocol==='file:')n.querySelectorAll('a').forEach(function(a){a.href=a.href.replace('https://rickther1ck.com/','../').replace(/\/$/,'/index.html');});
+})();
+</script>
+<!-- rk-site-nav:end -->
 </body>
 </html>
