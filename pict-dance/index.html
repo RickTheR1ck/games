@@ -1812,6 +1812,11 @@ c.addEventListener('click',close);
 (function(){var n=document.getElementById('rkSiteNav');if(!n)return;
 ['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown'].forEach(function(t){n.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
 n.addEventListener('touchend',function(e){var a=e.target.closest('a');if(a)location.href=a.href;});
+/* ほかのボタンと重なったら、左上に逃げる。どちらも重なるときは一時的に隠す */
+var pos=0;function hit(){var r=n.getBoundingClientRect();var els=document.querySelectorAll('button,a,input,select,[role=button]');for(var i=0;i<els.length;i++){var e=els[i];if(n.contains(e))continue;var b=e.getBoundingClientRect();if(!b.width||!b.height)continue;if(b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top){var s=getComputedStyle(e);if(s.visibility!=='hidden'&&+s.opacity>0.05)return true;}}return false;}
+function place(p){pos=p;n.style.visibility='';n.style.top=p===1?'calc(env(safe-area-inset-top) + 8px)':'';n.style.bottom=p===1?'auto':'';}
+function check(){place(0);if(!hit())return;place(1);if(!hit())return;place(0);n.style.visibility='hidden';}
+setInterval(check,400);addEventListener('resize',check);setTimeout(check,50);
 if(location.protocol==='file:')n.querySelectorAll('a').forEach(function(a){a.href=a.href.replace('https://rickther1ck.com/','../').replace(/\/$/,'/index.html');});
 })();
 </script>
