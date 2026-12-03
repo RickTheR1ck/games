@@ -50,6 +50,9 @@ button{font-family:inherit;cursor:pointer;border:none}
 .tools{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;align-items:center;max-width:520px}
 .col{width:32px;height:32px;border-radius:50%;border:3px solid #2a2530;box-shadow:0 0 0 2px #6a6274}
 .col.sel{box-shadow:0 0 0 3px var(--gold2);transform:scale(1.1)}
+.col.custom{position:relative;overflow:hidden;cursor:pointer;background:conic-gradient(#f33,#fd3,#3c5,#3cf,#36f,#a4f,#f6b,#f33)}
+.col.custom.picked{background:radial-gradient(circle,var(--cc,#ff7f50) 0 45%,transparent 47%),conic-gradient(#f33,#fd3,#3c5,#3cf,#36f,#a4f,#f6b,#f33)}
+.col.custom input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0;padding:0}
 .col.eraser{background:#fff!important;font-size:18px}
 .sz{width:42px;height:36px;border-radius:10px;background:#3a3542;display:flex;align-items:center;justify-content:center}
 .sz i{display:block;background:#fff;border-radius:50%}
@@ -131,6 +134,27 @@ body.inapp #sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 #imgView p{margin:0;font-size:14px;color:#ddd}
 #err{position:fixed;inset:auto 10px 10px 10px;background:#a22;color:#fff;padding:10px;border-radius:8px;display:none;z-index:99;font-size:13px}
 /* how-to */
+#rzukan{position:fixed;inset:0;z-index:70;background:rgba(10,8,14,.8);display:none;align-items:center;justify-content:center;padding:14px;touch-action:pan-y}
+#rzukan.on{display:flex}
+#rzukan .box{width:min(100%,560px);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:#1c1822;color:#f1e9f7;border-radius:14px;border:3px solid #c99a3a;box-shadow:0 0 0 3px #5b3f10,0 10px 40px rgba(0,0,0,.6)}
+#rzukan .body{overflow-y:auto;padding:16px;touch-action:pan-y}
+#rzukan h2{margin:0;font-size:22px;color:#ffdf8a;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+#rzukan h3{margin:16px 0 8px;font-size:15px;color:#e9c46a;border-bottom:1px solid #3b3345;padding-bottom:4px}
+#rzukan h3 span{font-size:12px;color:#b9aec6;margin-left:6px}
+#rzukan .zsub{margin:4px 0 0;font-size:12px;color:#b9aec6}
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.zcard{background:#2a2432;border:1px solid #4a4155;border-radius:10px;padding:8px 10px;min-height:74px}
+.zcard.got{background:linear-gradient(135deg,#3c2c10,#2a2432);border-color:#c99a3a}
+.zcard b{display:block;font-size:14px;color:#ffe29a}
+.zcard.no b{color:#8d8299}
+.zcard small{display:block;font-size:11px;color:#cbbfd8;line-height:1.5;margin-top:3px}
+.zrow{display:flex;justify-content:space-between;gap:8px;padding:6px 8px;border-bottom:1px dashed #3b3345;font-size:13px}
+.zrow.no{color:#6f667a}
+.zrow .p{color:#ffdf8a;white-space:nowrap}
+.zrow .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbbfd8;font-size:12px}
+.zempty{font-size:12px;color:#8d8299}
+#rzukan .foot{padding:10px;border-top:1px solid #3b3345;text-align:center}
+#rzClose{background:#c99a3a;color:#1c1822;font-weight:800;padding:10px 30px;border-radius:10px;font-size:15px}
 #rhow{position:fixed;inset:0;z-index:70;background:rgba(10,8,14,.78);display:none;align-items:center;justify-content:center;padding:14px;touch-action:pan-y}
 #rhow.on{display:flex}
 #rhow .box{width:min(100%,520px);max-height:88vh;max-height:88dvh;display:flex;flex-direction:column;background:#fbf8f1;color:#2a2230;border-radius:14px;border:4px solid #b8862f;box-shadow:0 0 0 3px #6b4a12}
@@ -179,7 +203,7 @@ body.inapp #sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
   <div class="tcap serif">題名『黄昏の沈黙（1889）』</div>
   <div class="tstart">タップで描きはじめる</div>
   <div class="tmeta" id="tmeta"></div>
-  <button class="howbtn" data-how>❓ 遊び方・コツ</button>
+  <div class="row"><button class="howbtn" data-zukan>📖 鑑定図鑑</button><button class="howbtn" data-how>❓ 遊び方・コツ</button></div>
 </div>
 
 <!-- お絵描き -->
@@ -239,7 +263,7 @@ body.inapp #sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
       <button class="btn sub sm" id="shareX">𝕏 でポスト</button>
       <button class="btn sub sm" id="look">👁 じっくり見る</button>
     </div>
-    <div class="row"><button class="howbtn" data-how>❓ 遊び方・コツ</button></div>
+    <div class="row"><button class="howbtn" data-zukan>📖 鑑定図鑑</button><button class="howbtn" data-how>❓ 遊び方・コツ</button></div>
     <div class="others">
       <div class="k">ほかのゲームも遊ぶ</div>
       <div class="ocards">
@@ -304,6 +328,21 @@ body.inapp #sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
   </div>
 </div>
 
+<div id="rzukan" role="dialog" aria-modal="true" aria-labelledby="rzT">
+  <div class="box">
+    <div class="body">
+      <h2 id="rzT">鑑定図鑑</h2>
+      <p class="zsub">見つけた隠し鑑定・たどり着いた会場・鑑定士の大発見が記録されます。</p>
+      <h3>隠し鑑定 <span id="zHidN"></span></h3>
+      <div class="zgrid" id="zHid"></div>
+      <h3>会場 <span id="zTierN"></span></h3>
+      <div class="zlist" id="zTier"></div>
+      <h3>鑑定士の大発見 <span id="zJpN"></span></h3>
+      <div class="zlist" id="zJp"></div>
+    </div>
+    <div class="foot"><button id="rzClose">閉じる</button></div>
+  </div>
+</div>
 <div id="dbg"></div>
 <div id="err"></div>
 <div id="glNote" style="position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);z-index:90;background:rgba(15,12,20,.92);color:#fff;padding:14px 18px;border-radius:12px;border:2px solid #e9c46a;text-align:center;font-size:14px;display:none"></div>
@@ -974,7 +1013,7 @@ let phase='title';
 function show(id){for(const s of document.querySelectorAll('.screen'))s.classList.toggle('on',s.id===id);phase=id;$('homeLink').style.display=(id==='title')?'block':'none';$('peek').style.display='none';}
 function refreshTitleMeta(){const best=lsGet('best',null),found=lsGet('found',[]);$('tmeta').textContent='隠し鑑定 '+found.length+'/'+HIDDEN.length+(best?'　｜　最高額 '+fmtJP(best.price):'');}
 refreshTitleMeta();
-$('title').addEventListener('click',e=>{if(e.target.closest('[data-how]'))return;ensureAudio();SE.click();startDraw(true);});
+$('title').addEventListener('click',e=>{if(e.target.closest('[data-how],[data-zukan]'))return;ensureAudio();SE.click();startDraw(true);});
 
 /* ================= お絵描き ================= */
 const cv=$('cv'),cx=cv.getContext('2d');
@@ -983,6 +1022,12 @@ let penColor=COLORS[0],penSize=11,drawing=false,lastPt=null,undoStack=[],usedCol
 function clearCanvas(){cx.fillStyle='#fff';cx.fillRect(0,0,cv.width,cv.height);}
 clearCanvas();
 COLORS.forEach((c,i)=>{const b=document.createElement('button');b.className='col'+(i===0?' sel':'');b.style.background=c;if(c==='#ffffff'){b.title='白';}b.addEventListener('click',()=>{penColor=c;document.querySelectorAll('.col').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');SE.click();});$('colors').appendChild(b);});
+// 自分で色を作れるボタン（虹色の丸）
+(function(){const w=document.createElement('label');w.className='col custom';w.title='自分で色を作る';
+  const inp=document.createElement('input');inp.type='color';inp.value='#ff7f50';w.appendChild(inp);
+  const pick=()=>{penColor=inp.value;w.style.setProperty('--cc',inp.value);document.querySelectorAll('.col').forEach(x=>x.classList.remove('sel'));w.classList.add('sel');};
+  inp.addEventListener('input',pick);inp.addEventListener('change',pick);inp.addEventListener('click',()=>{SE.click();w.classList.add('picked');pick();});
+  $('colors').appendChild(w);})();
 document.querySelectorAll('.sz').forEach(b=>b.addEventListener('click',()=>{penSize=+b.dataset.sz;document.querySelectorAll('.sz').forEach(x=>x.classList.remove('sel'));b.classList.add('sel');SE.click();}));
 function layoutCanvas(){
   const d=$('draw');if(!d.classList.contains('on'))return;
@@ -1511,6 +1556,9 @@ function finish(){
   if(r.tier>=4)SE.applause(r.tier>=7?5:3.5,r.tier>=8?1.4:1);
   // 記録
   const found=lsGet('found',[]);let newHidden=[];for(const h of r.hidden)if(!found.includes(h)){found.push(h);newHidden.push(h);}lsSet('found',found);
+  const ft=lsGet('foundTitle',{});for(const h of r.hidden)if(!ft[h])ft[h]=r.name||'（題名なし）';lsSet('foundTitle',ft);
+  const tb=lsGet('tierBest',{});if(!tb[r.tier]||r.price>tb[r.tier].price)tb[r.tier]={price:r.price,title:r.name||'（題名なし）'};lsSet('tierBest',tb);
+  if(r.jackpot){const jp=lsGet('jps',[]);if(!jp.some(j=>j.title===r.name)){jp.unshift({title:r.name,price:r.price});jp.length=Math.min(jp.length,40);lsSet('jps',jp);}}
   const best=lsGet('best',null);const isBest=!best||r.price>best.price;if(isBest&&r.price>0)lsSet('best',{price:r.price,title:r.name});
   running=false;
   setTimeout(()=>{if(phase==='app')showResult(isBest&&r.price>0&&best,newHidden.length,found.length);},skip?150:1000);
@@ -1573,6 +1621,33 @@ $('shareImg').addEventListener('click',async()=>{
 ['pointerdown','pointerup','touchstart','touchend','click'].forEach(ev=>$('imgView').addEventListener(ev,e=>e.stopPropagation()));
 
 /* ================= 遊び方 ================= */
+const ZUKAN={monalisa:['モナ・リザ','世界一有名な微笑み'],unko:['うんこ','子どもが一番よろこぶ言葉'],zero:['0円','お金のかからない題名'],oku:['〇億円','自分で値段をつけると…'],himawari:['ひまわり','黄色い花の名画'],sakebi:['叫び','耳をふさぎたくなる名画'],bansan:['最後の晩餐','13人の食卓'],shinju:['真珠の耳飾りの少女','振り向く少女の名画'],hoshizukiyo:['星月夜','うずまく夜空'],guernica:['ゲルニカ','白黒の大きな壁画'],suiren:['睡蓮','池に浮かぶ花の連作'],master:['巨匠の名前','あの有名な画家たち'],banksy:['バンクシー','正体不明の画家'],rick:['作者本人','このゲームを作った人'],hakushi:['白紙','何も描かずに出してみる']};
+const zk=$('rzukan');
+function openZukan(){
+  const found=lsGet('found',[]),ft=lsGet('foundTitle',{}),tb=lsGet('tierBest',{}),jp=lsGet('jps',[]);
+  const bst=lsGet('best',null);if(bst&&!Object.keys(tb).length){tb[tierOf(bst.price)]={price:bst.price,title:bst.title||'（題名なし）'};}
+  const hid=$('zHid');hid.innerHTML='';
+  for(const h of HIDDEN){const z=ZUKAN[h.id]||['？？？',''];const got=found.includes(h.id);const d=document.createElement('div');d.className='zcard '+(got?'got':'no');
+    const b=document.createElement('b');b.textContent=got?z[0]:'？？？';const sm=document.createElement('small');
+    sm.textContent=got?(h.l+(ft[h.id]?'\n題名：『'+ft[h.id]+'』':'')):'ヒント：'+z[1];sm.style.whiteSpace='pre-line';d.append(b,sm);hid.appendChild(d);}
+  $('zHidN').textContent=found.filter(id=>ZUKAN[id]).length+' / '+HIDDEN.length;
+  const tl=$('zTier');tl.innerHTML='';let tn=0;
+  TIERS.forEach((t,i)=>{const r=tb[i];if(r)tn++;const row=document.createElement('div');row.className='zrow'+(r?'':' no');
+    const n=document.createElement('span');n.textContent=(r?'✓ ':'・')+((r||i<TIERS.length-1)?t.name:'？？？');
+    const v=document.createElement('span');if(r){const tt=document.createElement('span');tt.className='t';tt.textContent='『'+r.title+'』 ';const pp=document.createElement('span');pp.className='p';pp.textContent=r.price===0?'0円':fmtJP(r.price);v.append(tt,pp);v.style.display='flex';v.style.gap='6px';v.style.minWidth='0';}else v.textContent='まだ';
+    row.append(n,v);tl.appendChild(row);});
+  $('zTierN').textContent=tn+' / '+TIERS.length;
+  const jl=$('zJp');jl.innerHTML='';
+  if(!jp.length){const e=document.createElement('div');e.className='zempty';e.textContent='まだ大発見はありません。どんな題名でも、ごくまれに起きます。';jl.appendChild(e);}
+  for(const j of jp){const row=document.createElement('div');row.className='zrow';const a=document.createElement('span');a.textContent='『'+j.title+'』';const b=document.createElement('span');b.className='p';b.textContent=fmtJP(j.price);row.append(a,b);jl.appendChild(row);}
+  $('zJpN').textContent=jp.length+' 件';
+  zk.classList.add('on');
+}
+function closeZukan(){zk.classList.remove('on');}
+document.querySelectorAll('[data-zukan]').forEach(b=>{b.addEventListener('click',e=>{e.stopPropagation();SE.click();openZukan();});['pointerdown','pointerup','touchstart','touchend'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation()));});
+['pointerdown','pointerup','click','touchstart','touchend','touchmove','wheel'].forEach(ev=>zk.addEventListener(ev,e=>{e.stopPropagation();if(ev==='click'&&e.target===zk)closeZukan();},{passive:true}));
+$('rzClose').addEventListener('click',e=>{e.stopPropagation();closeZukan();});
+window.addEventListener('keydown',e=>{if(zk.classList.contains('on')){if(e.key==='Escape')closeZukan();e.stopImmediatePropagation();}},true);
 const how=$('rhow');
 function openHow(){how.classList.add('on');}
 function closeHow(){how.classList.remove('on');}
