@@ -361,8 +361,8 @@ button{font-family:inherit;cursor:pointer}
 <button id="dbgBtn" class="hide" type="button" aria-label="調整パネル">⚙</button>
 <div id="dbg" class="hide"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
+
+<script type="text/x-game" id="gameSrc">
 'use strict';
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
@@ -1583,5 +1583,6 @@ if(/airshot/.test(location.hash)){window.__sim=true;setTimeout(()=>{AP.mode='saf
 window.__dbg={S,P,get state(){return state;},startGame,get result(){return result;},R,PLACES};
 
 </script>
+<script>(function(){var gone=false;var go=function(){if(gone)return;gone=true;var t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";t.onload=function(){setTimeout(function(){var s=document.createElement("script");s.textContent=document.getElementById("gameSrc").textContent;document.body.appendChild(s);},0);};t.onerror=function(){var l=document.getElementById("loading");if(l)l.querySelector("span").textContent="読み込みに失敗しました。通信を確かめて、もう一度開いてください";};document.head.appendChild(t);};requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,0);});});setTimeout(go,400);})();</script>
 </body>
 </html>
