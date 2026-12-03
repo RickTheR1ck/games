@@ -241,7 +241,7 @@ button{font-family:inherit;cursor:pointer}
 <canvas id="fx"></canvas>
 <div id="vig"></div>
 <div id="loading"><div><b id="ldName">一輪峠</b><span>読み込み中…</span></div></div>
-<script>try{var _st=JSON.parse(localStorage.getItem("ichirinsha-touge_stage"));var _u=Math.max(JSON.parse(localStorage.getItem("ichirinsha-touge_unlocked"))||1,localStorage.getItem("ichirinsha-touge_best")?3:1);if(!(_st>=1&&_st<=_u))_st=1;var _m=location.hash.match(/st([123])/);if(_m)_st=+_m[1];var _n={1:"峠の入り口",2:"カーブの森",3:"一輪峠"}[_st];if(_n)document.getElementById("ldName").textContent=_n;}catch(e){}</script>
+<script>try{var _st=JSON.parse(localStorage.getItem("ichirinsha-touge_stage"));var _u=Math.max(JSON.parse(localStorage.getItem("ichirinsha-touge_unlocked"))||1,localStorage.getItem("ichirinsha-touge_best")?3:1);if(!(_st>=1&&_st<=_u))_st=1;var _m=location.hash.match(/st([123])/);if(_m)_st=+_m[1];var _n={1:"峠の入り口",2:"カーブの森",3:"一輪峠"}[_st];if(_n)document.getElementById("ldName").textContent=_n;}catch(e){}setTimeout(function(){var l=document.getElementById("loading");if(!l)return;var s=l.querySelector("span");if(s)s.innerHTML='時間がかかっています…<br><button type="button" onclick="location.reload()" style="margin-top:10px;font:inherit;font-size:16px;padding:10px 18px;border-radius:12px;border:0;background:#ffd23e;color:#222;font-weight:900">タップして読み込みなおす</button>';},15000);</script>
 <div id="flash"></div>
 <div id="bigtxt" class="ol">せーの！</div>
 
@@ -933,8 +933,12 @@ addEventListener('keydown',e=>{if($('rhow').classList.contains('hide'))return;if
 
 /* ===== 開始 ===== */
 /* ===== ステージ選択 ===== */
-function goStage(n){LS.set('stage',n);const l=document.createElement('div');l.id='loading';l.innerHTML='<div><b>'+STAGES[n-1].name+'</b><span>ステージ'+n+'へ…</span></div>';document.body.appendChild(l);
- setTimeout(()=>{if(/st[123]/.test(location.hash))location.hash=location.hash.replace(/st[123]/,'st'+n);location.reload();},60);}
+let LEAVING=false;function goStage(n){if(LEAVING)return;LEAVING=true;LS.set('stage',n);const l=document.createElement('div');l.id='loading';l.innerHTML='<div><b>'+STAGES[n-1].name+'</b><span>ステージ'+n+'へ…</span></div>';document.body.appendChild(l);
+ try{if(SHK.raf)cancelAnimationFrame(SHK.raf);if(FX.raf)cancelAnimationFrame(FX.raf);}catch(e){}
+ const url=location.pathname+location.search+(/st[123]/.test(location.hash)?location.hash.replace(/st[123]/,'st'+n):'');
+ setTimeout(()=>{try{renderer.dispose();const gl=renderer.getContext();const ext=gl&&gl.getExtension('WEBGL_lose_context');if(ext)ext.loseContext();}catch(e){}
+  setTimeout(()=>{try{history.replaceState(null,'',url);}catch(e){}location.reload();},120);},60);
+ setTimeout(()=>{const s=l.querySelector('span');if(s){s.innerHTML='うまく切りかわらないときは<br><button type="button" style="margin-top:10px;font:inherit;font-size:16px;padding:10px 18px;border-radius:12px;border:0;background:#ffd23e;color:#222;font-weight:900">タップして読み込む</button>';s.querySelector('button').onclick=()=>location.reload();}},6000);}
 function buildResultStages(){const box=$('rStages');box.innerHTML='';STAGES.forEach((st,i)=>{const n=i+1,lock=n>UNLOCK;const b=document.createElement('button');b.type='button';b.className=(n===STAGE?'on':'')+(lock?' lock':'');
  b.innerHTML=`<b>${n===STAGE?'いまのステージ':'ステージ'+n}${lock?' 🔒':''}</b><span>${st.name}</span>`;stopAll(b);
  b.addEventListener('click',e=>{e.stopPropagation();audio();if(lock){b.querySelector('span').textContent=`${n-1}をクリアで解放`;return;}if(n===STAGE)startGame();else goStage(n);});box.appendChild(b);});}
@@ -1488,7 +1492,7 @@ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();GL_LOST=true;p
 canvas.addEventListener('webglcontextrestored',()=>{location.reload();},false);
 function liteOn(){if(LITE.prOld!==null)return;LITE.prOld=renderer.getPixelRatio();if(TOUCH){renderer.setPixelRatio(Math.min(LITE.prOld,1));resize();}renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;}
 function liteOff(){if(LITE.prOld===null)return;LITE.prOld=null;applyQL();}
-function loop(now){requestAnimationFrame(loop);let rdt=Math.min(0.05,(now-last)/1000);last=now;fpsAcc+=rdt;fpsN++;if(fpsAcc>0.5){fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;}
+function loop(now){if(LEAVING)return;requestAnimationFrame(loop);let rdt=Math.min(0.05,(now-last)/1000);last=now;fpsAcc+=rdt;fpsN++;if(fpsAcc>0.5){fps=fpsN/fpsAcc;fpsAcc=0;fpsN=0;}
  const _t0=performance.now();tick(rdt);qlTick(rdt);cullTrees();updateFade();const _t1=performance.now();window.__jsMs=(window.__jsMs||0)*0.95+(_t1-_t0)*0.05;
  if(TINFO&&$('tinfo')&&!window.__err&&!window.__sim)$('tinfo').textContent=`L${(window.__loadMs|0)} Q${QL.lv} ${state} fps${fps.toFixed(0)} s${S.s.toFixed(0)} d${S.d.toFixed(1)} ${(S.v*3.6).toFixed(0)}km/h t${S.time.toFixed(1)} ${S.surf}${S.grounded?'':' AIR'}`+(result?` R:${result.title}`:'')+`\nDC${renderer.info.render.calls} T${(renderer.info.render.triangles/1000).toFixed(0)}k tex${renderer.info.memory.textures} geo${renderer.info.memory.geometries} prg${renderer.info.programs.length} pr${renderer.getPixelRatio().toFixed(2)} ${innerWidth}x${innerHeight} trees${window.__treeN||'?'} js${(window.__jsMs||0).toFixed(1)}ms r${(window.__rMs||0).toFixed(1)}ms`;
  if(GL_LOST)return;
