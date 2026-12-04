@@ -90,6 +90,12 @@ button{font-family:inherit;cursor:pointer}
 .pad.hit{transform:scale(.9);background:rgba(255,255,255,.55)}
 .pad.bad{background:rgba(255,90,78,.6)}
 .pco{display:inline}.tco{display:none}.tc .pco{display:none}.tc .tco{display:inline}
+.kc{display:inline-block;min-width:1.7em;padding:0 .35em;margin:0 1px;border-radius:5px;background:rgba(255,255,255,.92);color:#2a1f4a;font-weight:900;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.35);line-height:1.5;transition:transform .06s,background .06s}
+.tCtl .kc{font-size:10px}
+#keyGuide{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 12px);display:flex;gap:14px;align-items:center;background:rgba(20,14,40,.55);color:#fff;font-size:13px;font-weight:800;padding:6px 12px;border-radius:12px;white-space:nowrap;pointer-events:none;z-index:3}
+#keyGuide .kc{font-size:13px}#keyGuide .kc.on{background:#ffd23e;transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,.35)}
+.tc #keyGuide{display:none}
+@media (max-width:640px){#keyGuide{font-size:11px;gap:8px;padding:5px 8px}#keyGuide .kc{font-size:11px}}
 .tc #lean{bottom:calc(env(safe-area-inset-bottom) + 112px + var(--ib))}
 .tc #pads{justify-content:flex-end;gap:8px}
 .tc .pad{width:23vw;max-width:110px;height:92px}
@@ -255,7 +261,7 @@ button{font-family:inherit;cursor:pointer}
   <button class="tStart" id="tStart" type="button"><span id="tStartT">スタート</span><i>▶</i></button>
   <div class="tOpt">
    <div class="vsel" id="vsel"><button type="button" data-v="0">🎥 うしろ</button><button type="button" data-v="1">👀 一人称</button></div>
-   <div class="tCtl"><span class="tco">左側スライド：曲がる<br>右側を連打：こぐ</span><span class="pco">← →：曲がる<br>Z・X 交互：こぐ</span></div>
+   <div class="tCtl"><span class="tco">左側スライド：曲がる<br>右側を連打：こぐ</span><span class="pco"><span class="kc">Z</span><span class="kc">X</span> 交互にこぐ<br><span class="kc">←</span><span class="kc">→</span> 曲がる <span class="kc">↓</span> ブレーキ</span></div>
   </div>
   <div class="tLinks"><button id="rkOpen1" type="button">🏆 ランキング</button><button id="howBtn" type="button">❓ 遊び方</button><a class="site" href="https://rickther1ck.com/">ほかのゲーム →</a></div>
   <div id="tBest" hidden></div>
@@ -263,6 +269,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 
 <div id="hud" class="hide">
+ <div id="keyGuide"><span><span class="kc" data-k="z j">Z</span><span class="kc" data-k="x k">X</span> 交互にこぐ</span><span><span class="kc" data-k="arrowleft a">←</span><span class="kc" data-k="arrowright d">→</span> 曲がる</span><span><span class="kc" data-k="arrowdown s">↓</span> ブレーキ（曲がりながらでドリフト）</span></div>
  <div id="spd" class="ol"><b id="spdN">0</b><small>km/h</small><span class="rem" id="remN"></span></div>
  <canvas id="mini" width="192" height="220"></canvas>
  <div id="place"><small>NOW</small><span id="placeN"></span></div>
@@ -369,7 +376,7 @@ const Q=new URLSearchParams(location.search);
 const SLUG='ichirinsha-touge',URL_GAME='https://rickther1ck.com/ichirinsha-touge/';
 const INAPP=/Twitter|TwitterAndroid|XApp|Line\/|Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Threads|Discord|KAKAOTALK|; wv\)/i.test(navigator.userAgent)||Q.has('inapp')||location.hash==='#inapp';
 if(INAPP)document.body.classList.add('inapp');
-const DEMO=Q.has('demo')||Q.has('rec')||/demo|rec|sim|ogshot|tumbleshot|airshot|forestshot|resultshot|rankdemo|driftshot/.test(location.hash);
+const DEMO=Q.has('demo')||Q.has('rec')||/demo|rec|sim|ogshot|tumbleshot|airshot|forestshot|resultshot|rankdemo|driftshot|autotest/.test(location.hash);
 const DEBUG=Q.has('debug')||location.hash==='#debug';
 const TINFO=DEMO||DEBUG;
 if(TINFO){const d=document.createElement('div');d.id='tinfo';d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99;font:11px monospace;color:#0f0;background:rgba(0,0,0,.6);padding:2px 4px;pointer-events:none;white-space:pre';document.body.appendChild(d);addEventListener('error',e=>{d.textContent='ERR '+e.message+' @'+e.lineno+'\n'+d.textContent;window.__err=(window.__err||'')+e.message;});}
@@ -448,7 +455,7 @@ scene.fog=new THREE.FogExp2(LC(HAZE),P.fogD);
 const camera=new THREE.PerspectiveCamera(62,1,0.1,5000);
 const fxc=$('fx'),fx=fxc.getContext('2d');
 function resize(){renderer.setSize(innerWidth,innerHeight,false);camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();fxc.width=innerWidth;fxc.height=innerHeight;}
-addEventListener('resize',resize);
+addEventListener('resize',()=>{resize();try{LITE.still=0;}catch(e){}});
 const MAXANI=Math.min(8,renderer.capabilities.getMaxAnisotropy());
 function std(c,o={}){return new THREE.MeshStandardMaterial(Object.assign({color:LC(c),roughness:0.85,metalness:0},o));}
 const hemi=new THREE.HemisphereLight(LC(0xcfe0f5),LC(0x6a5a46),0.45);scene.add(hemi);
@@ -917,8 +924,9 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(!$('rhow').classLi
  if(state==='result'&&(k===' '||k==='r'||k==='enter')){if(RV.on){finishReveal();return;}startGame();return;}
  if((state==='crash'||state==='goal'||state==='overview')&&(k===' '||k==='enter')){skipEnding();return;}
  if(state==='play'&&!autopilot){if(k==='z'||k==='j')pedal(-1);if(k==='x'||k==='k')pedal(1);if(k==='r')startGame();}if(state==='tumble'&&k==='r')startGame();});
-addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
-addEventListener('blur',()=>{for(const k in keys)keys[k]=false;ptrs.clear();});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;kgUpd();});
+const KG=[...document.querySelectorAll('#keyGuide .kc')];function kgUpd(){for(const c of KG){const on=c.dataset.k.split(' ').some(k=>keys[k]);c.classList.toggle('on',on);}}addEventListener('keydown',()=>kgUpd());
+addEventListener('blur',()=>{for(const k in keys)keys[k]=false;ptrs.clear();kgUpd();});
 function openHow(){$('rhow').classList.remove('hide');}
 function closeHow(){$('rhow').classList.add('hide');}
 ['howBtn','howBtn2'].forEach(id=>{$(id).addEventListener('click',e=>{e.stopPropagation();openHow();});});
@@ -969,9 +977,10 @@ async function rkSubmit(){const L=$('rkLine');L.innerHTML='';if(!RK.on){return;}
  if(!RK.sid){L.innerHTML='ランキングに送れませんでした（通信）<button type="button" class="rkOpenB">🏆 見る</button>';return;}
  const sid=RK.sid;RK.sid=null;L.textContent='ランキングに送信中…';
  try{await rkKey();const j=await rkApi('submit',{game:RK_GAME,sid,pid:rkPid(),name:rkName(),score:+S.time.toFixed(2),run:{taps:S.taps,tumbles:S.tumbles,fp:FP}});
-  RK.top=j.top;RK.last=j;result.rkRank=j.rank;result.rkPct=j.pct;LS.set('rkme',{rank:j.rank,pct:j.pct,total:j.total,best:j.best});
-  L.innerHTML=(j.rank?`ランキング <b>${j.rank}位</b>！`:j.pct?`全${j.total}人中 <b>上位${j.pct}%</b>！`:'ランキングTOP100は<b>圏外</b>…')+(j.best&&j.best<S.time-0.005?`<small>（自己ベスト ${j.best.toFixed(2)}秒）</small>`:'')+'<button type="button" class="rkOpenB">🏆 ランキング</button>';}
- catch(e){L.innerHTML=(e.status===422?'この記録はランキングに登録できませんでした':'ランキングに送れませんでした（通信）')+'<button type="button" class="rkOpenB">🏆 見る</button>';}}
+  RK.top=j.top;RK.last=j;result.rkRank=j.rank;result.rkPct=j.pct;LS.set('rkme_'+RK_GAME,{rank:j.rank,pct:j.pct,total:j.total,best:j.best,name:j.name});
+  const nb=j.best&&j.best<S.time-0.005;const t100=(j.top||[]).length>=100?j.top[j.top.length-1].score:null;
+  L.innerHTML=(nb?`ランキングは自己ベスト <b>${j.best.toFixed(2)}秒</b> のまま（${j.rank?j.rank+'位':'上位'+(j.pct||'-')+'%'}）`:j.rank?`ランキング <b>${j.rank}位</b>！`:`全${j.total}人中 <b>上位${j.pct}%</b>！`+(t100?`<small>（一覧に名前が出るTOP100は ${Number(t100).toFixed(2)}秒 まで）</small>`:''))+'<button type="button" class="rkOpenB">🏆 ランキング</button>';}
+ catch(e){const why={'bad-run':'連打が速すぎると判定','too-fast':'時間のつじつまが合わない','used-or-unknown':'通信の都合','expired':'スタートから時間がたちすぎ','bad-score':'タイムが範囲外'}[e.message];L.innerHTML=(e.status===422?'この記録はランキングに登録できませんでした'+(why?`<small>（${why}）</small>`:''):'ランキングに送れませんでした（通信）')+'<button type="button" class="rkOpenB">🏆 見る</button>';}}
 function esc(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function rkRender(top){const k=RK.key;const L=$('rkList');if(!top||!top.length){L.innerHTML='<li style="justify-content:center;opacity:.7">まだだれも走ってない。1位のチャンス！</li>';return;}
  L.innerHTML=top.map(r=>`<li class="${r.key===k?'me ':''}r${r.rank}"><span class="n">${r.rank}</span><span class="nm">${esc(r.name)}</span><span class="t">${Number(r.score).toFixed(2)}秒</span></li>`).join('');
@@ -979,7 +988,7 @@ function rkRender(top){const k=RK.key;const L=$('rkList');if(!top||!top.length){
 async function rkOpen(){$('rkModal').classList.remove('hide');$('rkHead').textContent=`🏆 ランキング（ステージ${STAGE}）`;$('rkName').value=rkName();await rkKey();
  if(!RK.on){$('rkMsg2').textContent='ランキングは rickther1ck.com で遊ぶと参加できます';rkRender([]);return;}
  $('rkMsg2').textContent='読み込み中…';if(RK.top)rkRender(RK.top);
- try{const j=await rkApi('board');RK.top=j.top;rkRender(j.top);const me=(j.top||[]).find(r=>r.key===RK.key);const lm=LS.get('rkme',null);$('rkMsg2').textContent=me?`あなたは ${me.rank}位（${Number(me.score).toFixed(2)}秒）`:(lm&&lm.pct?`あなたの自己ベスト ${Number(lm.best).toFixed(2)}秒・上位${lm.pct}%（前回登録したとき）`:'ふもとに着くと自動で登録されます（1分ごとに更新）');}
+ try{const j=await rkApi('board');RK.top=j.top;rkRender(j.top);const me=(j.top||[]).find(r=>r.key===RK.key);const lm=LS.get('rkme_'+RK_GAME,null);$('rkMsg2').textContent=me?`あなたは ${me.rank}位（${Number(me.score).toFixed(2)}秒）`:(lm&&lm.pct?`あなたの自己ベスト ${Number(lm.best).toFixed(2)}秒・上位${lm.pct}%（前回登録したとき）`:'ふもとに着くと自動で登録されます（1分ごとに更新）');}
  catch(e){$('rkMsg2').textContent='ランキングを読み込めませんでした';}}
 function rkClose(){$('rkModal').classList.add('hide');}
 function rkSaveName(){let n=$('rkName').value.normalize('NFKC').replace(/[<>&"'`\u0000-\u001f]/g,'').trim().slice(0,12);if(!n){$('rkName').value=rkName();return;}LS.set('name',n);$('rkName').value=n;$('rkMsg2').textContent='名前を変えました（次にふもとに着いたときから反映）';}
@@ -1487,7 +1496,7 @@ function qlTick(rdt){QL.frame++;const l=QL.lv;if(QL.shEvery[l]>1&&QL.frame%QL.sh
  if(QL.fixed||window.__sim||DEMO||state!=='play'||document.hidden){QL.winT=0;QL.winN=0;return;}
  if(QL.cool>0){QL.cool-=rdt;return;}QL.winT+=rdt;QL.winN++;
  if(QL.winT>=2.5){const f=QL.winN/QL.winT;QL.winT=0;QL.winN=0;if(f<44&&QL.lv<QL.max){QL.lv++;applyQL();QL.cool=3;if(!DEMO)LS.set('ql',QL.lv);}}}
-let GL_LOST=false;const LITE={n:0,prOld:null};
+let GL_LOST=false;const LITE={n:0,still:0,prOld:null};
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();GL_LOST=true;popText('画面を立て直しています…');},false);
 canvas.addEventListener('webglcontextrestored',()=>{location.reload();},false);
 function liteOn(){if(LITE.prOld!==null)return;LITE.prOld=renderer.getPixelRatio();if(TOUCH){renderer.setPixelRatio(Math.min(LITE.prOld,1));resize();}renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;}
@@ -1497,7 +1506,8 @@ function loop(now){if(LEAVING)return;requestAnimationFrame(loop);let rdt=Math.mi
  if(TINFO&&$('tinfo')&&!window.__err&&!window.__sim)$('tinfo').textContent=`L${(window.__loadMs|0)} Q${QL.lv} ${state} fps${fps.toFixed(0)} s${S.s.toFixed(0)} d${S.d.toFixed(1)} ${(S.v*3.6).toFixed(0)}km/h t${S.time.toFixed(1)} ${S.surf}${S.grounded?'':' AIR'}`+(result?` R:${result.title}`:'')+`\nDC${renderer.info.render.calls} T${(renderer.info.render.triangles/1000).toFixed(0)}k tex${renderer.info.memory.textures} geo${renderer.info.memory.geometries} prg${renderer.info.programs.length} pr${renderer.getPixelRatio().toFixed(2)} ${innerWidth}x${innerHeight} trees${window.__treeN||'?'} js${(window.__jsMs||0).toFixed(1)}ms r${(window.__rMs||0).toFixed(1)}ms`;
  if(GL_LOST)return;
  // 結果画面では景色がほぼ止まっているので、描くのを2回に1回にして端末の負担を減らす（固まり対策）
- if(state==='result'&&!RV.on&&(++LITE.n&1))return;
+ // 結果画面ではカメラが止まっているので、数回描いたらあとは描かない（スマホの固まり対策）。画面サイズが変わったら描きなおす
+ if(state==='result'){if(LITE.still>=4)return;LITE.still++;}else LITE.still=0;
  const _t2=performance.now();renderer.render(scene,camera);window.__rMs=(window.__rMs||0)*0.95+(performance.now()-_t2)*0.05;}
 const _frus=new THREE.Frustum(),_pmx=new THREE.Matrix4();
 function updateFade(){if(window.__noFadeUpd)return;FADE.cam.value.copy(camera.position);FADE.on.value=(state==='overview'||state==='result'||(FP&&state!=='tumble'))?0:1;
@@ -1552,7 +1562,7 @@ resize();setView(FP);resetRun();state='title';requestAnimationFrame(loop);
 applyQL();
 setTimeout(()=>{try{const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true;}});renderer.compile(scene,camera);hid.forEach(o=>o.visible=false);}catch(e){}
  renderer.render(scene,camera);window.__loadMs=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=$('loading');if(l){l.style.transition='opacity .3s';l.style.opacity=0;setTimeout(()=>l.remove(),320);}}));},30);
-if(DEMO&&!/sim|ogshot|tumbleshot|airshot|forestshot|resultshot|rankdemo|driftshot/.test(location.hash)){setTimeout(()=>{if(state==='title')startGame();},600);}
+if(DEMO&&!/sim|ogshot|tumbleshot|airshot|forestshot|resultshot|rankdemo|driftshot|autotest/.test(location.hash)){setTimeout(()=>{if(state==='title')startGame();},600);}
 if(/sim/.test(location.hash)){window.__sim=true;setTimeout(()=>{const out=[];const run=(mode)=>{AP.mode=mode;startGame();let n=0;
   while(n<60*200){tick(1/60);n++;if(state==='result')break;}AP.sc=null;
   out.push(`${mode}: t${S.time.toFixed(1)} s${S.sMax.toFixed(0)} v${(S.topV*3.6).toFixed(0)}\n  ${S.timeout?'TIMEOUT':'GOAL'} T${S.tumbles} J${S.jumps}P${S.perfects} B${S.boosts} SC${Math.round(S.shortcutGain)}`);};
@@ -1568,6 +1578,33 @@ if(/rankdemo/.test(location.hash)){window.__sim=true;setTimeout(()=>{AP.mode='sa
  [['SSS',40],['SS',47],['S',53],['A',59],['B',65],['C',75],['D',90],['E',120],['日暮れ',0]].forEach(([nm,t])=>{const b=document.createElement('button');b.type='button';b.textContent=nm;b.style.cssText='font:900 14px sans-serif;padding:6px 10px;border-radius:8px;border:0;background:#ffd23f;color:#2a1f4a;cursor:pointer';
   b.addEventListener('click',()=>{audio();if(AC&&AC.state==='suspended')AC.resume();resetReveal();$('imgModal').classList.add('hide');$('rhow').classList.add('hide');if(t){S.time=t;S.timeout=false;S.sMax=GOAL_S;}else{S.timeout=true;S.sMax=Math.min(S.sMax,400);}crash=null;showResult();});bar.appendChild(b);});
  stopAll(bar);document.body.appendChild(bar);},500);}
+// スマホ用の自動テスト（#autotest）：自動でゴール→結果画面→「もう一回」を5回くり返し、止まりや反応の遅れを測って画面に出す。記録・ランキング・プレイ回数には残らない
+if(/autotest/.test(location.hash)){setTimeout(()=>{
+ const N=5,box=document.createElement('div');box.style.cssText='position:fixed;left:8px;right:8px;top:calc(env(safe-area-inset-top) + 8px);z-index:99999;background:rgba(10,8,24,.9);color:#fff;font:700 13px/1.55 sans-serif;padding:10px 12px;border-radius:12px;white-space:pre-wrap;pointer-events:none';document.body.appendChild(box);
+ const say=t=>box.textContent=t;const W=ms=>new Promise(r=>setTimeout(r,ms));
+ // 計測：フレームの間隔と、処理の待ち（タップがどれだけ待たされるか）
+ const M={on:false,fr:[],lag:0,last:0};let lastF=0;const fr=t=>{if(M.on&&lastF)M.fr.push(t-lastF);lastF=t;requestAnimationFrame(fr);};requestAnimationFrame(fr);
+ const probe=()=>{const t0=performance.now();setTimeout(()=>{const d=performance.now()-t0-50;if(M.on&&d>M.lag)M.lag=d;probe();},50);};probe();
+ const mBegin=()=>{M.fr=[];M.lag=0;lastF=0;M.on=true;};const mEnd=()=>{M.on=false;const f=M.fr.slice().sort((a,b)=>a-b);const avg=f.length?f.reduce((a,b)=>a+b,0)/f.length:0;return{fps:avg?1000/avg:0,max:f.length?f[f.length-1]:0,lag:M.lag};};
+ const ff=async()=>{let n=0;while((state==='ready'||state==='play'||state==='tumble')&&n<60*200){for(let i=0;i<240&&(state==='ready'||state==='play'||state==='tumble');i++){tick(1/60);n++;}await W(0);}};
+ const nextFrame=()=>new Promise(r=>requestAnimationFrame(()=>r(performance.now())));
+ const rows=[];let worst=0,lastDC=0;const t00=performance.now();
+ (async()=>{for(let c=1;c<=N;c++){
+  say(`自動テスト中… ${c}/${N}\nゴールまで早送り中`);
+  if(c===1){AP.mode='safe';startGame();}
+  await W(300);await ff();
+  say(`自動テスト中… ${c}/${N}\nゴール後の演出→結果画面`);mBegin();let k=0;while(state!=='result'&&k<200){await W(100);k++;}const ov=mEnd();
+  say(`自動テスト中… ${c}/${N}\n結果画面で待機（4秒）`);mBegin();await W(4000);const rs=mEnd();
+  lastDC=renderer.info.render.calls;
+  // 「もう一回」をタップしたのと同じ処理を起こして、次の画面が出るまでの時間を測る
+  mBegin();const tp=performance.now();$('again').click();const tf=await nextFrame();const tap=tf-tp;await W(2500);const pl=mEnd();
+  const w=Math.max(ov.lag,rs.lag,pl.lag,tap);worst=Math.max(worst,w);
+  rows.push(`${c}回目  演出 ${ov.fps.toFixed(0)}fps(止まり最大${ov.max.toFixed(0)}ms)  結果画面 待ち最大${rs.lag.toFixed(0)}ms  もう一回→${tap.toFixed(0)}ms  再プレイ ${pl.fps.toFixed(0)}fps  ${state==='ready'||state==='play'?'OK':'×('+state+')'}`);
+  say(`自動テスト中… ${c}/${N}\n`+rows.join('\n'));}
+  const v=worst<500?'◎ 固まりなし':worst<2000?'△ 少し引っかかる':'× 固まりあり';
+  say(`自動テスト結果（ステージ${STAGE}・${N}回）  ${v}\n`+rows.join('\n')+`\n\nいちばん長い待ち：${worst.toFixed(0)}ms（0.5秒未満なら合格）\n画質Q${QL.lv}  画素比${renderer.getPixelRatio().toFixed(2)}  画面${innerWidth}×${innerHeight}  結果画面の描画命令${lastDC}  ${((performance.now()-t00)/1000).toFixed(0)}秒\n${navigator.userAgent.replace(/^Mozilla\/5\.0 \(/,'').slice(0,90)}\n（この画面をスクショして送ってください）`);
+ })().catch(e=>say('自動テストでエラー：'+e.message));
+},1500);}
 if(/rkdbg/.test(location.hash)){const d=document.createElement('pre');d.style.cssText='position:fixed;top:40px;left:0;z-index:99999;background:#000;color:#0f0;font-size:11px;max-width:100%;white-space:pre-wrap;pointer-events:none';document.body.appendChild(d);const lg=t=>{d.textContent=(t+'\n'+d.textContent).slice(0,600);};addEventListener('click',e=>lg('click '+(e.target.id||e.target.className||e.target.tagName)),true);addEventListener('pointerdown',e=>lg('pd '+(e.target.id||e.target.className||e.target.tagName)),true);addEventListener('error',e=>lg('ERR '+e.message+' @'+e.lineno));addEventListener('unhandledrejection',e=>lg('REJ '+(e.reason&&e.reason.message)));}
 if(/resultshot/.test(location.hash)){window.__sim=true;window.addEventListener('error',e=>{const d=document.createElement('pre');d.style.cssText='position:fixed;top:0;left:0;z-index:99999;background:#fff;color:#c00;font-size:12px;white-space:pre-wrap;max-width:100%';d.textContent=e.message+' @'+e.lineno;document.body.appendChild(d);});setTimeout(()=>{AP.mode='safe';startGame();let n=0;while(S.s<200&&n<20000){tick(1/60);n++;}
  const m=location.hash.match(/resultshot(\d+)/);if(m){S.time=parseFloat(m[1]);S.timeout=false;S.sMax=GOAL_S;}else{S.timeout=true;}crash=null;const _tv=S.time,_to=S.timeout;const _sr=()=>{S.time=_tv;S.timeout=_to;if(!_to)S.sMax=GOAL_S;showResult();if(/loop/.test(location.hash))setInterval(()=>{resetReveal();startReveal(result.rank,result.title,result.rkCol);},7000);if(/img/.test(location.hash))setTimeout(showImage,300);};if(RK.mock)setTimeout(_sr,700);else _sr();},500);}

@@ -20,9 +20,9 @@
 const GAMES = {
   // order: 'asc' は小さいほど上位（タイム）、'desc' は大きいほど上位（点数・距離）
   // period: 'all' はずっと残るランキング、'daily' は日本時間0時に毎日リセット
-  'ichirinsha-touge': { order: 'asc', min: 10, max: 150, maxTapsPerSec: 16, period: 'all', bucket: 0.5 },
-  'ichirinsha-touge-1': { order: 'asc', min: 5, max: 60, maxTapsPerSec: 16, period: 'all', bucket: 0.5 },
-  'ichirinsha-touge-2': { order: 'asc', min: 8, max: 100, maxTapsPerSec: 16, period: 'all', bucket: 0.5 },
+  'ichirinsha-touge': { order: 'asc', min: 10, max: 150, maxTapsPerSec: 30, period: 'all', bucket: 0.5 },
+  'ichirinsha-touge-1': { order: 'asc', min: 5, max: 60, maxTapsPerSec: 30, period: 'all', bucket: 0.5 },
+  'ichirinsha-touge-2': { order: 'asc', min: 8, max: 100, maxTapsPerSec: 30, period: 'all', bucket: 0.5 },
 };
 const TOP_N = 100;
 const CACHE_SECONDS = 60;
@@ -80,7 +80,7 @@ async function submit({ request, env, waitUntil }) {
   // ゲーム内では「せーの！」の前の待ち時間もあるので、サーバーの時計の方が必ず長くなる（1秒だけ誤差を許す）
   if (cfg.order === 'asc' && elapsed + 1 < score) return json({ ok: false, error: 'too-fast' }, 422);
 
-  // 連打回数のつじつま（1秒に16回以上は人間には無理）
+  // 連打回数のつじつま（両手でめちゃくちゃに連打する人もいるので、1秒に30回までは許す）
   const taps = Number(run.taps);
   if (Number.isFinite(taps) && cfg.order === 'asc' && taps > score * cfg.maxTapsPerSec) return json({ ok: false, error: 'bad-run' }, 422);
 
