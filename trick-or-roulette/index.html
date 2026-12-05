@@ -214,7 +214,7 @@ body.reach .cabinet{position:relative;z-index:6}
 @media (max-width:420px){.cabinet{grid-template-columns:1fr 28px}.moon{width:52px;height:52px}}
 
 .sitelink{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:4px 0 28px}
-.sitelink a{color:var(--brass);font-size:13px;letter-spacing:.06em;text-underline-offset:4px}
+.sitelink a{color:var(--brass);font-size:13px;letter-spacing:.06em;text-underline-offset:4px;display:inline-block;padding:8px 4px}
 
 /* ===== 遊び方・コツ（rhow） ===== */
 .rhow-hide{display:none!important}
@@ -612,7 +612,7 @@ c.addEventListener('click',close);
 <nav id="rkSiteNav" aria-label="サイトメニュー"><a href="https://rickther1ck.com/">← <span class="l">ゲーム</span>一覧</a><a href="https://rickther1ck.com/trick-or-roulette/asobikata/">遊び方<span class="l">・コツ</span></a></nav>
 <style>
 #rkSiteNav{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:2147483000;display:flex;gap:4px;pointer-events:auto;position:relative;left:auto;bottom:auto;justify-content:center;margin:10px auto 0;z-index:5;width:max-content;}
-#rkSiteNav a{font:700 11px/1 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#fff;background:rgba(20,20,20,.55);padding:6px 9px;border-radius:999px;text-decoration:none;-webkit-tap-highlight-color:transparent;letter-spacing:.02em;white-space:nowrap}
+#rkSiteNav a{font:700 12px/1 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#fff;background:rgba(20,20,20,.55);padding:10px 13px;border-radius:999px;text-decoration:none;-webkit-tap-highlight-color:transparent;letter-spacing:.02em;white-space:nowrap}
 #rkSiteNav.c .l{display:none}
 #rkSiteNav a:hover{background:rgba(20,20,20,.8)}
 @media print{#rkSiteNav{display:none}}

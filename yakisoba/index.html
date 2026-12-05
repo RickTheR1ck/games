@@ -38,6 +38,7 @@ canvas#ov{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
 .meter .zone{position:absolute;top:0;bottom:0;background:rgba(120,255,140,.3);border-left:1px solid #8f9;border-right:1px solid #8f9}
 .meter .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:linear-gradient(90deg,#ffe28a,#ff9d2e)}
 body.inapp #bottom{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
+body.inapp #title{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 body.inapp #pick .pkBot{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 body.inapp #result{padding-bottom:90px}
 #bottom{position:fixed;left:0;right:0;bottom:0;padding:8px 10px calc(env(safe-area-inset-bottom) + 12px);display:flex;justify-content:center;gap:10px;pointer-events:none}
@@ -64,7 +65,7 @@ body.inapp #result{padding-bottom:90px}
 #title .go{font-size:22px;padding:16px 38px;animation:pulse 1.1s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.06)}}
 #title .best{margin-top:10px;font-size:13px;opacity:.85;text-align:center;text-shadow:0 2px 3px #000}
-#title .site{display:inline-block;margin-top:8px;color:#ffd9a0;font-size:12px;text-decoration:none;opacity:.8}
+#title .site{display:inline-block;margin-top:6px;color:#ffe2b5;font-size:13px;font-weight:700;text-decoration:none;padding:8px 12px}
 /* result */
 #result{position:fixed;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:linear-gradient(180deg,rgba(8,4,2,0) 0%,rgba(8,4,2,0) 40%,rgba(8,4,2,.6) 60%);z-index:20}
 #card{max-width:440px;margin:calc(env(safe-area-inset-top) + 47vh) auto 30px;padding:16px 16px 18px;background:linear-gradient(#fff9ec,#ffeccc);
@@ -122,7 +123,7 @@ body.inapp #result{padding-bottom:90px}
 .og a{flex:1;display:block;background:#fff;border-radius:10px;overflow:hidden;color:#3a1d08;text-decoration:none;font-size:11px;font-weight:800;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.15)}
 .og a .th{aspect-ratio:1200/630;background:#f0c27a center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:26px}
 .og a div.t{padding:5px 3px}
-#allgames{display:block;margin-top:10px;text-align:center;font-size:13px;color:#b4410e;font-weight:800}
+#allgames{display:block;margin-top:2px;padding:8px 0;text-align:center;font-size:13px;color:#b4410e;font-weight:800}
 #tapnote{font-size:11px;opacity:.6;margin-top:8px}
 #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:15}
 #dbg{position:fixed;left:6px;bottom:6px;z-index:50;background:rgba(0,0,0,.75);padding:8px;border-radius:8px;font-size:11px;max-height:60vh;overflow:auto}
@@ -315,7 +316,7 @@ body.inapp #result{padding-bottom:90px}
     <button class="btn go" id="startBtn">焼きはじめる</button>
     <div class="best" id="bestLine"></div>
     <div class="tRow"><button class="btn" id="zkTitle">📖 称号図鑑</button><button class="btn" id="howBtn">❓ 遊び方</button></div>
-    <a class="site" href="https://rickther1ck.com/" id="siteLink">rickther1ck.com ほかのゲーム ›</a>
+    <a class="site" href="https://rickther1ck.com/" id="siteLink">← ゲーム一覧</a>
   </div>
 </div>
 
@@ -368,7 +369,7 @@ body.inapp #result{padding-bottom:90px}
   <h3>焼き方のコツ</h3><div>焦がしすぎも生焼けも減点です。焼き色を見ながら、こまめにヘラを動かしましょう。水は入れすぎるとべちゃべちゃに、少なすぎると麺がカチカチになります。ソースはまんべんなく、かけすぎないように。炒め合わせで少し置くと、香ばしい「おこげ」ができます。</div>
   <h3>点数と称号</h3><ul class="hrank"><li><b>95点以上</b>焼きそばの神</li><li><b>88点以上</b>伝説のテキ屋</li><li><b>75点以上</b>縁日の人気屋台</li><li><b>60点以上</b>学園祭の模擬店</li><li><b>40点以上</b>家の昼ごはん</li><li><b>20点以上</b>謎の茶色い麺</li><li><b>それ未満</b>焼きそば…だったもの</li></ul>
   <div>「麺ぶちまけ派」「マヨラー」など、作り方のクセで決まるタイプもあります。集めた称号は「📖 称号図鑑」で見られます。</div>
-  <a class="hl" href="https://rickther1ck.com/">ゲーム一覧 ›</a><a class="hl" href="https://rickther1ck.com/about/" style="margin-left:18px">このサイトについて ›</a>
+  <a class="hl" href="https://rickther1ck.com/">ゲーム一覧 ›</a><a class="hl" href="https://rickther1ck.com/yakisoba/asobikata/" style="margin-left:18px">遊び方ページ ›</a><a class="hl" href="https://rickther1ck.com/about/" style="margin-left:18px">このサイトについて ›</a>
 </div><button class="btn" id="howClose">とじる</button></div></div>
 <div id="zkModal" class="hide"><div class="zbox"><div class="zh">称号図鑑 <span id="zkCount"></span></div><div id="zkBody"></div><button class="btn" id="zkClose">とじる</button></div></div>
 <button id="mute" aria-label="ミュート">🔊</button>
@@ -1717,32 +1718,5 @@ else{buildShowcase(false);setCamMode('title',true);const b=store.get('best',0);i
 requestAnimationFrame(frame);
 }
 </script>
-<!-- rk-site-nav:start -->
-<nav id="rkSiteNav" aria-label="サイトメニュー"><a href="https://rickther1ck.com/">← <span class="l">ゲーム</span>一覧</a><a href="https://rickther1ck.com/yakisoba/asobikata/">遊び方<span class="l">・コツ</span></a></nav>
-<style>
-#rkSiteNav{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:2147483000;display:flex;gap:4px;pointer-events:auto;}
-#rkSiteNav a{font:700 11px/1 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#fff;background:rgba(20,20,20,.55);padding:6px 9px;border-radius:999px;text-decoration:none;-webkit-tap-highlight-color:transparent;letter-spacing:.02em;white-space:nowrap}
-#rkSiteNav.c .l{display:none}
-#rkSiteNav a:hover{background:rgba(20,20,20,.8)}
-@media print{#rkSiteNav{display:none}}
-</style>
-<script>
-/* ゲーム側の「画面をさわったら操作する」処理に、このメニューのタップが取られないようにする */
-(function(){var n=document.getElementById('rkSiteNav');if(!n)return;
-['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown'].forEach(function(t){n.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
-/* 置き場所を自動で選ぶ：四すみ→小さい表示の四すみ→左右のまん中→上下のまん中の順に、ボタンと重ならない場所へ。文字とも重ならない場所があればそちらを優先。どこもボタンと重なるときは一時的に隠す */
-var T='calc(env(safe-area-inset-top) + 8px)',B='calc(env(safe-area-inset-bottom) + 8px)',L='calc(env(safe-area-inset-left) + 8px)',R='calc(env(safe-area-inset-right) + 8px)';
-var P=[[0,B,L,0,0],[T,0,L,0,0],[0,B,0,R,0],[T,0,0,R,0],['50%',0,L,0,'translateY(-50%)'],['50%',0,0,R,'translateY(-50%)'],[T,0,'50%',0,'translateX(-50%)'],[0,B,'50%',0,'translateX(-50%)']];
-function place(i){var p=P[i],st=n.style;st.visibility='';st.top=p[0]||'auto';st.bottom=p[1]||'auto';st.left=p[2]||'auto';st.right=p[3]||'auto';st.transform=p[4]||'';}
-function hard(r){var els=document.querySelectorAll('button,a,input,select,textarea,[role=button],[onclick]');for(var i=0;i<els.length;i++){var e=els[i];if(n.contains(e))continue;var b=e.getBoundingClientRect();if(!b.width||!b.height)continue;if(b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top){var s=getComputedStyle(e);if(s.visibility!=='hidden'&&+s.opacity>0.05&&s.pointerEvents!=='none')return true;}}return false;}
-function vis(el){var o=1;while(el&&el!==document.body){var s=getComputedStyle(el);if(s.visibility==='hidden')return 0;o*=+s.opacity;el=el.parentElement;}return o>0.05;}
-function soft(r){var tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),t,a=0,rg=document.createRange();while((t=tw.nextNode())){if(!t.textContent.trim()||n.contains(t))continue;rg.selectNodeContents(t);var rs=rg.getClientRects();for(var i=0;i<rs.length;i++){var b=rs[i],w=Math.min(b.right,r.right)-Math.max(b.left,r.left),h=Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top);if(w>0&&h>0&&vis(t.parentElement))a+=w*h;}}return a;}
-var C=[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[0,4],[0,5],[1,6],[1,7]];
-var full=0;function check(){if(n.style.visibility!=='hidden'){var r0=n.getBoundingClientRect();if(!hard(r0)&&soft(r0)<=r0.width*r0.height*0.12)return;if(!hard(r0)&&Date.now()-full<2000)return;}full=Date.now();var best=null;for(var j=0;j<C.length;j++){n.classList.toggle('c',C[j][0]===1);place(C[j][1]);var r=n.getBoundingClientRect();if(hard(r))continue;var h=soft(r);if(h<=r.width*r.height*0.12)return;if(!best||h<best[1])best=[j,h];}if(best){n.classList.toggle('c',C[best[0]][0]===1);place(C[best[0]][1]);return;}n.classList.remove('c');place(0);n.style.visibility='hidden';}
-if(false){document.body.insertBefore(n,document.body.firstChild);}else{setInterval(check,500);addEventListener('resize',check);setTimeout(check,50);}
-if(location.protocol==='file:')n.querySelectorAll('a').forEach(function(a){a.href=a.href.replace('https://rickther1ck.com/','../').replace(/\/$/,'/index.html');});
-})();
-</script>
-<!-- rk-site-nav:end -->
 </body>
 </html>

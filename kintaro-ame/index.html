@@ -107,7 +107,7 @@ body.inapp #wrapUI{bottom:calc(env(safe-area-inset-bottom) + 96px)}
 #recs a{flex:1;max-width:150px;text-decoration:none;color:#3a2412;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.12);font-size:11px;font-weight:700}
 #recs img{width:100%;aspect-ratio:1200/630;object-fit:cover;display:block;background:#f0e0c8}
 #recs span{display:block;padding:4px 5px 6px;line-height:1.3}
-#allGames{display:inline-block;margin-top:8px;font-size:12px;font-weight:700;color:#7a4a22}
+#allGames{display:inline-block;margin-top:0;padding:9px 12px;font-size:12px;font-weight:700;color:#7a4a22}
 .modal{position:fixed;inset:0;background:rgba(40,20,5,.6);display:none;align-items:center;justify-content:center;z-index:60;padding:16px}
 .modal.on{display:flex}
 .modal .box{background:#fffaf2;border-radius:18px;padding:16px;max-width:420px;width:100%;max-height:86vh;overflow-y:auto;text-align:center}
@@ -145,7 +145,7 @@ html,body{font-family:var(--gothic);color:var(--ink)}
 .btn.main:active{box-shadow:0 5px 12px rgba(170,45,20,.35),inset 0 1px 0 rgba(255,255,255,.3)}
 .btn.small{font-size:12.5px;padding:9px 15px}
 #mute{width:42px;height:42px;background:rgba(251,246,236,.88);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 14px rgba(60,30,10,.15);display:flex;align-items:center;justify-content:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#siteLink{background:rgba(251,246,236,.8);border:1px solid var(--line);color:var(--ink2);font-weight:700;letter-spacing:.02em;border-radius:999px;padding:6px 12px;font-size:11px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#siteLink{background:rgba(251,246,236,.8);border:1px solid var(--line);color:var(--ink2);font-weight:700;letter-spacing:.02em;border-radius:999px;padding:7px 13px;font-size:12px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 /* title */
 #title::before{content:"";position:fixed;left:0;right:0;top:0;height:44%;background:linear-gradient(180deg,rgba(251,246,236,.92),rgba(251,246,236,.55) 55%,rgba(251,246,236,0));pointer-events:none}
 #title .head{top:calc(env(safe-area-inset-top) + 64px)}
@@ -260,7 +260,7 @@ html,body{font-family:var(--gothic);color:var(--ink)}
 <button id="mute" class="ui" aria-label="音"></button>
 
 <div id="title" class="screen on">
-  <a id="siteLink" class="ui" href="https://rickther1ck.com/">rickther1ck.com</a>
+  <a id="siteLink" class="ui" href="https://rickther1ck.com/">← ゲーム一覧</a>
   <div class="head"><div class="kicker"><span>金太郎あめ職人</span></div><h1>どこを切っても<br>金太郎？</h1><div class="sub">引く・組む・包む・伸ばす・切る。5つの工程で100点を目指せ</div></div>
   <div class="foot"><div class="best" id="bestT"></div><button class="btn main ui" id="startBtn">作りはじめる</button><button class="btn small ui" id="howBtn">遊び方</button></div>
 </div>
@@ -1138,32 +1138,5 @@ if(TEST){
 window.__ka={finishPull,initAudio,renderPreview,SFX,OLD,setStretch,setWrapTone,setRoll,setSticky,audioTick,get phase(){return phase},get G(){return G},P,startGame,faceCanvas,snapshotSource,drawFace,faceX,DS,PARTS};
 })();
 </script>
-<!-- rk-site-nav:start -->
-<nav id="rkSiteNav" aria-label="サイトメニュー"><a href="https://rickther1ck.com/">← <span class="l">ゲーム</span>一覧</a><a href="https://rickther1ck.com/kintaro-ame/asobikata/">遊び方<span class="l">・コツ</span></a></nav>
-<style>
-#rkSiteNav{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 8px);z-index:2147483000;display:flex;gap:4px;pointer-events:auto;}
-#rkSiteNav a{font:700 11px/1 "Hiragino Sans","Yu Gothic",system-ui,sans-serif;color:#fff;background:rgba(20,20,20,.55);padding:6px 9px;border-radius:999px;text-decoration:none;-webkit-tap-highlight-color:transparent;letter-spacing:.02em;white-space:nowrap}
-#rkSiteNav.c .l{display:none}
-#rkSiteNav a:hover{background:rgba(20,20,20,.8)}
-@media print{#rkSiteNav{display:none}}
-</style>
-<script>
-/* ゲーム側の「画面をさわったら操作する」処理に、このメニューのタップが取られないようにする */
-(function(){var n=document.getElementById('rkSiteNav');if(!n)return;
-['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click','keydown'].forEach(function(t){n.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});
-/* 置き場所を自動で選ぶ：四すみ→小さい表示の四すみ→左右のまん中→上下のまん中の順に、ボタンと重ならない場所へ。文字とも重ならない場所があればそちらを優先。どこもボタンと重なるときは一時的に隠す */
-var T='calc(env(safe-area-inset-top) + 8px)',B='calc(env(safe-area-inset-bottom) + 8px)',L='calc(env(safe-area-inset-left) + 8px)',R='calc(env(safe-area-inset-right) + 8px)';
-var P=[[0,B,L,0,0],[T,0,L,0,0],[0,B,0,R,0],[T,0,0,R,0],['50%',0,L,0,'translateY(-50%)'],['50%',0,0,R,'translateY(-50%)'],[T,0,'50%',0,'translateX(-50%)'],[0,B,'50%',0,'translateX(-50%)']];
-function place(i){var p=P[i],st=n.style;st.visibility='';st.top=p[0]||'auto';st.bottom=p[1]||'auto';st.left=p[2]||'auto';st.right=p[3]||'auto';st.transform=p[4]||'';}
-function hard(r){var els=document.querySelectorAll('button,a,input,select,textarea,[role=button],[onclick]');for(var i=0;i<els.length;i++){var e=els[i];if(n.contains(e))continue;var b=e.getBoundingClientRect();if(!b.width||!b.height)continue;if(b.left<r.right&&b.right>r.left&&b.top<r.bottom&&b.bottom>r.top){var s=getComputedStyle(e);if(s.visibility!=='hidden'&&+s.opacity>0.05&&s.pointerEvents!=='none')return true;}}return false;}
-function vis(el){var o=1;while(el&&el!==document.body){var s=getComputedStyle(el);if(s.visibility==='hidden')return 0;o*=+s.opacity;el=el.parentElement;}return o>0.05;}
-function soft(r){var tw=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT),t,a=0,rg=document.createRange();while((t=tw.nextNode())){if(!t.textContent.trim()||n.contains(t))continue;rg.selectNodeContents(t);var rs=rg.getClientRects();for(var i=0;i<rs.length;i++){var b=rs[i],w=Math.min(b.right,r.right)-Math.max(b.left,r.left),h=Math.min(b.bottom,r.bottom)-Math.max(b.top,r.top);if(w>0&&h>0&&vis(t.parentElement))a+=w*h;}}return a;}
-var C=[[0,0],[0,1],[0,2],[0,3],[1,0],[1,1],[1,2],[1,3],[1,4],[1,5],[0,4],[0,5],[1,6],[1,7]];
-var full=0;function check(){if(n.style.visibility!=='hidden'){var r0=n.getBoundingClientRect();if(!hard(r0)&&soft(r0)<=r0.width*r0.height*0.12)return;if(!hard(r0)&&Date.now()-full<2000)return;}full=Date.now();var best=null;for(var j=0;j<C.length;j++){n.classList.toggle('c',C[j][0]===1);place(C[j][1]);var r=n.getBoundingClientRect();if(hard(r))continue;var h=soft(r);if(h<=r.width*r.height*0.12)return;if(!best||h<best[1])best=[j,h];}if(best){n.classList.toggle('c',C[best[0]][0]===1);place(C[best[0]][1]);return;}n.classList.remove('c');place(0);n.style.visibility='hidden';}
-if(false){document.body.insertBefore(n,document.body.firstChild);}else{setInterval(check,500);addEventListener('resize',check);setTimeout(check,50);}
-if(location.protocol==='file:')n.querySelectorAll('a').forEach(function(a){a.href=a.href.replace('https://rickther1ck.com/','../').replace(/\/$/,'/index.html');});
-})();
-</script>
-<!-- rk-site-nav:end -->
 </body>
 </html>
