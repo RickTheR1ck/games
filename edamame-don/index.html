@@ -806,6 +806,8 @@ function recordPod(t){podSeen[t.id]=(podSeen[t.id]||0)+1;store.set('pods',podSee
 let labelTO=0;
 function showLabel(r,name,leg,lv){const L=$('plabel');L.innerHTML='<b></b><span></span>';L.querySelector('b').textContent=r;L.querySelector('span').textContent=name;L.className='on'+(leg?' leg':'')+(lv?' r'+lv:'');clearTimeout(labelTO);labelTO=setTimeout(()=>L.className='',leg?3000:1600);}
 
+/* イベントが起きた時刻（ラグで処理が遅れても、指が動いた本当の時刻） */
+function evT(e){const t=e&&e.timeStamp;return (t&&t>1e3&&t<1e10)?t:performance.now();}
 function setHoldTarget(e){
   ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
   ray.setFromCamera(ndc,camera);
@@ -816,20 +818,24 @@ canvas.addEventListener('pointerdown',e=>{
   if(state==='over'){if(punT>1.0)punSkip=true;return;}
   if(state==='ending'){if(endT>1.2)endSkip=true;return;}
   if(state!=='play'||held.on||!cur)return;
-  held.on=true;held.id=e.pointerId;held.hist=[{x:e.clientX,y:e.clientY,t:performance.now()}];
+  held.on=true;held.id=e.pointerId;held.hist=[{x:e.clientX,y:e.clientY,t:evT(e)}];
   try{canvas.setPointerCapture(e.pointerId);}catch(_){}
   cur.phase='hold';setHoldTarget(e);SE.pick(cur.mesh.position.x/4);
 });
 canvas.addEventListener('pointermove',e=>{
   if(!held.on||e.pointerId!==held.id)return;
-  setHoldTarget(e);held.hist.push({x:e.clientX,y:e.clientY,t:performance.now()});
-  while(held.hist.length>2&&performance.now()-held.hist[0].t>140)held.hist.shift();
+  setHoldTarget(e);
+  // 処理が重くて遅れても、指が「実際に動いた時刻」で記録する（まとめて届いた動きも1つずつ拾う）
+  const evs=(e.getCoalescedEvents&&e.getCoalescedEvents().length)?e.getCoalescedEvents():[e];
+  for(const ce of evs)held.hist.push({x:ce.clientX,y:ce.clientY,t:evT(ce)});
+  const tl=held.hist[held.hist.length-1].t;
+  while(held.hist.length>2&&tl-held.hist[0].t>140)held.hist.shift();
 });
 function endHold(e){
   if(!held.on||(e&&e.pointerId!==held.id))return;
   held.on=false;
-  if(e)held.hist.push({x:e.clientX,y:e.clientY,t:performance.now()});
-  const h=held.hist,tn=performance.now();
+  if(e)held.hist.push({x:e.clientX,y:e.clientY,t:evT(e)});
+  const h=held.hist,tn=h[h.length-1].t;
   let a=h[0];for(const p of h){if(tn-p.t<=110){a=p;break;}}
   const b=h[h.length-1];const dt=Math.max(0.016,(b.t-a.t)/1000);
   const H=innerHeight;
