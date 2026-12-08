@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<script>/* rk-menu-keys：≡メニューを開いている間（と、≡ボタンでEnter/Spaceを押したとき）は、キー操作をゲームに渡さない。ゲームの処理より先に登録するため、headの先頭に置く */['keydown','keyup','keypress'].forEach(function(t){window.addEventListener(t,function(e){var k=e.key,b=e.target&&e.target.closest&&e.target.closest('.rk-menu-open');if(b&&(k==='Enter'||k===' '||k==='Spacebar')){e.stopImmediatePropagation();return;}var m=document.getElementById('rkMenu');if(!m||m.hidden)return;if(t==='keydown'&&k==='Escape'&&window.rkMenu)window.rkMenu.close();e.stopImmediatePropagation();},true);});</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>枝豆、100個入る？</title>
 <meta name="description" content="手前からスッと出てくる枝豆を、指でシュッと投げてどんぶりに100個入れる3Dブラウザゲーム。物理で跳ねて転がる。外すと、どんぶりが吹っ飛ばされたり潰されたり、よくわからない目にあう。出てくる枝豆は20種類以上、黄金の枝豆は1万分の1。">
@@ -41,7 +42,7 @@ button{font-family:inherit;cursor:pointer}
 #delta.neg{color:#ff8a8a}
 @keyframes dl{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-26px}}
 #watch{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + var(--ib) + 10px);color:#ffb3b3;font-size:12px;z-index:5;pointer-events:none;text-shadow:0 1px 3px #000}
-#tl{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:10px;z-index:6;height:34px;line-height:32px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.92);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#tl{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:10px;z-index:11;height:34px;line-height:32px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.92);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 #tl.hide{display:none}
 
 #tr{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:8px;display:flex;gap:6px;z-index:6}
@@ -219,7 +220,7 @@ button{font-family:inherit;cursor:pointer}
 </div>
 <div id="delta"></div>
 <div id="watch" class="hide"></div>
-<a id="tl" class="hide" href="https://rickther1ck.com/" aria-label="ゲーム一覧へ戻る">← ゲーム一覧</a>
+<button type="button" aria-label="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false" id="tl" class="rk-menu-open">≡ メニュー</button>
 <div id="tr" class="hide"><button id="mute" aria-label="音のオン・オフ">🔊</button></div>
 <div id="hint" class="hide">枝豆をつまんで<br>↑ シュッとはじいて投げる</div>
 <div id="plabel"></div>
@@ -253,7 +254,7 @@ button{font-family:inherit;cursor:pointer}
     <div id="rstat" class="later"></div>
     <div class="rbtns later"><button id="retryBtn" class="big">↻ もう一回</button></div>
     <div class="row later">
-      <a id="xshare" class="sm xbtn" href="#" target="_blank" rel="noopener" style="text-decoration:none">𝕏 でシェア</a>
+      <a id="xshare" class="sm xbtn" href="https://x.com/intent/tweet?text=%E6%9E%9D%E8%B1%86%E3%80%81100%E5%80%8B%E5%85%A5%E3%82%8B%EF%BC%9F&amp;url=https%3A%2F%2Frickther1ck.com%2Fedamame-don%2F" target="_blank" rel="noopener" style="text-decoration:none">𝕏 でシェア</a>
       <button class="sm" id="imgBtn">🖼 画像で共有</button>
     </div>
     <div class="row" style="margin-top:8px">
@@ -277,7 +278,7 @@ button{font-family:inherit;cursor:pointer}
     <button class="dpill on" data-t="pod">枝豆</button>
     <button class="dpill" data-t="pun">おしおき</button>
     <button class="dpill" data-t="ano">異変</button>
-    <a class="dpill dshare" id="dexShare" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">𝕏 シェア</a>
+    <a class="dpill dshare" id="dexShare" href="https://x.com/intent/tweet?text=%E6%9E%9D%E8%B1%86%E3%80%81100%E5%80%8B%E5%85%A5%E3%82%8B%EF%BC%9F&amp;url=https%3A%2F%2Frickther1ck.com%2Fedamame-don%2F" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">𝕏 シェア</a>
   </div>
   <div id="dexBar"><i></i></div>
   <div id="dexGrid"></div>
@@ -289,7 +290,7 @@ button{font-family:inherit;cursor:pointer}
     <div class="mbody">
       <img id="ovImg" alt="結果の画像">
       <p style="margin:8px 0 0;font-size:13px">長押し（PCは右クリック）で保存して、Xに貼りつけてね。</p>
-      <p style="margin:4px 0 0;text-align:center"><a id="ovDl" download="edamame-don.png" style="color:var(--gd);font-weight:800">画像をダウンロード</a></p>
+      <p style="margin:4px 0 0;text-align:center"><button type="button" id="ovDl" data-rk-save-from="ovImg" data-rk-save-name="edamame-don.png" style="color:var(--gd);font-weight:800;text-decoration:underline;padding:4px 6px">結果の画像を保存</button></p>
     </div>
     <div class="mfoot"><button class="mclose">閉じる</button></div>
   </div>
@@ -1835,5 +1836,66 @@ let auto=false;try{auto=sessionStorage.getItem(SLUG+'_auto')==='1';sessionStorag
 if(auto)startGame();
 })();
 </script>
+<!-- rk-menu:start サイト共通のメニュー（「≡ メニュー」ボタンで開く。ゲームの処理・セーブデータには触らない） -->
+<div id="rkMenu" class="rk-menu" hidden>
+<div class="rk-menu-back" data-rk-close></div>
+<div class="rk-menu-sheet" role="dialog" aria-modal="true" aria-label="サイトメニュー">
+<div class="rk-menu-head"><span>リックザリック ゲーム置き場</span><button type="button" class="rk-menu-x" data-rk-close aria-label="メニューを閉じる">×</button></div>
+<nav class="rk-menu-nav" aria-label="サイトメニュー">
+<a href="https://rickther1ck.com/">ゲーム一覧</a>
+<a href="https://rickther1ck.com/edamame-don/asobikata/">このゲームの遊び方</a>
+<a href="https://rickther1ck.com/asobikata/">遊び方ガイド</a>
+<a href="https://rickther1ck.com/about/">このサイトについて</a>
+<a href="https://rickther1ck.com/privacy/">プライバシーポリシー</a>
+<a href="https://rickther1ck.com/streaming/">配信・動画のガイドライン</a>
+<a href="https://rickther1ck.com/contact/">お問い合わせ</a>
+</nav>
+</div>
+</div>
+<style>
+:where(.rk-menu-open,[data-rk-save-from]){-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rk-menu{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.rk-menu[hidden]{display:none!important}
+.rk-menu-back{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(10,10,10,.5)}
+.rk-menu-sheet{position:relative;box-sizing:border-box;width:min(320px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:#fff;color:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #141414;text-align:left}
+.rk-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 16px;border-bottom:3px solid #141414;background:#ffd84d}
+.rk-menu-head span{font-size:13px;font-weight:900;letter-spacing:.04em;line-height:1.3}
+.rk-menu-x{flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:#141414;font:700 26px/1 system-ui,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rk-menu-nav{display:block;padding:2px 0}
+.rk-menu-nav a{display:block;padding:12px 18px;color:#141414;font-size:16px;font-weight:700;line-height:1.35;text-decoration:none;border-bottom:1px solid #e6e1d3;-webkit-tap-highlight-color:rgba(255,216,77,.5)}
+.rk-menu-nav a:last-child{border-bottom:0}
+.rk-menu-nav a:hover,.rk-menu-nav a:focus-visible{background:#fff3c2;outline:none}
+.rk-menu-x:focus-visible{outline:3px solid #ff4f8b;outline-offset:-3px}
+@media (max-height:480px){.rk-menu-head{padding:2px 2px 2px 14px}.rk-menu-x{width:40px;height:40px}.rk-menu-nav a{padding:8px 18px;font-size:15px}}
+@media print{.rk-menu{display:none!important}}
+</style>
+<script>
+(function(){
+var m=document.getElementById('rkMenu');if(!m)return;
+var last=null,byKey=false,btns=[].slice.call(document.querySelectorAll('.rk-menu-open'));
+/* メニューやボタンをさわっても、ゲーム側の「画面をさわったら始める／操作する」処理に伝わらないようにする */
+var EV=['pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','touchmove','click','dblclick','contextmenu','wheel'];
+function stop(el){EV.forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});}
+function setExp(v){btns.forEach(function(b){b.setAttribute('aria-expanded',v?'true':'false');});}
+function open(b,viaKey){last=b||null;byKey=!!viaKey;m.hidden=false;setExp(true);try{m.querySelector('.rk-menu-x').focus({preventScroll:true});}catch(e){}}
+function close(){if(m.hidden)return;m.hidden=true;setExp(false);try{if(byKey&&last)last.focus({preventScroll:true});else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}}
+stop(m);
+m.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-rk-close]')){e.preventDefault();close();}});
+btns.forEach(function(b){
+ stop(b);
+ ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
+ b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
+});
+/* キー操作の受け止めは <head> の先頭の小さなスクリプト（rk-menu-keys）で、ゲームの処理より先に登録してある */
+window.rkMenu={open:open,close:close};
+/* 結果画像の保存ボタン：押したときに、表示中の画像をファイルとして保存する */
+[].slice.call(document.querySelectorAll('[data-rk-save-from]')).forEach(function(b){
+ b.addEventListener('click',function(e){e.stopPropagation();var img=document.getElementById(b.getAttribute('data-rk-save-from'));if(!img||!img.src)return;var a=document.createElement('a');a.href=img.src;a.download=b.getAttribute('data-rk-save-name')||'result.png';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},0);});
+});
+/* パソコンでファイルを直接開いたとき（file://）は、メニューのリンクをフォルダの index.html に向ける */
+if(location.protocol==='file:')[].slice.call(m.querySelectorAll('a')).forEach(function(a){a.href=a.href.replace('https://rickther1ck.com/','../').replace(/\/$/,'/index.html');});
+})();
+</script>
+<!-- rk-menu:end -->
 </body>
 </html>

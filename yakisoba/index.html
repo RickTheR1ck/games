@@ -2,6 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
+<script>/* rk-menu-keys：≡メニューを開いている間（と、≡ボタンでEnter/Spaceを押したとき）は、キー操作をゲームに渡さない。ゲームの処理より先に登録するため、headの先頭に置く */['keydown','keyup','keypress'].forEach(function(t){window.addEventListener(t,function(e){var k=e.key,b=e.target&&e.target.closest&&e.target.closest('.rk-menu-open');if(b&&(k==='Enter'||k===' '||k==='Spacebar')){e.stopImmediatePropagation();return;}var m=document.getElementById('rkMenu');if(!m||m.hidden)return;if(t==='keydown'&&k==='Escape'&&window.rkMenu)window.rkMenu.close();e.stopImmediatePropagation();},true);});</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>ジュワッと！屋台焼きそば</title>
 <meta name="description" content="鉄板で具を焼いて、麺をほぐして、ソースをジュワッ！工程ごとに採点される屋台の焼きそば作りゲーム。">
@@ -281,7 +282,7 @@ body.inapp #result{padding-bottom:90px}
 <div id="imgBox" class="hide" style="position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;box-sizing:border-box;touch-action:pan-y">
   <img id="imgView" alt="結果画像" style="max-width:min(92vw,520px);max-height:62vh;border-radius:12px;box-shadow:0 8px 30px #000">
   <div style="font-size:13px;text-align:center;opacity:.9">画像を長押し（PCは右クリック）で保存できます</div>
-  <a id="imgX" class="btn x" href="#" target="_blank" rel="noopener" style="text-decoration:none">𝕏 文字でポスト</a>
+  <a id="imgX" class="btn x" href="https://x.com/intent/tweet?text=%E3%82%B8%E3%83%A5%E3%83%AF%E3%83%83%E3%81%A8%EF%BC%81%E5%B1%8B%E5%8F%B0%E7%84%BC%E3%81%8D%E3%81%9D%E3%81%B0&amp;url=https%3A%2F%2Frickther1ck.com%2Fyakisoba%2F" target="_blank" rel="noopener" style="text-decoration:none">𝕏 文字でポスト</a>
   <button class="btn" id="imgClose">閉じる</button>
 </div>
 
@@ -316,7 +317,7 @@ body.inapp #result{padding-bottom:90px}
     <button class="btn go" id="startBtn">焼きはじめる</button>
     <div class="best" id="bestLine"></div>
     <div class="tRow"><button class="btn" id="zkTitle">📖 称号図鑑</button><button class="btn" id="howBtn">❓ 遊び方</button></div>
-    <a class="site" href="https://rickther1ck.com/" id="siteLink">← ゲーム一覧</a>
+    <button type="button" aria-label="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false" class="site rk-menu-open" id="siteLink">≡ メニュー</button>
   </div>
 </div>
 
@@ -1718,5 +1719,66 @@ else{buildShowcase(false);setCamMode('title',true);const b=store.get('best',0);i
 requestAnimationFrame(frame);
 }
 </script>
+<!-- rk-menu:start サイト共通のメニュー（「≡ メニュー」ボタンで開く。ゲームの処理・セーブデータには触らない） -->
+<div id="rkMenu" class="rk-menu" hidden>
+<div class="rk-menu-back" data-rk-close></div>
+<div class="rk-menu-sheet" role="dialog" aria-modal="true" aria-label="サイトメニュー">
+<div class="rk-menu-head"><span>リックザリック ゲーム置き場</span><button type="button" class="rk-menu-x" data-rk-close aria-label="メニューを閉じる">×</button></div>
+<nav class="rk-menu-nav" aria-label="サイトメニュー">
+<a href="https://rickther1ck.com/">ゲーム一覧</a>
+<a href="https://rickther1ck.com/yakisoba/asobikata/">このゲームの遊び方</a>
+<a href="https://rickther1ck.com/asobikata/">遊び方ガイド</a>
+<a href="https://rickther1ck.com/about/">このサイトについて</a>
+<a href="https://rickther1ck.com/privacy/">プライバシーポリシー</a>
+<a href="https://rickther1ck.com/streaming/">配信・動画のガイドライン</a>
+<a href="https://rickther1ck.com/contact/">お問い合わせ</a>
+</nav>
+</div>
+</div>
+<style>
+:where(.rk-menu-open,[data-rk-save-from]){-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.rk-menu{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.rk-menu[hidden]{display:none!important}
+.rk-menu-back{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(10,10,10,.5)}
+.rk-menu-sheet{position:relative;box-sizing:border-box;width:min(320px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:#fff;color:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #141414;text-align:left}
+.rk-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 16px;border-bottom:3px solid #141414;background:#ffd84d}
+.rk-menu-head span{font-size:13px;font-weight:900;letter-spacing:.04em;line-height:1.3}
+.rk-menu-x{flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:#141414;font:700 26px/1 system-ui,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
+.rk-menu-nav{display:block;padding:2px 0}
+.rk-menu-nav a{display:block;padding:12px 18px;color:#141414;font-size:16px;font-weight:700;line-height:1.35;text-decoration:none;border-bottom:1px solid #e6e1d3;-webkit-tap-highlight-color:rgba(255,216,77,.5)}
+.rk-menu-nav a:last-child{border-bottom:0}
+.rk-menu-nav a:hover,.rk-menu-nav a:focus-visible{background:#fff3c2;outline:none}
+.rk-menu-x:focus-visible{outline:3px solid #ff4f8b;outline-offset:-3px}
+@media (max-height:480px){.rk-menu-head{padding:2px 2px 2px 14px}.rk-menu-x{width:40px;height:40px}.rk-menu-nav a{padding:8px 18px;font-size:15px}}
+@media print{.rk-menu{display:none!important}}
+</style>
+<script>
+(function(){
+var m=document.getElementById('rkMenu');if(!m)return;
+var last=null,byKey=false,btns=[].slice.call(document.querySelectorAll('.rk-menu-open'));
+/* メニューやボタンをさわっても、ゲーム側の「画面をさわったら始める／操作する」処理に伝わらないようにする */
+var EV=['pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','touchmove','click','dblclick','contextmenu','wheel'];
+function stop(el){EV.forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});}
+function setExp(v){btns.forEach(function(b){b.setAttribute('aria-expanded',v?'true':'false');});}
+function open(b,viaKey){last=b||null;byKey=!!viaKey;m.hidden=false;setExp(true);try{m.querySelector('.rk-menu-x').focus({preventScroll:true});}catch(e){}}
+function close(){if(m.hidden)return;m.hidden=true;setExp(false);try{if(byKey&&last)last.focus({preventScroll:true});else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}}
+stop(m);
+m.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-rk-close]')){e.preventDefault();close();}});
+btns.forEach(function(b){
+ stop(b);
+ ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
+ b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
+});
+/* キー操作の受け止めは <head> の先頭の小さなスクリプト（rk-menu-keys）で、ゲームの処理より先に登録してある */
+window.rkMenu={open:open,close:close};
+/* 結果画像の保存ボタン：押したときに、表示中の画像をファイルとして保存する */
+[].slice.call(document.querySelectorAll('[data-rk-save-from]')).forEach(function(b){
+ b.addEventListener('click',function(e){e.stopPropagation();var img=document.getElementById(b.getAttribute('data-rk-save-from'));if(!img||!img.src)return;var a=document.createElement('a');a.href=img.src;a.download=b.getAttribute('data-rk-save-name')||'result.png';a.style.display='none';document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},0);});
+});
+/* パソコンでファイルを直接開いたとき（file://）は、メニューのリンクをフォルダの index.html に向ける */
+if(location.protocol==='file:')[].slice.call(m.querySelectorAll('a')).forEach(function(a){a.href=a.href.replace('https://rickther1ck.com/','../').replace(/\/$/,'/index.html');});
+})();
+</script>
+<!-- rk-menu:end -->
 </body>
 </html>
