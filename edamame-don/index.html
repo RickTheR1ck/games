@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>枝豆、100個入る？</title>
+<meta name="description" content="手前からスッと出てくる枝豆を、指でシュッと投げてどんぶりに100個入れる3Dブラウザゲーム。物理で跳ねて転がる。外すと、どんぶりが吹っ飛ばされたり潰されたり、よくわからない目にあう。出てくる枝豆は20種類以上、黄金の枝豆は1万分の1。">
+<meta property="og:title" content="枝豆、100個入る？">
+<meta property="og:description" content="枝豆をシュッと投げて、どんぶりに100個入れろ。外したら、どんぶりがひどい目にあう。黄金の枝豆は1万分の1。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rickther1ck.com/edamame-don/">
+<link rel="canonical" href="https://rickther1ck.com/edamame-don/">
+<script src="../play-count.js" defer></script>
+<meta property="og:image" content="https://rickther1ck.com/edamame-don/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="枝豆、100個入る？">
+<meta name="twitter:image" content="https://rickther1ck.com/edamame-don/og.png">
+<style>
+:root{--ib:0px;--g:#5da630;--gd:#2f6416;--red:#c8180f;--ink:#2b2129;--paper:#fff8e8;--panel:rgba(255,248,232,.97)}
+body.inapp{--ib:92px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#2b2129;color:var(--ink);font-family:"Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font-family:inherit;cursor:pointer}
+.hide{display:none!important}
+/* HUD（左上44pxは≡メニュー用に空けておく） */
+#hud{position:fixed;top:calc(env(safe-area-inset-top) + 8px);left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:5;width:min(62vw,420px)}
+#cnt{color:#fff;font-weight:900;line-height:1;white-space:nowrap;text-shadow:0 3px 0 rgba(0,0,0,.35),0 0 12px rgba(0,0,0,.35)}
+#num{font-size:60px;display:inline-block}
+#unit{font-size:22px;margin-left:4px}
+#unit:empty{display:none}
+#cnt.pop #num{animation:pop .2s ease-out}
+@keyframes pop{0%{transform:scale(1.4)}100%{transform:scale(1)}}
+#cnt.shake{animation:shk .12s infinite}
+@keyframes shk{0%{transform:translate(1px,-1px) rotate(-2deg)}50%{transform:translate(-2px,1px) rotate(2deg)}100%{transform:translate(1px,1px)}}
+#ano{margin-top:4px;font-size:12px;color:rgba(255,255,255,.7);letter-spacing:.1em;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+#toast{margin-top:6px;font-size:13px;color:#dfffc8;opacity:0;transition:opacity .5s;text-shadow:0 1px 3px rgba(0,0,0,.8);line-height:1.4}
+#toast.on{opacity:1}
+#delta{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 74px);transform:translateX(30px);font-weight:900;font-size:20px;color:#bfff8a;text-shadow:0 2px 4px #000;pointer-events:none;z-index:5;opacity:0}
+#delta.on{animation:dl .9s ease-out}
+#delta.neg{color:#ff8a8a}
+@keyframes dl{0%{opacity:1;margin-top:0}100%{opacity:0;margin-top:-26px}}
+#watch{position:fixed;left:12px;bottom:calc(env(safe-area-inset-bottom) + var(--ib) + 10px);color:#ffb3b3;font-size:12px;z-index:5;pointer-events:none;text-shadow:0 1px 3px #000}
+#tl{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:10px;z-index:6;height:34px;line-height:32px;padding:0 14px;border-radius:999px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.22);color:rgba(255,255,255,.92);font-weight:700;font-size:13px;text-decoration:none;white-space:nowrap;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+#tl.hide{display:none}
+
+#tr{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:8px;display:flex;gap:6px;z-index:6}
+#tr button{border:0;border-radius:12px;background:rgba(255,248,232,.88);color:var(--ink);font-weight:800;font-size:18px;height:40px;width:40px;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#hint{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + var(--ib) + 24%);transform:translateX(-50%);color:#fff;font-weight:900;font-size:17px;white-space:nowrap;text-shadow:0 2px 6px rgba(0,0,0,.8);pointer-events:none;z-index:4;animation:bob 1.2s ease-in-out infinite;text-align:center;line-height:1.5}
+@keyframes bob{50%{transform:translate(-50%,-8px)}}
+#plabel{position:fixed;left:50%;top:85%;transform:translateX(-50%);pointer-events:none;z-index:4;font-weight:900;font-size:15px;color:#fff;background:rgba(30,20,30,.75);padding:6px 14px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .3s}
+#plabel.on{opacity:1;animation:plin .35s ease-out}
+#plabel b{color:#ffe27a;margin-right:6px}
+#plabel.leg{font-size:20px;background:linear-gradient(90deg,#8a5a00,#ffd23f,#8a5a00);color:#2b1a00;box-shadow:0 0 30px #ffd23f}
+#plabel.leg b{color:#fff}
+@keyframes plin{0%{transform:translate(-50%,-8px) scale(.8)}100%{transform:translate(-50%,0) scale(1)}}
+#pcap{position:fixed;left:50%;top:24%;transform:translateX(-50%);z-index:8;pointer-events:none;color:#fff;font-weight:900;font-size:clamp(20px,6vw,34px);text-align:center;line-height:1.35;width:92vw;text-shadow:0 3px 0 #7a0a05,0 0 14px rgba(0,0,0,.7);opacity:0;transition:opacity .25s}
+#pcap.on{opacity:1}
+#pcap small{display:block;font-size:.55em;color:#ffd0c8;margin-bottom:4px}
+#bubbles{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
+.bub{position:absolute;transform:translate(-50%,-100%);background:#fff;color:#222;font-weight:800;font-size:14px;padding:6px 10px;border-radius:14px;white-space:nowrap;box-shadow:0 2px 0 rgba(0,0,0,.3);animation:bubin .2s ease-out}
+.bub:after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-6px;border:6px solid transparent;border-top-color:#fff;border-bottom:0}
+.bub.big{white-space:pre;text-align:center;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:16px;line-height:1.5}
+.bub.top{position:fixed;left:50%;top:22%;transform:translateX(-50%)}
+.bub.top:after{display:none}
+@keyframes bubin{0%{opacity:0;margin-top:8px}100%{opacity:1;margin-top:0}}
+/* タイトル */
+.scr{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center}
+#title{background:linear-gradient(rgba(25,18,28,.8),rgba(25,18,28,.1) 50%,rgba(25,18,28,.6));justify-content:space-between;padding:calc(env(safe-area-inset-top) + 56px) 16px calc(env(safe-area-inset-bottom) + var(--ib) + 22px)}
+#title h1{margin:0;color:#fff;text-align:center;font-size:clamp(34px,12vw,68px);line-height:1.2;font-weight:900;text-shadow:0 4px 0 var(--red),0 0 20px rgba(0,0,0,.5)}
+#title h1 .eda{color:#c9f5a8;text-shadow:0 4px 0 var(--gd),0 0 20px rgba(0,0,0,.5)}
+#title h1 small{display:block;font-size:.55em;color:#c9f5a8;text-shadow:0 3px 0 var(--gd)}
+#title .sub{color:#fff;font-size:15px;margin-top:12px;text-align:center;opacity:.92;text-shadow:0 1px 4px #000;line-height:1.6}
+.tbtns{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.big{border:0;border-radius:18px;background:var(--g);color:#fff;font-size:22px;font-weight:900;padding:16px 0;width:min(80vw,320px);box-shadow:0 5px 0 var(--gd)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 var(--gd)}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.sm{border:0;border-radius:12px;background:rgba(255,248,232,.92);color:var(--ink);font-size:14px;font-weight:800;padding:10px 14px;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#best{color:#fff;font-size:13px;opacity:.88;text-shadow:0 1px 3px #000;text-align:center}
+#sitelink{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + var(--ib) + 4px);color:rgba(255,255,255,.7);font-size:11px;z-index:11;text-decoration:none}
+/* 結果 */
+#result{justify-content:flex-end;pointer-events:none}
+#rpanel{pointer-events:auto;width:min(100%,520px);max-height:56vh;overflow-y:auto;touch-action:pan-y;background:var(--panel);border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom) + var(--ib) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.4);text-align:center}
+#rpanel .lab{font-size:13px;color:#7a6a5e}
+#rnum{font-size:58px;font-weight:900;color:var(--gd);line-height:1.05}
+#rnum small{font-size:22px}
+#rrank{font-size:24px;font-weight:900;margin:2px 0;display:inline-block;opacity:0}
+#rrank.stamp{animation:stampIn .42s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes stampIn{0%{opacity:0;transform:scale(2.6) rotate(-10deg)}60%{opacity:1;transform:scale(.92) rotate(-3deg)}100%{opacity:1;transform:scale(1) rotate(-3deg)}}
+#rpanel .later{opacity:0;transform:translateY(8px);transition:opacity .35s,transform .35s}
+#rpanel.shown .later{opacity:1;transform:none}
+#rnum.counting{color:#5a8f22}
+#rflav{font-size:13px;color:#7a6a5e}
+#rlast{margin:10px auto 4px;background:#2b2129;color:#ffd0c8;border-radius:12px;padding:8px 10px;font-size:14px;font-weight:800;max-width:440px}
+#rpods{font-size:12px;color:#5a4a3e;margin:6px 0}
+#rstat{font-size:12px;color:#7a6a5e;margin-bottom:10px}
+.rbtns{display:flex;gap:8px;justify-content:center;margin:8px 0}
+.xbtn{background:#111!important;color:#fff!important}
+.recs{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.rec{flex:1;max-width:150px;text-decoration:none;color:var(--ink);font-size:11px;font-weight:800;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.rec img{width:100%;aspect-ratio:1200/630;object-fit:cover;display:block;background:#ddd}
+.rec span{display:block;padding:4px 5px;line-height:1.3}
+#rpanel h3{font-size:13px;margin:14px 0 4px;color:#7a6a5e}
+#rpanel .alllink{display:inline-block;margin-top:8px;font-size:13px;color:var(--gd);font-weight:800}
+/* モーダル */
+.modal{position:fixed;inset:0;z-index:30;background:rgba(15,10,18,.6);display:flex;align-items:center;justify-content:center;padding:calc(env(safe-area-inset-top) + 12px) 12px calc(env(safe-area-inset-bottom) + var(--ib) + 12px);touch-action:pan-y}
+.mbox{background:var(--paper);border-radius:20px;width:min(100%,520px);max-height:100%;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.mhead{padding:14px 16px 8px;font-weight:900;font-size:18px;border-bottom:2px dashed #e5d6bd;display:flex;justify-content:space-between;align-items:center}
+.mbody{padding:10px 16px;overflow-y:auto;touch-action:pan-y;font-size:14px;line-height:1.7;user-select:text;-webkit-user-select:text}
+.mbody h2{font-size:15px;margin:14px 0 4px;color:var(--gd)}
+.mbody ul{margin:4px 0;padding-left:1.3em}
+.mbody table{border-collapse:collapse;width:100%;font-size:13px}
+.mbody td{border-bottom:1px solid #eadcc4;padding:4px 6px}
+.mfoot{padding:10px 16px 14px;border-top:2px dashed #e5d6bd;text-align:center}
+.mfoot button{border:0;border-radius:12px;background:var(--g);color:#fff;font-weight:900;font-size:16px;padding:10px 40px;box-shadow:0 4px 0 var(--gd)}
+.tabs{display:flex;gap:6px;padding:8px 16px 0}
+.tabs button{flex:1;border:0;border-radius:10px 10px 0 0;background:#eadcc4;font-weight:800;font-size:13px;padding:8px 0;color:#6a5a4e}
+.tabs button.on{background:#fff;color:var(--ink)}
+.zk{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.zi{background:#fff;border-radius:10px;padding:6px 8px;font-size:12px;line-height:1.4;border-left:5px solid #ccc}
+.zi b{display:block;font-size:10px;color:#9a8a7a}
+.zi i{display:block;font-style:normal;font-size:11px;color:#7a6a5e}
+.zi.no{color:#b5a898;background:#f3eadb}
+.zi.p1{border-color:#c9b28f}.zi.p2{border-color:#7fc24a}.zi.p3{border-color:#4f7ee0}.zi.p4{border-color:#c050d0}.zi.r{border-color:#f0b400}.zi.h{border-color:#e04040}
+.zi.k0{border-color:#9ccf6a}.zi.k1{border-color:#5aa0e0}.zi.k2{border-color:#a060e0}.zi.k3{border-color:#e05090}.zi.k4{border-color:#e8b000;background:#fff7d8}
+.zi.pu{border-color:#c8180f}
+/* 図鑑：居酒屋のお品書き・漆のどんぶり・木の机の雰囲気に合わせる */
+#zukan{position:fixed;inset:0;z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;color:#3a2414;
+  background:
+   radial-gradient(ellipse at 50% 0%,rgba(255,214,150,.22),transparent 60%),
+   repeating-linear-gradient(92deg,rgba(0,0,0,.05) 0 2px,transparent 2px 9px,rgba(255,255,255,.035) 9px 10px,transparent 10px 23px),
+   linear-gradient(180deg,#7a4a26,#5c3519 60%,#46280f);
+  padding:calc(14px + env(safe-area-inset-top)) 14px calc(30px + env(safe-area-inset-bottom) + var(--ib))}
+#zukan .dwrap{max-width:780px;margin:0 auto}
+#zukan .mincho,#zukan h2,.zsec,.cell .n,.ph .n,#dexStats b{font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho","Noto Serif JP",serif}
+#zukan .dhd{display:flex;align-items:center;gap:10px}
+#zukan h2{margin:0;font-size:24px;font-weight:900;color:#fff4dc;letter-spacing:.12em;text-shadow:0 2px 0 rgba(0,0,0,.35);display:flex;align-items:center;gap:10px}
+#zukan h2 .hk{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#e0261a 0 46%,#a8140b 60%,#d9dce2 62% 70%,#2a140b 72%);font-size:20px}
+#zukan h2 small{font-size:12px;font-weight:700;color:#e9c98f;letter-spacing:.05em}
+.dpill{height:38px;min-width:38px;padding:0 15px;border-radius:9px;background:linear-gradient(#f1d9a8,#dcb878);border:0;color:#4a2a12;font-weight:900;font-size:14px;
+  box-shadow:0 2px 0 #8a5a2a,inset 0 1px 0 rgba(255,255,255,.5);font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.dpill.on{background:linear-gradient(#d42a1c,#9e1208);color:#fff4dc;box-shadow:0 2px 0 #5a0a04,inset 0 1px 0 rgba(255,255,255,.25)}
+#zukan .dx{margin-left:auto;background:linear-gradient(#2a1a12,#120a06);color:#f1d9a8;box-shadow:0 2px 0 #000,inset 0 0 0 1px #c9a45a}
+#dexStats{margin-top:14px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+#dexStats div{position:relative;min-width:0;padding:10px 8px 8px;text-align:center;border-radius:4px;
+  background:linear-gradient(180deg,#f6e6c2,#ead29e);box-shadow:0 3px 0 #8a5a2a,0 6px 10px rgba(0,0,0,.25)}
+#dexStats div::before{content:"";position:absolute;top:4px;left:50%;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#6b4222;box-shadow:inset 0 1px 1px rgba(0,0,0,.5)}
+#dexStats b{display:block;font-size:19px;font-weight:900;color:#2a170a;margin-top:4px;overflow-wrap:anywhere}
+#dexStats span{font-size:11px;color:#7a5530;font-weight:700}
+@media(max-width:520px){#dexStats{grid-template-columns:repeat(3,1fr)}#dexStats b{font-size:16px}}
+#dexTabs{display:flex;gap:8px;margin-top:14px;align-items:center;flex-wrap:wrap}
+#dexTabs .dshare{margin-left:auto;background:#111;color:#fff;box-shadow:0 2px 0 #000;font-family:inherit}
+/* 進み具合のバー：さやの中に豆がたまっていく */
+#dexBar{margin-top:12px;height:18px;border-radius:12px;padding:3px;background:linear-gradient(#5f8f2a,#46701c);box-shadow:inset 0 2px 3px rgba(0,0,0,.35),0 1px 0 rgba(255,255,255,.15)}
+#dexBar i{display:block;height:100%;width:0;border-radius:9px;transition:width .5s;
+  background:radial-gradient(circle at 50% 40%,#d8ff8a 0 3px,#9fdc4a 4px 5.5px,transparent 6px) 0 0/13px 100% repeat-x,#7cc23a}
+#dexGrid{margin-top:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+#dexGrid.list{grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+#dexGrid .sec{grid-column:1/-1;margin-top:10px;display:flex;align-items:center;gap:10px;color:#fff4dc;font-size:16px;font-weight:900;letter-spacing:.08em}
+#dexGrid .sec::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,rgba(255,236,200,.5),transparent)}
+#dexGrid .sec .rar{font-size:13px;padding:3px 8px}
+#dexGrid .sec em{font-style:normal;font-size:13px;color:#f1d9a8}
+#dexGrid .note{grid-column:1/-1;font-size:11px;color:#e9c98f;margin-top:-6px}
+/* 枝豆のカード：漆のお盆に、小さなどんぶり */
+.cell{position:relative;min-width:0;padding:8px 7px 9px;text-align:center;border-radius:10px;color:#f5e6c8;
+  background:linear-gradient(160deg,#2b1610,#170b07);box-shadow:inset 0 0 0 1.5px var(--rc),0 4px 8px rgba(0,0,0,.35)}
+.cell img,.cell .q{width:86%;margin:4px auto 0;aspect-ratio:1;display:block;border-radius:50%;
+  background:radial-gradient(circle at 50% 46%,#e3301f 0 40%,#b5180c 55%,#7d0e06 63%,#e6e8ec 64.5%,#9ea3ab 68%,#3a1d12 70%,transparent 71%)}
+.cell .q{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:rgba(255,255,255,.35);
+  background:radial-gradient(circle at 50% 46%,#5a2a20 0 40%,#3d1a12 60%,#55413a 64%,#2a1712 70%,transparent 71%);font-family:"Hiragino Mincho ProN","Yu Mincho",serif}
+.rar{display:inline-block;font-size:10px;font-weight:900;padding:2px 5px;border-radius:3px;background:var(--rc);color:#1a0d06;letter-spacing:.04em;white-space:nowrap;
+  font-family:"Hiragino Mincho ProN","Yu Mincho",serif;box-shadow:0 1px 0 rgba(0,0,0,.4)}
+.cell .rar{position:absolute;left:6px;top:6px}
+.cell .n{font-size:12.5px;font-weight:900;margin-top:5px;line-height:1.25;min-height:2.5em;display:flex;align-items:center;justify-content:center;color:#fff4dc}
+.cell .c{font-size:10px;color:#e9c98f}
+.cell .d{font-size:10px;color:#cdb592;margin-top:2px;line-height:1.35}
+.cell.lock{opacity:.8}.cell.lock .n{color:rgba(255,244,220,.4)}
+.cell.wide{grid-column:1/-1;display:flex;align-items:center;gap:14px;text-align:left;padding:10px 14px}
+.cell.wide img,.cell.wide .q{width:100px;flex:none;margin:0}
+.cell.wide .rar{position:static;margin-bottom:4px}
+.cell.wide .n{justify-content:flex-start;min-height:0;font-size:17px}
+.cell.r5{background:linear-gradient(135deg,#3a2408,#1c1004 60%,#3a2408);box-shadow:inset 0 0 0 2px #e8b84a,0 0 18px rgba(255,190,60,.25),0 4px 8px rgba(0,0,0,.35)}
+.r0{--rc:#b9a58a}.r1{--rc:#5fa8e8}.r2{--rc:#e8b84a}.r3{--rc:#e86ab8}.r4{--rc:#a46ee8}.r5{--rc:#ffb03a}
+.r3 .rar{background:linear-gradient(90deg,#ff7a7a,#ffd36a,#8af08a,#6ac0ff,#c88aff)}
+.r4 .rar{background:#120a1d;color:#d7b3ff;box-shadow:0 0 0 1px #a46ee8}
+.r5 .rar{background:linear-gradient(90deg,#fff0a0,#ffb03a,#e8742a)}
+/* おしおき・異変のカード：和紙の伝票 */
+.ph{position:relative;min-width:0;padding:10px 12px;border-radius:3px;color:#3a2414;
+  background:linear-gradient(180deg,#fbf4e4,#efe2c4);box-shadow:0 3px 0 rgba(0,0,0,.25),0 6px 10px rgba(0,0,0,.2);border-top:4px solid #b5180c}
+.ph.an{border-top-color:#5f8f2a}
+.ph.lock{background:linear-gradient(180deg,#d9c9a6,#cbb68c);border-top-color:#8a7350;opacity:.75}
+.ph .ic{font-size:26px;line-height:1;margin-bottom:5px}
+.ph .n{font-size:14px;font-weight:900;line-height:1.35}
+.ph .c{font-size:11px;color:#7a5530;margin-top:3px;font-weight:700}
+.ph.lock .n{color:rgba(58,36,20,.45)}
+.ph .stamp{position:absolute;right:8px;top:10px;width:30px;height:30px;border:2px solid #c8180f;border-radius:50%;color:#c8180f;font-size:10px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;transform:rotate(-14deg);opacity:.8;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;line-height:1}
+.ph.an .n{padding-right:30px}
+.ph.an .stamp{border-color:#4f7f1e;color:#4f7f1e}
+#plabel.r1 b{color:#7fc0ff}#plabel.r2 b{color:#ffd76a}#plabel.r3 b{color:#ff9be6}#plabel.r4 b{color:#d7b3ff}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:20;transition:opacity .5s}
+#endmsg{position:fixed;inset:0;z-index:21;display:flex;align-items:center;justify-content:center;color:#fff;font-size:clamp(22px,6.5vw,40px);font-weight:900;text-align:center;line-height:1.6;white-space:pre;text-shadow:0 2px 10px #000;pointer-events:none;opacity:0;transition:opacity 1s}
+#imgov .mbody img{width:100%;border-radius:10px;display:block;user-select:auto;-webkit-user-select:auto;-webkit-touch-callout:default;touch-action:auto}
+#dbg{position:fixed;left:8px;top:auto;bottom:120px;z-index:40;background:rgba(0,0,0,.75);color:#fff;font-size:11px;padding:8px;border-radius:8px;width:220px}
+#dbg label{display:block;margin:3px 0}#dbg input{width:100%}#dbg button{margin:2px;font-size:11px}
+</style>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div id="hud" class="hide">
+  <div id="cnt"><span id="num">0</span><span id="unit"></span></div>
+  <div id="ano"></div>
+  <div id="toast"></div>
+</div>
+<div id="delta"></div>
+<div id="watch" class="hide"></div>
+<a id="tl" class="hide" href="https://rickther1ck.com/" aria-label="ゲーム一覧へ戻る">← ゲーム一覧</a>
+<div id="tr" class="hide"><button id="mute" aria-label="音のオン・オフ">🔊</button></div>
+<div id="hint" class="hide">枝豆をつまんで<br>↑ シュッとはじいて投げる</div>
+<div id="plabel"></div>
+<div id="pcap"></div>
+<div id="bubbles"></div>
+
+<div id="title" class="scr">
+  <div>
+    <h1><span class="eda">枝豆、</span><br>100個入る？</h1>
+    <div class="sub">手前から出てくる枝豆を、シュッと投げ入れろ。<br>外したら…どんぶりが、ひどい目にあう。</div>
+  </div>
+  <div class="tbtns">
+    <div id="best"></div>
+    <button id="startBtn" class="big">はじめる</button>
+    <div class="row">
+      <button class="sm" id="zkBtn1">📖 図鑑</button>
+      <button class="sm rhow-open">❓ 遊び方・コツ</button>
+    </div>
+  </div>
+</div>
+<a id="sitelink" href="https://rickther1ck.com/">rickther1ck.com ほかのゲーム</a>
+
+<div id="result" class="scr hide">
+  <div id="rpanel">
+    <div class="lab">どんぶりに入れた枝豆</div>
+    <div id="rnum">0<small>個</small></div>
+    <div id="rrank">-</div>
+    <div id="rflav" class="later"></div>
+    <div id="rlast" class="later"></div>
+    <div id="rpods" class="later"></div>
+    <div id="rstat" class="later"></div>
+    <div class="rbtns later"><button id="retryBtn" class="big">↻ もう一回</button></div>
+    <div class="row later">
+      <a id="xshare" class="sm xbtn" href="#" target="_blank" rel="noopener" style="text-decoration:none">𝕏 でシェア</a>
+      <button class="sm" id="imgBtn">🖼 画像で共有</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <button class="sm" id="zkBtn2">📖 図鑑</button>
+      <button class="sm rhow-open">❓ 遊び方・コツ</button>
+    </div>
+    <h3>ほかのゲームも遊ぶ</h3>
+    <div class="recs">
+      <a class="rec" href="https://rickther1ck.com/ichiman-lighter/"><img src="https://rickther1ck.com/ichiman-lighter/og.png" alt="1万分の1ライター" loading="lazy"><span>1万分の1ライター</span></a>
+      <a class="rec" href="https://rickther1ck.com/yakitori-dart/"><img src="https://rickther1ck.com/yakitori-dart/og.png" alt="爆速焼き鳥ダーツ" loading="lazy"><span>爆速焼き鳥ダーツ</span></a>
+      <a class="rec" href="https://rickther1ck.com/warabimochi/"><img src="https://rickther1ck.com/warabimochi/og.jpg" alt="わらび餅職人" loading="lazy"><span>わらび餅職人</span></a>
+    </div>
+    <a class="alllink" href="https://rickther1ck.com/">ゲーム一覧へ →</a>
+  </div>
+</div>
+
+<div id="zukan" class="hide"><div class="dwrap">
+  <div class="dhd"><h2><span class="hk">🫛</span>枝豆図鑑<small>お品書き</small></h2><button class="dpill dx" id="dexClose">とじる</button></div>
+  <div id="dexStats"></div>
+  <div id="dexTabs">
+    <button class="dpill on" data-t="pod">枝豆</button>
+    <button class="dpill" data-t="pun">おしおき</button>
+    <button class="dpill" data-t="ano">異変</button>
+    <a class="dpill dshare" id="dexShare" href="#" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">𝕏 シェア</a>
+  </div>
+  <div id="dexBar"><i></i></div>
+  <div id="dexGrid"></div>
+</div></div>
+
+<div id="imgov" class="modal hide">
+  <div class="mbox">
+    <div class="mhead">結果の画像</div>
+    <div class="mbody">
+      <img id="ovImg" alt="結果の画像">
+      <p style="margin:8px 0 0;font-size:13px">長押し（PCは右クリック）で保存して、Xに貼りつけてね。</p>
+      <p style="margin:4px 0 0;text-align:center"><a id="ovDl" download="edamame-don.png" style="color:var(--gd);font-weight:800">画像をダウンロード</a></p>
+    </div>
+    <div class="mfoot"><button class="mclose">閉じる</button></div>
+  </div>
+</div>
+
+<div id="rhow" class="modal hide">
+  <div class="mbox">
+    <div class="mhead">❓ 遊び方・コツ</div>
+    <div class="mbody">
+      <h2>どんなゲーム？</h2>
+      <p>手前からスッと出てくる枝豆を、指ではじいて投げ、奥のどんぶりに入れていくゲームです。枝豆は物理で跳ねたり転がったりします。1回でも外すと、どんぶりが吹っ飛ばされたり潰されたり、よくわからない「おしおき」を受けて終わりです。目標は、どんぶりに100個入れること。100個を超えても、そのままつづけられます。</p>
+      <p>出てくる枝豆は毎回ランダムで、黒枝豆・冷凍の枝豆・鉄の枝豆など20種類以上。いちばんレアな「黄金の枝豆」は1万分の1です。入れつづけると、うしろで「異変」も起きはじめます。</p>
+      <h2>操作</h2>
+      <ul>
+        <li><b>スマホ</b>：画面に触れると枝豆をつまみます。指を上にシュッとはじいて離すと投げます。はじく速さで飛ぶ距離が、はじく向きで左右が決まります。</li>
+        <li><b>PC</b>：マウスで同じように、押したまま上にはじいて離します。</li>
+        <li>ゆっくり離したときは投げずに、手前に戻ります。</li>
+        <li>キー：<b>R</b> または <b>Space</b>（結果画面でもう一回）、<b>M</b>（音のオン・オフ）</li>
+      </ul>
+      <h2>うまくなるコツ</h2>
+      <ul>
+        <li>強くはじきすぎると、どんぶりの奥のふちに当たって跳ね返ります。ふちの手前に落とすつもりで。</li>
+        <li>まっすぐ上にはじくと、まっすぐ飛びます。指を斜めに動かすと、そっちに曲がります。</li>
+        <li>冷凍の枝豆はすべる、スーパーボール枝豆ははねる、鉄の枝豆は重い。種類によって投げ方を変えよう。</li>
+        <li>どんぶりがいっぱいになってくると、上に乗った枝豆が転がり落ちます。真ん中を狙おう。</li>
+        <li>どんぶりの上に積み上がった枝豆があとから外にこぼれても、数は減りません（おしおきにもなりません）。</li>
+      </ul>
+      <h2>称号（どんぶりに入れた数）</h2>
+      <table>
+        <tr><td>0個</td><td>どんぶりに嫌われた人</td></tr>
+        <tr><td>1〜4個</td><td>枝豆見習い</td></tr>
+        <tr><td>5〜9個</td><td>おつまみ係</td></tr>
+        <tr><td>10〜19個</td><td>枝豆投げ職人</td></tr>
+        <tr><td>20〜34個</td><td>どんぶりの申し子</td></tr>
+        <tr><td>35〜59個</td><td>枝豆に選ばれし者</td></tr>
+        <tr><td>60〜79個</td><td>枝豆の神</td></tr>
+        <tr><td>80〜99個</td><td>あと少しの人</td></tr>
+        <tr><td>100〜149個</td><td>100個入れた人</td></tr>
+        <tr><td>150個〜</td><td>もはや枝豆</td></tr>
+      </table>
+      <h2>枝豆のレア度</h2>
+      <p>出てくる枝豆には6つのレア度があります。1回に出る確率は、レア度ごとに1種類あたり同じです：N（ふつうの枝豆・約64%）、R（それぞれ5%）、SR（それぞれ2%）、SSR（それぞれ1%）、UR（それぞれ0.1%）、伝説（黄金の枝豆・0.01%＝1万分の1）。出た枝豆は「図鑑」に、実際の見た目と出た回数つきで記録されます。</p>
+      <p style="margin-top:12px"><a href="https://rickther1ck.com/">ゲーム一覧</a> ／ <a href="https://rickther1ck.com/about/">このサイトについて</a></p>
+    </div>
+    <div class="mfoot"><button class="mclose">閉じる</button></div>
+  </div>
+</div>
+
+<div id="flash"></div>
+<div id="endmsg"></div>
+<div id="dbg" class="hide"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/cannon.js/0.6.2/cannon.min.js"></script>
+<script>
+(function(){
+'use strict';
+const T=THREE,C=CANNON;
+const SLUG='edamame-don';
+const GAME_URL='https://rickther1ck.com/edamame-don/';
+const $=id=>document.getElementById(id);
+const Q=new URLSearchParams(location.search);
+if(/Twitter|TwitterAndroid|Line\/|Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent)||Q.has('inapp'))document.body.classList.add('inapp');
+const DEBUG=Q.get('debug')==='1'||location.hash==='#debug';
+const store={
+  get(k,d){try{const v=localStorage.getItem(SLUG+'_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}},
+  set(k,v){try{localStorage.setItem(SLUG+'_'+k,JSON.stringify(v));}catch(e){}}
+};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+/* ================= 音（ASMR寄り：近くで鳴る小さな音＋ステレオ＋ほんのり残響） ================= */
+let AC=null,master=null,dry=null,revIn=null,roomTone=null,muted=store.get('mute',false);
+function makeIR(sec){const n=Math.floor(AC.sampleRate*sec),b=AC.createBuffer(2,n,AC.sampleRate);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<n;i++){const k=i/n;d[i]=(Math.random()*2-1)*Math.pow(1-k,3.2)*Math.min(1,i/(AC.sampleRate*0.004));}}return b;}
+function initAudio(){
+  if(AC){if(AC.state==='suspended')AC.resume();return;}
+  try{
+    AC=new (window.AudioContext||window.webkitAudioContext)();
+    master=AC.createGain();master.gain.value=muted?0:0.9;
+    const soft=AC.createBiquadFilter();soft.type='lowpass';soft.frequency.value=9500;soft.Q.value=0.5;
+    const comp=AC.createDynamicsCompressor();comp.threshold.value=-20;comp.knee.value=12;comp.ratio.value=3;comp.attack.value=0.002;comp.release.value=0.18;
+    master.connect(soft);soft.connect(comp);comp.connect(AC.destination);
+    dry=AC.createGain();dry.connect(master);
+    const rev=AC.createConvolver();rev.buffer=makeIR(0.85);revIn=AC.createGain();
+    const revOut=AC.createGain();revOut.gain.value=0.5;revIn.connect(rev);rev.connect(revOut);revOut.connect(master);
+  }catch(e){AC=null;}
+}
+function outNode(pan,wet){
+  let n;
+  if(AC.createStereoPanner){n=AC.createStereoPanner();n.pan.value=clamp(pan||0,-1,1);}else n=AC.createGain();
+  n.connect(dry);
+  if(wet){const w=AC.createGain();w.gain.value=wet;n.connect(w);w.connect(revIn);}
+  return n;
+}
+function tone(freq,dur,o){
+  if(!AC)return;o=o||{};
+  const t=AC.currentTime+(o.delay||0);
+  const osc=AC.createOscillator(),g=AC.createGain();
+  osc.type=o.type||'sine';osc.frequency.setValueAtTime(freq,t);
+  if(o.slide)osc.frequency.exponentialRampToValueAtTime(Math.max(20,freq*o.slide),t+dur);
+  const v=o.vol==null?0.3:o.vol,at=o.attack||0.004;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  let n=osc;
+  if(o.filter){const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=o.filter;osc.connect(f);n=f;}
+  n.connect(g);g.connect(outNode(o.pan,o.wet==null?0.12:o.wet));osc.start(t);osc.stop(t+dur+0.05);
+}
+let noiseBuf=null;
+function noise(dur,o){
+  if(!AC)return;o=o||{};
+  if(!noiseBuf){noiseBuf=AC.createBuffer(1,AC.sampleRate*2,AC.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;}
+  const t=AC.currentTime+(o.delay||0);
+  const s=AC.createBufferSource();s.buffer=noiseBuf;
+  const f=AC.createBiquadFilter();f.type=o.type||'bandpass';f.frequency.value=o.freq||2000;f.Q.value=o.q||1;
+  if(o.sweep)f.frequency.exponentialRampToValueAtTime(o.sweep,t+dur);
+  const g=AC.createGain();const v=o.vol==null?0.3:o.vol,at=o.attack||0.002;
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v,t+at);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  s.connect(f);f.connect(g);g.connect(outNode(o.pan,o.wet==null?0.1:o.wet));s.start(t,Math.random()*1.5);s.stop(t+dur+0.05);
+}
+function rustle(n,vol,pan,freq,delay){for(let i=0;i<n;i++)noise(rnd(0.012,0.03),{vol:vol*rnd(0.6,1),freq:(freq||3200)*rnd(0.8,1.25),q:rnd(1.2,2.5),pan:pan+rnd(-0.08,0.08),delay:(delay||0)+i*rnd(0.008,0.022),wet:0.05});}
+const SE={
+  // 手前から「スッ」と出てくる
+  spawn(){noise(0.22,{vol:0.05,freq:700,sweep:2600,q:0.7,attack:0.08,wet:0.08});rustle(2,0.04,0,3000,0.15);},
+  pick(pan){rustle(4,0.10,pan,3400);tone(rnd(420,500),0.06,{vol:0.05,slide:0.55,pan,delay:0.03,wet:0.04});},
+  throwIt(pan,p){noise(0.24,{vol:0.05+0.02*p,freq:600,sweep:2200,q:0.8,attack:0.03,pan,wet:0.12});},
+  // ぶつかったときの音：どんぶり（漆の木）／枝豆どうし／机／床
+  hit(kind,k,pan,t){
+    k=clamp(k,0,1);if(k<0.05)return;
+    if(t&&t.metal){const f=t.gold?1500:1180;tone(f*rnd(0.98,1.02),0.5,{vol:0.05*k,pan,wet:0.3});tone(f*1.59,0.35,{vol:0.025*k,pan,wet:0.3});}
+    if(t&&t.id==='superball'&&kind!=='pod'){tone(rnd(260,320),0.18,{vol:0.07*k,slide:1.9,pan,wet:0.15});}
+    if(t&&t.glass){tone(rnd(2600,3200),0.3,{vol:0.03*k,pan,wet:0.3});}
+    if(kind==='bowl'){noise(0.03,{vol:0.22*k,freq:2300*rnd(0.9,1.1),q:5,pan,wet:0.15});tone(rnd(300,360),0.06,{vol:0.10*k,slide:0.7,pan,wet:0.08});}
+    else if(kind==='pod'){rustle(3,0.10*k+0.02,pan,2600);}
+    else if(kind==='table'){noise(0.05,{vol:0.2*k,freq:950,q:9,pan,wet:0.12});tone(150,0.1,{vol:0.1*k,slide:0.65,pan,wet:0.05});}
+    else if(kind==='floor'){noise(0.06,{vol:0.15*k,freq:400,q:2,pan,wet:0.2});}
+  },
+  // どんぶりに入った：「ぽこっ」＋小さなチャイム
+  success(pan,c){tone(520,0.09,{vol:0.07,slide:1.35,pan,wet:0.12});const b=660*Math.pow(2,(Math.min(c,24)%12)/12);tone(b,0.35,{vol:0.035,pan,delay:0.06,wet:0.4});tone(b*1.5,0.3,{vol:0.02,pan,delay:0.1,wet:0.4});},
+  lost(pan){tone(400,0.15,{vol:0.05,slide:0.6,pan,wet:0.1});},
+  missSting(){tone(220,0.5,{type:'sawtooth',vol:0.05,slide:0.6,filter:900,wet:0.3});tone(233,0.5,{type:'sawtooth',vol:0.04,slide:0.6,filter:900,wet:0.3});},
+  rare(lv){const base=[0,1046,1175,1318,1568][lv]||1046;[1,1.25,1.5,2].slice(0,lv+1).forEach((m,i)=>tone(base*m,0.4,{vol:0.04,delay:i*0.07,pan:(i-1.5)*0.2,wet:0.5}));},
+  gold(){[523,659,784,1046,1318,1568,2093].forEach((f,i)=>tone(f,0.6,{vol:0.06,delay:i*0.08,wet:0.6,pan:(i-3)*0.12}));noise(2.2,{vol:0.05,freq:6000,q:0.5,attack:0.4,wet:0.6});},
+  sparkle(pan){[1760,2349,2960,3520].forEach((f,i)=>tone(f,0.35,{vol:0.035,delay:i*0.06,pan:(pan||0)+(i-1.5)*0.15,wet:0.5}));},
+  ano(){tone(196,1.6,{vol:0.04,attack:0.6,slide:0.96,wet:0.6});tone(207.6,1.6,{vol:0.035,attack:0.6,wet:0.6});noise(1.2,{vol:0.02,freq:600,q:0.5,attack:0.5,wet:0.5});},
+  choir(c){
+    if(!AC)return;const base=174.6*Math.pow(2,((c*5)%12)/12),t=AC.currentTime,out=outNode(0,0.6);
+    [1,1.26,1.5,2].forEach(m=>{const o=AC.createOscillator();o.type='sawtooth';o.frequency.value=base*m;
+      const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.setValueAtTime(650,t);f.frequency.linearRampToValueAtTime(1050,t+0.5);f.Q.value=5;
+      const g=AC.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.03,t+0.12);g.gain.exponentialRampToValueAtTime(0.0001,t+1.0);
+      o.connect(f);f.connect(g);g.connect(out);o.start(t);o.stop(t+1.05);});
+  },
+  clap(){for(let i=0;i<8;i++)noise(0.035,{vol:0.1,freq:1300*rnd(0.85,1.15),q:1.2,pan:rnd(-0.6,0.6),delay:i*0.07+Math.random()*0.04,wet:0.3});},
+  bell(){[[98,5.5,0.4],[196.8,4.5,0.16],[293,3.5,0.09],[523,2.5,0.05],[1046,1.2,0.03]].forEach(a=>tone(a[0],a[1],{vol:a[2],attack:0.01,wet:0.5}));noise(0.4,{vol:0.2,freq:300,wet:0.4});},
+  thump(){tone(100,0.18,{vol:0.22,slide:0.45,filter:400,wet:0.1});},
+  hat(){noise(0.03,{vol:0.035,freq:7000,type:'highpass',pan:rnd(-0.4,0.4)});},
+  cheer(){noise(1.4,{vol:0.07,freq:1000,q:0.6,attack:0.15,wet:0.4,pan:-0.3});noise(1.2,{vol:0.05,freq:2200,q:1.2,attack:0.15,delay:0.05,wet:0.4,pan:0.3});},
+  ring(){for(let k=0;k<3;k++)for(let i=0;i<9;i++)tone(1240,0.05,{type:'square',vol:0.025,delay:k*1.3+i*0.055,filter:3000,pan:0.4,wet:0.2});},
+  pon(){for(let i=0;i<6;i++)tone(rnd(300,420),0.09,{vol:0.07,slide:1.9,delay:i*0.05,pan:rnd(-0.5,0.5),wet:0.2});},
+  // おしおき用
+  boom(){noise(1.4,{vol:0.5,freq:380,type:'lowpass',q:0.7,wet:0.4});tone(70,0.9,{vol:0.4,slide:0.4,wet:0.2});},
+  crunch(){for(let i=0;i<6;i++)noise(0.06,{vol:0.3,freq:rnd(700,1800),q:2,delay:i*0.035,wet:0.2,pan:rnd(-0.4,0.4)});tone(90,0.3,{vol:0.3,slide:0.5});},
+  whooshUp(){noise(0.8,{vol:0.12,freq:300,sweep:3000,q:0.8,attack:0.05,wet:0.3});},
+  kiran(){[2637,3136,3951].forEach((f,i)=>tone(f,0.5,{vol:0.05,delay:i*0.05,wet:0.6}));},
+  step(pan){tone(rnd(140,180),0.05,{vol:0.12,slide:0.6,pan});noise(0.03,{vol:0.08,freq:900,q:3,pan});},
+  clack(){noise(0.03,{vol:0.3,freq:2600,q:6,wet:0.2});tone(900,0.05,{vol:0.1,slide:0.8});},
+  clank(){[520,830,1290].forEach((f,i)=>tone(f,1.2,{vol:0.08/(i+1),wet:0.4}));noise(0.2,{vol:0.3,freq:600,wet:0.3});},
+  drill(){for(let i=0;i<14;i++)tone(rnd(110,140),0.12,{type:'sawtooth',vol:0.05,filter:1200,delay:i*0.11,pan:rnd(-0.3,0.3)});},
+  ufo(){for(let i=0;i<4;i++)tone(500,0.5,{vol:0.05,slide:1.8,delay:i*0.45,wet:0.4});},
+  growl(){tone(80,1.0,{type:'sawtooth',vol:0.08,filter:500,slide:0.8,wet:0.3});},
+  tick(){tone(1800,0.03,{vol:0.05});},
+  clatter(){for(let i=0;i<12;i++){noise(0.04,{vol:0.2,freq:rnd(800,2400),q:6,delay:i*rnd(0.04,0.09),pan:rnd(-0.7,0.7),wet:0.2});}}
+};
+function startRoomTone(){
+  if(!AC||roomTone)return;
+  const n=AC.sampleRate*3,b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);let last=0;
+  for(let i=0;i<n;i++){last=(last+0.02*(Math.random()*2-1))/1.02;d[i]=last*3;}
+  const s=AC.createBufferSource();s.buffer=b;s.loop=true;const f=AC.createBiquadFilter();f.type='lowpass';f.frequency.value=320;
+  const g=AC.createGain();g.gain.value=0.0001;s.connect(f);f.connect(g);g.connect(master);s.start();g.gain.linearRampToValueAtTime(0.05,AC.currentTime+2);
+  roomTone={s,g};
+}
+function setMute(m){muted=m;store.set('mute',m);$('mute').textContent=m?'🔇':'🔊';if(master)master.gain.value=m?0:0.9;}
+
+/* ================= 3D ================= */
+const canvas=$('c');
+const renderer=new T.WebGLRenderer({canvas,antialias:true,preserveDrawingBuffer:true});
+let PR_NOW=Math.min(window.devicePixelRatio||1,2);renderer.setPixelRatio(PR_NOW);
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene();
+const BGCOL=new T.Color(0x2b2129),SPACE=new T.Color(0x05040d);
+scene.background=BGCOL.clone();
+scene.fog=new T.Fog(0x2b2129,30,95);
+const camera=new T.PerspectiveCamera(56,1,0.1,600);
+const hemi=new T.HemisphereLight(0xfff0dd,0x40302c,0.6);scene.add(hemi);
+const BOWL=new T.Vector3(0,0,-1.6);
+const key=new T.SpotLight(0xffe0b0,1.6,45,0.85,0.55,1);
+key.position.set(0.8,8,0.5);key.target.position.copy(BOWL);scene.add(key,key.target);
+key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.near=2;key.shadow.camera.far=22;key.shadow.bias=-0.0015;
+const fill=new T.DirectionalLight(0xbfd0ff,0.3);fill.position.set(-5,4,6);scene.add(fill);
+
+function canvasTex(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');draw(g,w,h);const t=new T.CanvasTexture(c);t.anisotropy=4;return {c,g,t};}
+function drawPod2D(g,x,y,L,ang,eyes){
+  g.save();g.translate(x,y);g.rotate(ang||0);
+  const r=L*0.19;
+  g.fillStyle='#6fb33a';g.strokeStyle='#3b6b1c';g.lineWidth=Math.max(1,L*0.035);
+  g.beginPath();for(let i=-1;i<=1;i++){g.moveTo(i*L*0.3+r,0);g.arc(i*L*0.3,0,r,0,Math.PI*2);}g.stroke();
+  g.beginPath();for(let i=-1;i<=1;i++){g.moveTo(i*L*0.3+r,0);g.arc(i*L*0.3,0,r,0,Math.PI*2);}g.fill();
+  g.fillRect(-L*0.3,-r*0.72,L*0.6,r*1.44);
+  g.fillStyle='rgba(255,255,255,.25)';g.beginPath();g.ellipse(-L*0.05,-r*0.45,L*0.28,r*0.18,0,0,Math.PI*2);g.fill();
+  if(eyes){for(const s of [-1,1]){g.fillStyle='#fff';g.beginPath();g.arc(s*r*0.55,-r*0.1,r*0.42,0,7);g.fill();g.fillStyle='#111';g.beginPath();g.arc(s*r*0.55,-r*0.02,r*0.22,0,7);g.fill();}}
+  g.restore();
+}
+/* 映り込み用の環境（漆・金属がつやっと光るように） */
+const pmrem=new T.PMREMGenerator(renderer);
+const ENV=(()=>{const c=canvasTex(256,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fff6e6');gr.addColorStop(0.42,'#a88a70');gr.addColorStop(0.55,'#3a2a22');gr.addColorStop(1,'#120a08');g.fillStyle=gr;g.fillRect(0,0,w,h);g.fillStyle='#fffbea';g.fillRect(96,18,64,22);g.fillRect(20,30,30,14);});c.t.mapping=T.EquirectangularReflectionMapping;return pmrem.fromEquirectangular(c.t).texture;})();
+
+/* --- 枝豆の形（n粒） --- */
+function podGeo(n,ws,hs){
+  const g=new T.SphereGeometry(1,ws||14,hs||(12+n*8));
+  g.rotateZ(Math.PI/2);
+  const p=g.attributes.position,col=[];
+  for(let i=0;i<p.count;i++){
+    const u=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    const hump=n===1?1:Math.pow(Math.abs(Math.sin((u+1)/2*Math.PI*n)),0.55);
+    const e=1-u*u;const blunt=e>1e-4?Math.pow(e,-0.22):1;
+    const s=(0.74+0.26*hump)*blunt;
+    const X=u*(n===1?0.13:0.107*n);
+    const Y=y*0.12*s-0.035*u*u*(n/3);
+    const Z=z*0.1*s;
+    p.setXYZ(i,X,Y,Z);
+    const c=0.72+0.28*hump+(y>0.5?0.06:0);
+    col.push(0.40*c+0.04,0.70*c+0.03,0.20*c);
+  }
+  g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+  g.computeVertexNormals();
+  return g;
+}
+function mergeGeos(list){
+  const pos=[],nor=[],col=[];
+  for(const it of list){
+    const gg=it.g.index?it.g.toNonIndexed():it.g;
+    const P=gg.attributes.position.array,N=gg.attributes.normal.array,CC=gg.attributes.color?gg.attributes.color.array:null;
+    for(let i=0;i<P.length;i+=3){pos.push(P[i],P[i+1],P[i+2]);nor.push(N[i],N[i+1],N[i+2]);if(CC)col.push(CC[i],CC[i+1],CC[i+2]);else col.push(it.c.r,it.c.g,it.c.b);}
+  }
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+  g.setAttribute('normal',new T.Float32BufferAttribute(nor,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(col,3));
+  g.computeBoundingSphere();
+  return g;
+}
+const WHITE=new T.Color(1,1,1),BLACK=new T.Color(0.03,0.03,0.03);
+function eyePart(x,y,z,r,c,lo){const s=new T.SphereGeometry(r,lo?7:12,lo?5:8);s.translate(x,y,z);return {g:s,c};}
+const GEO={1:podGeo(1),2:podGeo(2),3:podGeo(3),4:podGeo(4)};
+const POD=GEO[3];
+const EYED=mergeGeos([{g:POD},eyePart(-0.055,0.035,0.075,0.045,WHITE),eyePart(0.055,0.035,0.075,0.045,WHITE),eyePart(-0.05,0.032,0.112,0.022,BLACK),eyePart(0.05,0.032,0.112,0.022,BLACK)]);
+const POD_LO=podGeo(3,8,18);
+const EYED_LO=mergeGeos([{g:POD_LO},eyePart(-0.055,0.035,0.075,0.045,WHITE,1),eyePart(0.055,0.035,0.075,0.045,WHITE,1),eyePart(-0.05,0.032,0.112,0.022,BLACK,1),eyePart(0.05,0.032,0.112,0.022,BLACK,1)]);
+const BEAN=(()=>{const g=new T.SphereGeometry(0.11,14,10);g.scale(1.15,0.85,0.95);const n=g.attributes.position.count,col=[];for(let i=0;i<n;i++)col.push(0.55,0.82,0.3);g.setAttribute('color',new T.Float32BufferAttribute(col,3));return g;})();
+const podMat=new T.MeshStandardMaterial({vertexColors:true,roughness:0.55,metalness:0});
+function tint(i){const c=0.86+((i*7919)%100)/100*0.2;return new T.Color(c,c,c*0.92);}
+
+/* ================= 枝豆の種類（図鑑） =================
+   p = 出る確率。レア度ごとに同じ確率にそろえる：
+   ふつう 1/20、ちょいレア 1/50、レア 1/100、激レア 1/1000、伝説 1/10000。ふつうの枝豆は残り全部。 */
+const PT=[
+  {id:'normal',name:'ふつうの枝豆',p:0,n:3,desc:'どこにでもいる枝豆。'},
+  {id:'two',name:'2粒の枝豆',p:0.05,n:2,desc:'ちょっと物足りない。'},
+  {id:'four',name:'4粒の枝豆',p:0.05,n:4,desc:'当たり。ちょっとうれしい。'},
+  {id:'kuro',name:'黒枝豆',p:0.05,n:3,color:[0.42,0.34,0.42],desc:'丹波のほうから来た。'},
+  {id:'chamame',name:'茶豆',p:0.05,n:3,color:[1.0,0.8,0.5],desc:'香りが強い。'},
+  {id:'one',name:'1粒だけの枝豆',p:0.02,n:1,desc:'さやの意味とは。'},
+  {id:'frozen',name:'冷凍の枝豆',p:0.02,n:3,mat:'icy',color:[0.8,0.98,1.2],rough:0.1,emis:0x0c2232,frost:true,desc:'つるっつる。止まらない。'},
+  {id:'salt',name:'塩ふりすぎ枝豆',p:0.02,n:3,salt:true,desc:'血圧が心配。'},
+  {id:'yaki',name:'焼き枝豆',p:0.02,n:3,color:[0.75,0.6,0.35],char:true,desc:'香ばしい。少し焦げた。'},
+  {id:'fuzzy',name:'毛がふさふさの枝豆',p:0.02,n:3,fuzzy:true,desc:'産毛が育ちすぎた。'},
+  {id:'superball',name:'スーパーボール枝豆',p:0.01,n:3,mat:'bouncy',color:[0.75,1.3,0.55],emis:0x0d3300,rough:0.12,desc:'よくはねる。はねすぎる。'},
+  {id:'iron',name:'鉄の枝豆',p:0.01,n:3,mat:'heavy',metal:true,color:0x9aa0a8,mass:5,desc:'食べられない。重い。'},
+  {id:'eyes',name:'目のある枝豆',p:0.01,n:3,eyes:true,desc:'こっちを見ている。'},
+  {id:'sora',name:'そら豆（枝豆じゃない）',p:0.01,n:2,sora:true,color:[0.85,1.05,0.8],desc:'まぎれこんでいた。'},
+  {id:'mini',name:'ミニ枝豆',p:0.01,n:3,scale:0.55,desc:'小さい。かわいい。'},
+  {id:'giant',name:'巨大枝豆',p:0.01,n:3,scale:1.8,desc:'どんぶりに入るのか。'},
+  {id:'talk',name:'しゃべる枝豆',p:0.001,n:3,eyes:true,talk:true,desc:'投げないでほしいらしい。'},
+  {id:'glass',name:'ガラスの枝豆',p:0.001,n:3,glass:true,desc:'割れないか心配。'},
+  {id:'rainbow',name:'虹色の枝豆',p:0.001,n:3,rainbow:true,desc:'なぜ光るのか。'},
+  {id:'silver',name:'銀の枝豆',p:0.001,n:3,metal:true,color:0xdfe3ea,desc:'1000個に1個。'},
+  {id:'gold',name:'黄金の枝豆',p:0.0001,n:3,metal:true,gold:true,color:0xffc13a,desc:'1万個に1個。伝説。'}
+];
+PT[0].p=1-PT.slice(1).reduce((s,t)=>s+t.p,0);
+const PTI={};PT.forEach(t=>PTI[t.id]=t);
+/* レア度：0=N（ふつうの枝豆） 1=R 2=SR 3=SSR 4=UR 5=伝説 */
+function rarity(t){if(t.id==='normal')return 0;if(t.p>=0.04)return 1;if(t.p>=0.015)return 2;if(t.p>=0.006)return 3;if(t.p>=0.001)return 4;return 5;}
+const RAR=['N','R','SR','SSR','UR','伝説'];
+function pct(t){const v=t.p*100;return (v>=1?v.toFixed(1):v>=0.1?v.toFixed(2):v.toFixed(3))+'%';}
+function odds(t){return t.id==='normal'?'約'+Math.round(t.p*100)+'%':'1/'+Math.round(1/t.p).toLocaleString('ja-JP');}
+function pickType(){
+  if(window.__force){const t=PTI[window.__force];window.__force=null;if(t)return t;}
+  let r=Math.random();for(let i=PT.length-1;i>=1;i--){if(r<PT[i].p)return PT[i];r-=PT[i].p;}return PT[0];
+}
+const salTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#000';g.fillRect(0,0,w,h);g.fillStyle='#fff';for(let i=0;i<260;i++){g.fillRect(Math.random()*w,Math.random()*h,1.5,1.5);}});
+const charTex=canvasTex(128,64,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<40;i++){g.fillStyle='rgba(40,20,5,'+rnd(0.3,0.8).toFixed(2)+')';g.beginPath();g.ellipse(Math.random()*w,Math.random()*h,rnd(2,7),rnd(1.5,4),Math.random()*3,0,7);g.fill();}});
+const matCache={};
+function podMaterial(t){
+  if(t.rainbow)return new T.MeshStandardMaterial({color:0xff0000,roughness:0.25,metalness:0.2,emissive:0x220000,envMap:ENV,envMapIntensity:0.8});
+  if(matCache[t.id])return matCache[t.id];
+  let m;
+  if(t.metal)m=new T.MeshStandardMaterial({color:t.color,metalness:1,roughness:t.gold?0.22:0.28,envMap:ENV,envMapIntensity:1.3,emissive:t.gold?0x3a2200:0x000000});
+  else if(t.glass)m=new T.MeshStandardMaterial({color:0xc8ffd0,roughness:0.05,metalness:0.1,transparent:true,opacity:0.45,envMap:ENV,envMapIntensity:1.5,depthWrite:false});
+  else{
+    m=new T.MeshStandardMaterial({vertexColors:true,roughness:t.rough||0.55,metalness:0});
+    if(t.color)m.color.setRGB(t.color[0],t.color[1],t.color[2]);
+    if(t.emis)m.emissive.setHex(t.emis);
+    if(t.salt){m.emissiveMap=salTex.t;m.emissive.setHex(0xffffff);}
+    if(t.char)m.map=charTex.t;
+    if(t.frost){m.envMap=ENV;m.envMapIntensity=0.8;}
+  }
+  matCache[t.id]=m;return m;
+}
+let beansMode=false;
+function makePodMesh(t){
+  const geo=beansMode?BEAN:(t.eyes?EYED:GEO[t.n]);
+  const m=new T.Mesh(geo,podMaterial(t));
+  const s=t.scale||1;
+  if(t.sora)m.scale.set(1.45*s,1.3*s,1.35*s);else m.scale.setScalar(s);
+  m.castShadow=true;m.receiveShadow=true;
+  if(t.fuzzy){const f=new T.Mesh(geo,new T.MeshStandardMaterial({color:0xe8ffd0,transparent:true,opacity:0.3,roughness:1,depthWrite:false}));f.scale.setScalar(1.13);m.add(f);const f2=f.clone();f2.scale.setScalar(1.24);f2.material=f.material.clone();f2.material.opacity=0.15;m.add(f2);}
+  if(t.gold){const l=new T.PointLight(0xffc040,0.9,4,2);m.add(l);}
+  m.userData.t=t;
+  return m;
+}
+
+/* ================= 部屋・机・どんぶり ================= */
+const room=new T.Group();scene.add(room);
+const roomMats=[];
+function rm(col){const m=new T.MeshStandardMaterial({color:col,roughness:0.92});roomMats.push(m);return m;}
+const floor=new T.Mesh(new T.PlaneGeometry(90,90),rm(0x4a3a30));floor.rotation.x=-Math.PI/2;floor.position.y=-2.6;floor.receiveShadow=true;room.add(floor);
+const wall=new T.Mesh(new T.PlaneGeometry(90,34),rm(0x7a6759));wall.position.set(0,14.4,-5.6);room.add(wall);
+const base=new T.Mesh(new T.BoxGeometry(90,0.4,0.12),rm(0x3a2c24));base.position.set(0,-2.4,-5.54);room.add(base);
+const decor=new T.Group();scene.add(decor);
+const anoRoot=new T.Group();scene.add(anoRoot);
+
+const TABLE={w:7.6,d:6.55,z:-0.525};
+const tableG=new T.Group();scene.add(tableG);
+const wood=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#9b6b42';g.fillRect(0,0,w,h);for(let i=0;i<120;i++){g.strokeStyle='rgba('+(60+Math.random()*40|0)+','+(35+Math.random()*20|0)+',20,'+(0.08+Math.random()*0.12).toFixed(2)+')';g.lineWidth=1+Math.random()*3;g.beginPath();const x=Math.random()*w;g.moveTo(x,0);for(let y=0;y<=h;y+=32)g.lineTo(x+Math.sin(y*0.02+i)*4,y);g.stroke();}});
+const woodMat=new T.MeshStandardMaterial({map:wood.t,roughness:0.62});
+const top=new T.Mesh(new T.BoxGeometry(TABLE.w,0.3,TABLE.d),woodMat);top.position.set(0,-0.15,TABLE.z);top.receiveShadow=true;top.castShadow=true;tableG.add(top);
+const legMat=new T.MeshStandardMaterial({color:0x7a5232,roughness:0.7});
+for(const sx of [-1,1])for(const lz of [2.45,-3.5]){const l=new T.Mesh(new T.BoxGeometry(0.3,2.3,0.3),legMat);l.position.set(sx*3.5,-1.45,lz);tableG.add(l);}
+
+/* どんぶり：外は焦げ茶の面取り（カクカク）、中は朱色、ふちに銀の線、低い高台 */
+const bowlG=new T.Group();bowlG.position.copy(BOWL);scene.add(bowlG);
+const OUT=[[0.6,0.14],[0.86,0.2],[1.1,0.34],[1.28,0.52],[1.4,0.74],[1.46,1.0]];
+const INN=[[0,0.24],[0.5,0.26],[0.9,0.38],[1.17,0.58],[1.34,0.82],[1.41,0.99]];
+const grain=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);for(let i=0;i<90;i++){g.strokeStyle='rgba(0,0,0,'+rnd(0.04,0.14).toFixed(2)+')';g.lineWidth=rnd(1,3);g.beginPath();const y=Math.random()*h;g.moveTo(0,y);for(let x=0;x<=w;x+=16)g.lineTo(x,y+Math.sin(x*0.05+i)*3);g.stroke();}});
+const outerMat=new T.MeshStandardMaterial({color:0x3a1c12,roughness:0.28,metalness:0,flatShading:true,map:grain.t,envMap:ENV,envMapIntensity:0.7});
+const innerMat=new T.MeshStandardMaterial({color:0xc8180f,vertexColors:true,roughness:0.22,metalness:0,envMap:ENV,envMapIntensity:0.55,side:T.DoubleSide,emissive:0x000000});
+const outerMesh=new T.Mesh(new T.LatheGeometry(OUT.map(a=>new T.Vector2(a[0],a[1])),14),outerMat);outerMesh.castShadow=true;outerMesh.receiveShadow=true;bowlG.add(outerMesh);
+const outerMesh2=new T.Mesh(new T.LatheGeometry([[1.1,0.34],[1.28,0.52],[1.4,0.74]].map(a=>new T.Vector2(a[0]+0.004,a[1])),14),outerMat);outerMesh2.rotation.y=Math.PI/14;bowlG.add(outerMesh2);
+/* 内側：同じ形のまま細かく分けて、高さで色を変える（底ほど暗い＝深く見える／ふちのすぐ下に影の帯） */
+const INN_FINE=(()=>{const P=[];for(let i=0;i<INN.length-1;i++){const a=INN[i],c=INN[i+1];const n=i===0?3:6;for(let k=0;k<n;k++){const t=k/n;P.push([a[0]+(c[0]-a[0])*t,a[1]+(c[1]-a[1])*t]);}}P.push(INN[INN.length-1]);return P;})();
+function innerShade(h){const t=clamp((h-0.24)/(0.99-0.24),0,1);let f=0.42+0.58*Math.pow(t,0.8);const band=Math.exp(-Math.pow((h-0.945)/0.03,2));f*=1-0.42*band;return f;}
+const innerGeo=new T.LatheGeometry(INN_FINE.map(a=>new T.Vector2(a[0],a[1])),56);
+{const pos=innerGeo.attributes.position,col=new Float32Array(pos.count*3);for(let i=0;i<pos.count;i++){const f=innerShade(pos.getY(i));col[i*3]=f;col[i*3+1]=f;col[i*3+2]=f;}innerGeo.setAttribute('color',new T.BufferAttribute(col,3));}
+const innerMesh=new T.Mesh(innerGeo,innerMat);innerMesh.receiveShadow=true;bowlG.add(innerMesh);
+// 内側の面の高さ（半径 r のところ）：影をどんぶりの面に置くのに使う
+function innerH(r){if(r<=INN[1][0])return INN[0][1]+(INN[1][1]-INN[0][1])*(r/INN[1][0]);for(let i=1;i<INN.length;i++){if(r<=INN[i][0]){const a=INN[i-1],c=INN[i];return a[1]+(c[1]-a[1])*(r-a[0])/(c[0]-a[0]);}}return INN[INN.length-1][1];}
+/* 枝豆の真下にできる、やわらかい影（どんぶりの中の枝豆が「置かれている」ように見せる） */
+const blobTex=canvasTex(64,64,(g,w,h)=>{const gr=g.createRadialGradient(32,32,2,32,32,31);gr.addColorStop(0,'rgba(20,0,0,0.85)');gr.addColorStop(0.5,'rgba(20,0,0,0.45)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);});
+const BLOB_N=140;
+const blobMat=new T.MeshBasicMaterial({map:blobTex.t,transparent:true,depthWrite:false,side:T.DoubleSide,color:0xffffff});
+const blobs=new T.InstancedMesh(new T.PlaneGeometry(1,1),blobMat,BLOB_N);blobs.frustumCulled=false;blobs.count=0;blobs.renderOrder=1;bowlG.add(blobs);
+const _ba=new T.Vector3(),_bwq=new T.Quaternion(),_bqz=new T.Quaternion(),_bz=new T.Vector3(0,0,1),_bq=new T.Quaternion(),_bn=new T.Vector3(),_bup=new T.Vector3(0,0,1),_bm=new T.Matrix4(),_bs=new T.Vector3(),_bp=new T.Vector3();
+function updBlobs(list){
+  let n=0;if(state!=='play'&&state!=='title'){blobs.count=0;return;}
+  for(const p of list){if(n>=BLOB_N)break;const w=p.mesh.getWorldPosition(_bp);const lx=w.x-bowlG.position.x,ly=w.y-bowlG.position.y,lz=w.z-bowlG.position.z;const r=Math.hypot(lx,lz);
+    if(r>1.38||ly>1.3||ly<0.1)continue;const sh=innerH(r);const gap=ly-sh;if(gap<0||gap>0.6)continue;
+    // 面の傾きにそって置く
+    const dr=0.02,slope=(innerH(Math.min(1.41,r+dr))-innerH(Math.max(0,r-dr)))/(2*dr);const nx=r>1e-4?-slope*lx/r:0,nz=r>1e-4?-slope*lz/r:0;_bn.set(nx,1,nz).normalize();
+    _bq.setFromUnitVectors(_bup,_bn);const ax=_ba.set(1,0,0).applyQuaternion(p.mesh.getWorldQuaternion(_bwq));const th=Math.atan2(-ax.z,ax.x);_bqz.setFromAxisAngle(_bz,th);_bq.multiply(_bqz);
+    const len=Math.hypot(ax.x,ax.z);const s0=(p.t.scale||1)*(1+gap*0.9);_bs.set(0.42*s0+0.55*s0*len*((p.t.n||3)/3),0.5*s0,1);
+    const off=Math.min(0.16,0.07+gap*0.18);_bm.compose(_bp.set(lx-off*0.5+_bn.x*0.012,innerH(Math.hypot(lx-off*0.5,lz-off))+0.03,lz-off+_bn.z*0.012),_bq,_bs);blobs.setMatrixAt(n,_bm);n++;}
+  blobs.count=n;blobs.instanceMatrix.needsUpdate=true;blobMat.opacity=1;
+}
+const rimMesh=new T.Mesh(new T.TorusGeometry(1.435,0.026,8,72),new T.MeshStandardMaterial({color:0xd8dde4,metalness:1,roughness:0.2,envMap:ENV,envMapIntensity:1.2}));rimMesh.rotation.x=Math.PI/2;rimMesh.position.y=1.0;bowlG.add(rimMesh);
+const footMat=new T.MeshStandardMaterial({color:0x2a140c,roughness:0.35,envMap:ENV,envMapIntensity:0.5});
+const foot=new T.Mesh(new T.CylinderGeometry(0.6,0.66,0.14,40,1,true),footMat);foot.position.y=0.07;foot.castShadow=true;bowlG.add(foot);
+const footB=new T.Mesh(new T.CircleGeometry(0.6,40),footMat);footB.rotation.x=Math.PI/2;footB.position.y=0.14;bowlG.add(footB);
+/* どんぶりの中の高さ h での内側の半径 */
+function innerR(h){if(h<=INN[0][1])return INN[1][0]*0.6;for(let i=1;i<INN.length;i++){if(h<=INN[i][1]){const a=INN[i-1],b=INN[i];return a[0]+(b[0]-a[0])*(h-a[1])/(b[1]-a[1]);}}return INN[INN.length-1][0];}
+function insideBowl(x,y,z){const r=Math.hypot(x,z);if(y<0.1||y>2.8)return false;if(y<=1.02)return r<innerR(y)+0.06;return r<1.42;}
+
+/* ================= 物理（cannon.js） ================= */
+const world=new C.World();
+world.gravity.set(0,-12,0);
+world.broadphase=new C.SAPBroadphase(world);
+world.allowSleep=true;
+world.solver.iterations=10;
+world.defaultContactMaterial.friction=0.5;world.defaultContactMaterial.restitution=0.06;
+const M={bowl:new C.Material('bowl'),table:new C.Material('table'),floor:new C.Material('floor'),normal:new C.Material('pn'),bouncy:new C.Material('pb'),icy:new C.Material('pi'),heavy:new C.Material('ph')};
+const PPROPS={normal:[0.55,0.08],bouncy:[0.3,0.88],icy:[0.02,0.1],heavy:[0.6,0.03]};
+for(const pm in PPROPS)for(const env of ['bowl','table','floor']){const f=PPROPS[pm][0]*(env==='bowl'?0.85:1);world.addContactMaterial(new C.ContactMaterial(M[pm],M[env],{friction:f,restitution:PPROPS[pm][1]}));}
+// 枝豆どうしは、よくひっかかって山になる
+world.addContactMaterial(new C.ContactMaterial(M.normal,M.normal,{friction:0.6,restitution:0.02}));
+world.addContactMaterial(new C.ContactMaterial(M.heavy,M.normal,{friction:0.6,restitution:0.02}));
+world.addContactMaterial(new C.ContactMaterial(M.heavy,M.heavy,{friction:0.6,restitution:0.02}));
+world.addContactMaterial(new C.ContactMaterial(M.bouncy,M.normal,{friction:0.3,restitution:0.7}));
+M.pile=new C.Material('pile');
+world.addContactMaterial(new C.ContactMaterial(M.normal,M.pile,{friction:0.95,restitution:0.02}));world.addContactMaterial(new C.ContactMaterial(M.heavy,M.pile,{friction:0.95,restitution:0.02}));world.addContactMaterial(new C.ContactMaterial(M.icy,M.pile,{friction:0.12,restitution:0.05}));world.addContactMaterial(new C.ContactMaterial(M.bouncy,M.pile,{friction:0.4,restitution:0.6}));
+world.addContactMaterial(new C.ContactMaterial(M.icy,M.normal,{friction:0.03,restitution:0.12}));
+const tableBody=new C.Body({mass:0,material:M.table});tableBody.addShape(new C.Box(new C.Vec3(TABLE.w/2,0.15,TABLE.d/2)));tableBody.position.set(0,-0.15,TABLE.z);tableBody.kind='table';world.addBody(tableBody);
+const floorBody=new C.Body({mass:0,material:M.floor});floorBody.addShape(new C.Plane());floorBody.quaternion.setFromAxisAngle(new C.Vec3(1,0,0),-Math.PI/2);floorBody.position.set(0,-2.6,0);floorBody.kind='floor';world.addBody(floorBody);
+/* どんぶりの当たり判定：内側→ふち→外側→底 を回転させた三角形の網 */
+const bowlBody=(()=>{
+  const prof=[[0,0.2],[0.5,0.22],[0.9,0.34],[1.17,0.54],[1.34,0.8],[1.41,1.0],[1.46,1.02],[1.48,0.98],[1.4,0.74],[1.28,0.52],[1.1,0.34],[0.86,0.2],[0.62,0.12],[0.62,0],[0,0]];
+  const g=new T.LatheGeometry(prof.map(a=>new T.Vector2(a[0],a[1])),24);
+  const v=Array.from(g.attributes.position.array);const idx=g.index?Array.from(g.index.array):[...Array(v.length/3).keys()];
+  const b=new C.Body({mass:0,material:M.bowl});b.addShape(new C.Trimesh(v,idx));b.position.set(BOWL.x,BOWL.y,BOWL.z);b.kind='bowl';world.addBody(b);return b;
+})();
+let bowlBodyOn=true;
+function removeBowlBody(){if(bowlBodyOn){world.remove(bowlBody);bowlBodyOn=false;}if(typeof removeDome==='function')removeDome();}
+
+/* ================= 粒子 ================= */
+function makeParticles(N,size){
+  const geo=new T.BufferGeometry();const P=new Float32Array(N*3),Cl=new Float32Array(N*3);
+  for(let i=0;i<N;i++)P[i*3+1]=-999;
+  geo.setAttribute('position',new T.BufferAttribute(P,3));geo.setAttribute('color',new T.BufferAttribute(Cl,3));
+  const pts=new T.Points(geo,new T.PointsMaterial({size,vertexColors:true,transparent:true,depthWrite:false}));pts.frustumCulled=false;scene.add(pts);
+  return {N,geo,P,Cl,V:new Float32Array(N*3),L:new Float32Array(N),G:new Float32Array(N),i:0};
+}
+const PS=makeParticles(600,0.07),PB=makeParticles(300,0.28);
+function burst(pos,n,col,spd,big,grav){
+  const S=big?PB:PS;
+  for(let k=0;k<n;k++){const i=S.i=(S.i+1)%S.N;S.P[i*3]=pos.x;S.P[i*3+1]=pos.y;S.P[i*3+2]=pos.z;const a=Math.random()*6.28,s=(spd||2)*rnd(0.3,1);S.V[i*3]=Math.cos(a)*s;S.V[i*3+1]=rnd(0.6,1.6)*(spd||2);S.V[i*3+2]=Math.sin(a)*s;S.L[i]=rnd(0.5,1.1)*(big?1.5:1);S.G[i]=grav==null?9:grav;
+    const c=Array.isArray(col)?col[Math.floor(Math.random()*col.length)]:(col||(Math.random()<0.75?WHITE:new T.Color(0.5,0.85,0.3)));S.Cl[i*3]=c.r;S.Cl[i*3+1]=c.g;S.Cl[i*3+2]=c.b;}
+}
+function updParticles(dt){for(const S of [PS,PB]){for(let i=0;i<S.N;i++){if(S.L[i]<=0)continue;S.L[i]-=dt;S.V[i*3+1]-=S.G[i]*dt;S.P[i*3]+=S.V[i*3]*dt;S.P[i*3+1]+=S.V[i*3+1]*dt;S.P[i*3+2]+=S.V[i*3+2]*dt;if(S.L[i]<=0)S.P[i*3+1]=-999;}S.geo.attributes.position.needsUpdate=true;S.geo.attributes.color.needsUpdate=true;}}
+
+/* ================= カメラ ================= */
+const CAM0=new T.Vector3(0,5.2,5.6),TGT0=new T.Vector3(0,0.5,-1.8);
+const camPos=CAM0.clone(),camTgt=TGT0.clone(),camPosW=CAM0.clone(),camTgtW=TGT0.clone();
+let camRoll=0,camRollT=0,shakeAmt=0,portrait=true;
+function resize(){
+  const w=innerWidth,h=innerHeight;renderer.setSize(w,h,false);camera.aspect=w/h;portrait=w<h*1.05;
+  camera.fov=portrait?(camera.aspect<0.5?62:58):(camera.aspect<1.4?56:48);camera.updateProjectionMatrix();
+}
+addEventListener('resize',resize);resize();
+function shake(a){shakeAmt=Math.max(shakeAmt,a*(window.__shake||1));}
+function updCamera(dt){
+  camPos.lerp(camPosW,Math.min(1,dt*2));camTgt.lerp(camTgtW,Math.min(1,dt*2));
+  camera.position.copy(camPos);
+  if(shakeAmt>0.001){camera.position.x+=rnd(-1,1)*shakeAmt;camera.position.y+=rnd(-1,1)*shakeAmt;shakeAmt*=Math.pow(0.004,dt);}
+  camRoll+=(camRollT-camRoll)*Math.min(1,dt*2);
+  camera.up.set(Math.sin(camRoll),Math.cos(camRoll),0);
+  camera.lookAt(camTgt);
+}
+
+/* ================= ゲーム状態 ================= */
+let state='title',count=0,best=store.get('best',0),now=0,hitstop=0,thrown=0,endedOnce=false,bowlBounce=0;
+let totalThrows=store.get('throws',0);
+let podSeen=store.get('pods',{});           // 図鑑：枝豆の種類ごとの出た回数
+const runPods={};                          // この回に出た枝豆
+const pods=[];                             // 机・どんぶり・空中にある枝豆
+let cur=null;                              // 手前にある（次に投げる）枝豆
+let spawnT=-1,lastMiss=null,lastPun='',goldIn=false,goldSeenRun=false;
+let POWER=1;
+const REST=new T.Vector3(0,0.14,1.4);
+const HOLD_Z=1.15;
+const holdPlane=new T.Plane(new T.Vector3(0,0,1),-HOLD_Z);
+const ray=new T.Raycaster(),ndc=new T.Vector2(),tmpV=new T.Vector3(),tmpV2=new T.Vector3();
+const held={on:false,id:null,hist:[],tgt:new T.Vector3()};
+
+function podBody(t,mesh){
+  const s0=t.scale||1,n=beansMode?1:t.n;
+  // 巨大枝豆は、見た目ほど当たり判定を大きくしない（ふちに当たって入らない理不尽を減らす）
+  const s=s0>1?1+(s0-1)*0.55:s0;
+  const r=(t.sora?0.14:0.115)*s,step=(t.sora?0.3:0.21)*s;
+  const mass=(t.mass||1)*s*s*s*(n/3+0.3);
+  const b=new C.Body({mass,material:M[t.mat||'normal'],linearDamping:0.04,angularDamping:0.15});
+  for(let i=0;i<n;i++)b.addShape(new C.Sphere(r),new C.Vec3((i-(n-1)/2)*step,0,0));
+  b.sleepSpeedLimit=0.18;b.sleepTimeLimit=0.6;b.kind='pod';b.t=t;b.lastHit=0;
+  b.position.set(mesh.position.x,mesh.position.y,mesh.position.z);
+  b.quaternion.set(mesh.quaternion.x,mesh.quaternion.y,mesh.quaternion.z,mesh.quaternion.w);
+  b.addEventListener('collide',e=>{
+    // 山（積んである枝豆）に当たったら、ぺたっとくっつくように勢いを落とす
+    const op=e.body.pod;if(b.pod&&b.pod.state==='fly'&&((op&&op.state==='in')||e.body.kind==='pile')&&!b.pod.stuck&&t.mat!=='bouncy'&&b.position.y-bowlG.position.y>0.8&&Math.hypot(b.position.x-bowlG.position.x,b.position.z-bowlG.position.z)<1.1){b.pod.stuck=true;b.pod.touchPile=true;b.pod.stickNow=true;}
+    if(now-b.lastHit<0.06)return;
+    let v=0;try{v=Math.abs(e.contact.getImpactVelocityAlongNormal());}catch(_){v=2;}
+    if(v<0.5)return;b.lastHit=now;
+    const o=e.body;const kind=o.kind||'pod';
+    SE.hit(kind,v/7,clamp(b.position.x/3,-0.8,0.8),t);
+    if(t.talk&&v>3&&Math.random()<0.4)talkPod(b.pod,['いたっ','うっ','ぎゃっ','ちょっと！'][Math.floor(Math.random()*4)]);
+  });
+  return {b,mass};
+}
+
+/* 手前からスッと出す */
+function spawnPod(){
+  if(state!=='play'&&state!=='title')return;
+  const t=state==='play'?pickType():PT[0];
+  const mesh=makePodMesh(t);
+  mesh.position.set(REST.x,-0.7,3.5);mesh.rotation.set(0,0,0);
+  scene.add(mesh);
+  cur={t,mesh,phase:'spawn',st:0,id:Math.random()};
+  if(state==='play')recordPod(t);
+  if(state==='play'){
+    SE.spawn();
+    const lv=rarity(t);
+    if(t.gold){goldSeenRun=true;showLabel('伝説','黄金の枝豆（1/10000）',true);SE.gold();shake(0.15);$('flash').style.opacity='0.5';setTimeout(()=>$('flash').style.opacity='0',200);}
+    else if(lv>=2){showLabel(RAR[lv],t.name,false,lv);SE.rare(Math.min(4,lv-1));}
+    else if(lv===1)showLabel(RAR[lv],t.name,false,lv);
+    if(t.talk)setTimeout(()=>{if(cur&&cur.t===t)talkPod({mesh},'投げないで…');},500);
+  }
+}
+function recordPod(t){podSeen[t.id]=(podSeen[t.id]||0)+1;store.set('pods',podSeen);runPods[t.id]=(runPods[t.id]||0)+1;}
+let labelTO=0;
+function showLabel(r,name,leg,lv){const L=$('plabel');L.innerHTML='<b></b><span></span>';L.querySelector('b').textContent=r;L.querySelector('span').textContent=name;L.className='on'+(leg?' leg':'')+(lv?' r'+lv:'');clearTimeout(labelTO);labelTO=setTimeout(()=>L.className='',leg?3000:1600);}
+
+function setHoldTarget(e){
+  ndc.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+  ray.setFromCamera(ndc,camera);
+  if(ray.ray.intersectPlane(holdPlane,tmpV))held.tgt.set(clamp(tmpV.x,-1.8,1.8),clamp(tmpV.y,0.15,1.7),HOLD_Z);
+}
+canvas.addEventListener('pointerdown',e=>{
+  initAudio();if(state==='play')startRoomTone();
+  if(state==='over'){if(punT>1.0)punSkip=true;return;}
+  if(state==='ending'){if(endT>1.2)endSkip=true;return;}
+  if(state!=='play'||held.on||!cur)return;
+  held.on=true;held.id=e.pointerId;held.hist=[{x:e.clientX,y:e.clientY,t:performance.now()}];
+  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  cur.phase='hold';setHoldTarget(e);SE.pick(cur.mesh.position.x/4);
+});
+canvas.addEventListener('pointermove',e=>{
+  if(!held.on||e.pointerId!==held.id)return;
+  setHoldTarget(e);held.hist.push({x:e.clientX,y:e.clientY,t:performance.now()});
+  while(held.hist.length>2&&performance.now()-held.hist[0].t>140)held.hist.shift();
+});
+function endHold(e){
+  if(!held.on||(e&&e.pointerId!==held.id))return;
+  held.on=false;
+  if(e)held.hist.push({x:e.clientX,y:e.clientY,t:performance.now()});
+  const h=held.hist,tn=performance.now();
+  let a=h[0];for(const p of h){if(tn-p.t<=110){a=p;break;}}
+  const b=h[h.length-1];const dt=Math.max(0.016,(b.t-a.t)/1000);
+  const H=innerHeight;
+  const vx=(b.x-a.x)/dt/H,vy=-(b.y-a.y)/dt/H;
+  if(!cur)return;
+  if(vy<0.55){cur.phase='rest';return;}
+  throwPod(vx,vy);
+}
+canvas.addEventListener('pointerup',endHold);
+canvas.addEventListener('pointercancel',e=>{if(held.on&&cur){held.on=false;cur.phase='rest';}});
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* はじいた速さ・向き → 投げる速度 */
+function throwVel(vx,vy){
+  const p=clamp(vy,0.55,6)*POWER;
+  // どんぶりが近いので、ちょうどいい強さの幅を広めに（はじく速さ2.3くらいで真ん中）
+  const v=5.0+p*1.0;
+  const elev=0.86;
+  const yaw=clamp(Math.atan2(vx,vy),-0.55,0.55)*0.7;
+  const hz=v*Math.cos(elev);
+  return new C.Vec3(hz*Math.sin(yaw),v*Math.sin(elev),-hz*Math.cos(yaw));
+}
+function throwPod(vx,vy,velOverride){
+  const c=cur;cur=null;
+  const {b,mass}=podBody(c.t,c.mesh);
+  const v=velOverride||throwVel(vx,vy);
+  b.velocity.copy(v);
+  const spin=1/Math.max(1,c.t.scale||1);b.angularVelocity.set(rnd(-8,8)*spin,rnd(-4,4)*spin,rnd(-8,8)*spin);
+  world.addBody(b);
+  const p={t:c.t,mesh:c.mesh,body:b,mass,state:'fly',flyT:0,insideT:0,outT:0,frozen:false,inAt:0};
+  b.pod=p;pods.push(p);
+  thrown++;totalThrows++;store.set('throws',totalThrows);
+  SE.throwIt(c.mesh.position.x/4,clamp(vy/3,0,1));
+  if(c.t.talk)talkPod(p,['うわあああ','とぶー！','いやだああ'][Math.floor(Math.random()*3)]);
+  if(thrown>=2)$('hint').classList.add('hide');
+  spawnT=0.45;
+}
+/* ちょうどどんぶりの真ん中に落ちる速度（デバッグ用） */
+function idealVel(err){
+  const from=cur?cur.mesh.position:REST;const dx=BOWL.x-from.x,dz=BOWL.z-from.z;const d=Math.hypot(dx,dz),h=(BOWL.y+Math.max(0.9,pileTop+0.35))-from.y,th=0.86,g=12;
+  const v=Math.sqrt(g*d*d/(2*Math.cos(th)**2*(d*Math.tan(th)-h)))*(err||1);
+  const hz=v*Math.cos(th);return new C.Vec3(dx/d*hz,v*Math.sin(th),dz/d*hz);
+}
+
+function makeDynamic(p){if(!p.body)return;p.body.type=C.Body.DYNAMIC;p.body.mass=p.mass;p.body.updateMassProperties();p.body.wakeUp();p.frozen=false;}
+function freeze(p){if(!p.body)return;p.body.velocity.set(0,0,0);p.body.angularVelocity.set(0,0,0);p.body.mass=0;p.body.type=C.Body.STATIC;p.body.updateMassProperties();p.frozen=true;
+}
+
+function localOf(pos){return {x:pos.x-bowlG.position.x,y:pos.y-bowlG.position.y,z:pos.z-bowlG.position.z};}
+function updPods(dt){
+  for(const p of pods){
+    if(p.body){p.mesh.position.copy(p.body.position);p.mesh.quaternion.copy(p.body.quaternion);}
+    if(!p.body||state!=='play')continue;
+    const pos=p.body.position,l=localOf(pos),r=Math.hypot(l.x,l.z),sp=p.body.velocity.length();
+    const ins=onBowl(l.x,l.y,l.z);
+    // どんぶりの中ではブレーキをかけて、落ち着きやすくする（スーパーボールは除く）
+    const damp=(p.stuck&&p.t.mat!=='bouncy'&&p.t.mat!=='icy')?0.7:(ins&&p.t.mat!=='bouncy')?(p.t.mat==='icy'?0.25:0.55):0.04;if(p.body.linearDamping!==damp){p.body.linearDamping=damp;}p.body.angularDamping=ins?0.4:0.15;
+    // ふちより上（山の上）では「転がる回転」（さやの長い向きを軸にした回転）だけを止める。倒れるのは止めない
+    if(ins&&l.y>0.8&&p.t.mat!=='bouncy'&&p.t.mat!=='icy'&&p.t.n>1){const ax=p.body.quaternion.vmult(AXX);const w=p.body.angularVelocity;const d=w.x*ax.x+w.y*ax.y+w.z*ax.z;const k=0.85;w.x-=ax.x*d*k;w.y-=ax.y*d*k;w.z-=ax.z*d*k;}
+    // ふちの上で止まりかけた枝豆は、ふちに乗ったままにしない。重心のある側（内か外）へそっと落とす
+    if((p.state==='fly'||(p.state==='in'&&!p.frozen))&&l.y>0.88&&l.y<1.14&&r>1.15&&r<1.62&&sp<0.7&&p.t.mat!=='bouncy'){
+      p.body.wakeUp();const s=(r<1.41?-1:1)*dt*4/r;p.body.velocity.x+=l.x*s;p.body.velocity.z+=l.z*s;}
+    if(p.state==='fly'){
+      p.flyT+=dt;
+      // 山に当たった直後：物理の計算が終わってから勢いを落とす（ぺたっ）
+      if(p.stickNow){p.stickNow=false;p.body.velocity.scale(p.t.mat==='icy'?0.7:0.45);p.body.angularVelocity.scale(0.2);}
+      if(ins){p.outT=0;if(sp<0.7){p.insideT+=dt;if(p.insideT>0.3){success(p);continue;}}}
+      else{p.insideT=0;
+        if((p.flyT>0.3&&pos.y<0.42&&r>1.55&&p.body.velocity.y<=0.5)||pos.y<-0.8){miss(p);return;}
+        if(sp<0.3&&p.flyT>0.4){p.outT+=dt;if(p.outT>0.7){miss(p);return;}}else p.outT=0;}
+      if(p.flyT>7){if(ins)success(p);else{miss(p);return;}}
+    }else if(p.state==='in'&&!p.frozen){
+      // 山から落ちても、数は減らさない
+      if(!ins&&(pos.y<0.42||sp<0.2)&&r>1.3){p.state='fallen';SE.lost(pos.x/3);continue;}
+      // 止まったら、すぐに固めて山の一部にする（山が上へのびていく）
+      if(l.y>0.8&&r<1.1&&sp<0.12){p.slowT=(p.slowT||0)+dt;if(p.slowT>1.0||p.body.sleepState===C.Body.SLEEPING){freeze(p);continue;}}else p.slowT=0;
+    }
+  }
+  // 古くて止まっている枝豆は固めて、物理を軽くする
+  const live=pods.filter(p=>p.state==='in'&&!p.frozen);
+  if(live.length>10){let n=live.length;for(const p of live){if(n<=10)break;const lr=Math.hypot(p.body.position.x-bowlG.position.x,p.body.position.z-bowlG.position.z);if(lr>1.1)continue;if(p.body.sleepState===C.Body.SLEEPING||now-p.inAt>6){freeze(p);n--;}}}
+}
+/* どんぶりの上に、枝豆の山を積んでいく（全部本物の物理）
+   枝豆は丸い玉3つの形なので、そのままだとコロコロ転がって山にならない。
+   どんぶりや山の上では「転がらない」ようにして、本物のさやみたいにひっかかって積み上がるようにする。 */
+const AXX=new C.Vec3(1,0,0);
+let pileTop=0;
+function removeDome(){} function hideMound(){}
+let rideN=0;
+// どんぶりの中、または どんぶりの上（山の上）にいるか
+function onBowl(x,y,z){const r=Math.hypot(x,z);if(insideBowl(x,y,z))return true;if(y>1.14&&y<9&&r<1.75)return true;return y>0.85&&y<9&&r<1.2;}
+// 山のいちばん上の高さ（カメラと、デバッグの「ちょうど投げ」の狙いに使う）
+function updPile(dt){let t=0;const BY=bowlG.position.y;for(const p of pods){if(p.state==='in'&&p.body){const ly=p.body.position.y-BY;if(ly>t)t=ly;}}pileTop+=(t-pileTop)*Math.min(1,(dt||0.016)*2);}
+function success(p){
+  p.state='in';p.inAt=now;count++;
+  updCount(true);popDelta('+1');
+  const wp=p.mesh.position;const pan=clamp(wp.x/3,-0.8,0.8);
+  SE.success(pan,count);burst(wp,8,null,1.4);bowlBounce=0.05;
+  if(p.t.gold){goldIn=true;SE.gold();burst(wp,60,[new T.Color(1,0.85,0.3),WHITE],3.5);hitstop=0.15;toast('黄金の枝豆、どんぶりイン！',3000);}
+  else if(rarity(p.t)>=4){SE.sparkle(pan);burst(wp,24,[new T.Color(1,0.9,0.5),WHITE],2.5);}
+  if(p.t.talk)talkPod(p,['せまい','ここどこ','くらい','あったかい'][Math.floor(Math.random()*4)]);
+  if(count>best){best=count;store.set('best',best);}
+
+  for(const a of active)if(a.drop)try{a.drop();}catch(e){console.error(e);}
+  checkSchedule();
+  if(count===100&&!endedOnce)startEnding();
+}
+function miss(p){
+  if(state!=='play')return;
+  p.state='out';lastMiss=p;
+  if(p.t.talk)talkPod(p,'ほらね');
+  gameOver();
+}
+
+
+/* ================= どんぶりの貫通防止 =================
+   物理エンジンの当たり判定は、速い枝豆だと薄いどんぶりの壁をすり抜けることがある。
+   毎フレーム、枝豆が「どんぶりの中」「外」のどちらにいたかを覚えておき、
+   壁の中に入りこんだ（＝すり抜けかけた）ら、元いた側へ押し戻す。 */
+const GP_IN=[[0,0.2],[0.5,0.22],[0.9,0.34],[1.17,0.54],[1.34,0.8],[1.41,1.0]];
+const GP_OUT=[[0.62,0.12],[0.86,0.2],[1.1,0.34],[1.28,0.52],[1.4,0.74],[1.48,0.98],[1.48,1.0]];
+function lerpTab(T_,x,xi,yi){if(x<=T_[0][xi])return T_[0][yi];for(let i=1;i<T_.length;i++){if(x<=T_[i][xi]){const a=T_[i-1],b=T_[i];const k=(x-a[xi])/((b[xi]-a[xi])||1e-6);return a[yi]+(b[yi]-a[yi])*k;}}return T_[T_.length-1][yi];}
+const gInR=h=>lerpTab(GP_IN,h,1,0);      // 高さhでの内側の半径
+const gInH=r=>lerpTab(GP_IN,r,0,1);      // 半径rでの内側の底の高さ
+const gOutR=h=>lerpTab(GP_OUT,h,1,0);    // 高さhでの外側の半径
+const gv=new C.Vec3(),gq=new C.Vec3();
+function pushBody(b,nx,ny,nz,d){b.position.x+=nx*d;b.position.y+=ny*d;b.position.z+=nz*d;const vn=b.velocity.x*nx+b.velocity.y*ny+b.velocity.z*nz;if(vn<0){const k=-(1.15)*vn;b.velocity.x+=nx*k;b.velocity.y+=ny*k;b.velocity.z+=nz*k;}}
+function bowlGuard(){
+  if(!bowlBodyOn)return;
+  const BX=bowlG.position.x,BY=bowlG.position.y,BZ=bowlG.position.z;
+  for(const p of pods){
+    const b=p.body;if(!b||b.type!==C.Body.DYNAMIC)continue;
+    const cx=b.position.x-BX,cz=b.position.z-BZ,ch=b.position.y-BY,cr=Math.hypot(cx,cz);
+    if(cr>2.2||ch<-0.3){p.side='out';continue;}
+    if(ch>=1.0)p.side='above';
+    else if(p.side==='in'||(p.side==='above'&&cr<gInR(ch)))p.side='in';
+    else p.side='out';
+    if(p.side==='above')continue;
+    for(let i=0;i<b.shapes.length;i++){
+      const rs=b.shapes[i].radius||0.1;
+      b.quaternion.vmult(b.shapeOffsets[i],gq);
+      const x=b.position.x+gq.x-BX,z=b.position.z+gq.z-BZ,h=b.position.y+gq.y-BY,r=Math.hypot(x,z)||1e-6;
+      if(h>=1.0)continue;
+      if(p.side==='in'){
+        const rmax=gInR(Math.max(h,0.2))-rs*0.9;
+        if(r>rmax)pushBody(b,-x/r,0,-z/r,r-rmax);
+        const hmin=gInH(Math.min(r,1.4))+rs*0.9;
+        if(h<hmin)pushBody(b,0,1,0,hmin-h);
+      }else{
+        if(h<0.12&&r<0.62)continue;
+        const rmin=gOutR(Math.max(h,0.12))+rs*0.9;
+        if(r<rmin&&h>0.0)pushBody(b,x/r,0,z/r,rmin-r);
+      }
+    }
+  }
+}
+/* ================= HUD ================= */
+const UNITS=['豆','さや','粒','エダ','まめ','匹','人','円','光年','回目','歳','ヘクトパスカル'];
+let unitMode=false,kanjiMode=false;
+function kanji(n){const d='〇一二三四五六七八九',u=['','十','百','千'];if(n===0)return '〇';const s=String(n);if(n>=10000)return s.split('').map(c=>d[+c]).join('');let r='';for(let i=0;i<s.length;i++){const c=+s[i],p=s.length-1-i;if(c===0)continue;r+=(c===1&&p>0?'':d[c])+u[p];}return r;}
+function updCount(pop){
+  $('num').textContent=kanjiMode?kanji(count):String(count);
+  $('unit').textContent=unitMode?UNITS[Math.floor(Math.random()*UNITS.length)]:'';
+  $('num').style.fontSize=kanjiMode?(count>99?'30px':'38px'):'';
+  if(pop){const c=$('cnt');c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop');}
+}
+function popDelta(s,neg){return;/* 上の「+1」の文字は出さない */const d=$('delta');d.textContent=s;d.className='';void d.offsetWidth;d.className='on'+(neg?' neg':'');}
+let toastTO=0;
+function toast(txt,ms){const t=$('toast');t.textContent=txt;t.classList.add('on');clearTimeout(toastTO);toastTO=setTimeout(()=>t.classList.remove('on'),ms||2600);}
+
+/* ================= 吹き出し ================= */
+const bubbles=[];
+function bubble(obj,text,o){
+  o=o||{};const el=document.createElement('div');el.className='bub'+(o.big?' big':'')+(o.top?' top':'');el.textContent=text;$('bubbles').appendChild(el);
+  bubbles.push({el,obj,off:o.off||0.6,life:o.life||2.4,top:!!o.top});
+}
+function talkPod(p,text){if(p&&p.mesh)bubble(p.mesh,text,{off:0.35,life:1.6});}
+function updBubbles(dt){
+  for(let i=bubbles.length-1;i>=0;i--){
+    const b=bubbles[i];b.life-=dt;
+    if(b.life<=0){b.el.remove();bubbles.splice(i,1);continue;}
+    if(b.top||!b.obj)continue;
+    b.obj.getWorldPosition(tmpV);tmpV.y+=b.off;tmpV.project(camera);
+    if(tmpV.z>1||Math.abs(tmpV.x)>1.1||Math.abs(tmpV.y)>1.1){b.el.style.display='none';continue;}
+    b.el.style.display='';b.el.style.left=((tmpV.x+1)/2*innerWidth)+'px';b.el.style.top=((1-tmpV.y)/2*innerHeight)+'px';
+  }
+}
+const talkers=[];
+
+/* ================= 異変ヘルパー ================= */
+function eyedPod(sc){const m=new T.Mesh(EYED,podMat);m.scale.setScalar(sc||1);return m;}
+function face(obj,smooth){
+  if(!smooth){obj.lookAt(camera.position);return;}
+  const q0=obj.quaternion.clone();obj.lookAt(camera.position);const q1=obj.quaternion.clone();obj.quaternion.copy(q0).slerp(q1,smooth);
+}
+function faceY(G){const wp=G.getWorldPosition(tmpV);G.rotation.y=Math.atan2(camera.position.x-wp.x,camera.position.z-wp.z);}
+let clock=null;
+function clockFace(p){return canvasTex(256,256,g=>{g.fillStyle='#f7f2e6';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.fillStyle='#222';g.font='bold 30px sans-serif';g.textAlign='center';g.textBaseline='middle';for(let i=1;i<=12;i++){const a=i/12*Math.PI*2-Math.PI/2,x=128+Math.cos(a)*96,y=128+Math.sin(a)*96;if(p)drawPod2D(g,x,y,40,a+Math.PI/2,i%3===0);else g.fillText(String(13-i),x,y);}});}
+function ensureClock(){
+  if(clock)return clock;
+  const G=new T.Group();const f=clockFace(false);
+  const disc=new T.Mesh(new T.CircleGeometry(0.95,40),new T.MeshStandardMaterial({map:f.t,roughness:0.6}));G.add(disc);
+  G.add(new T.Mesh(new T.TorusGeometry(0.98,0.07,8,40),new T.MeshStandardMaterial({color:0x3b2a20})));
+  const mk=(len,w,col)=>{const p=new T.Group();const m=new T.Mesh(new T.BoxGeometry(w,len,0.02),new T.MeshBasicMaterial({color:col}));m.position.set(0,len/2-0.08,0.03);p.add(m);G.add(p);return p;};
+  const hh=mk(0.5,0.07,0x222222),mh=mk(0.76,0.05,0x222222),sh=mk(0.84,0.022,0xc0392b);
+  G.position.set(3.3,3.1,-5.52);decor.add(G);
+  clock={G,disc,hh,mh,sh,speed:-1,ang:0};return clock;
+}
+let picture=null;
+/* 肖像画：古い油絵の貴婦人。顔だけ枝豆 */
+function paintPortrait(g,w,h){
+  const R=(a,b)=>a+Math.random()*(b-a),cx=w*0.5;
+  // 空と遠景（かすんだ山なみ・湖・くねる道）
+  let gr=g.createLinearGradient(0,0,0,h*0.6);gr.addColorStop(0,'#55665a');gr.addColorStop(0.5,'#8d9174');gr.addColorStop(1,'#a39a72');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  const hill=(y0,amp,col,seed)=>{g.fillStyle=col;g.beginPath();g.moveTo(0,h);for(let x=0;x<=w;x+=4){g.lineTo(x,y0+Math.sin(x*0.02+seed)*amp+Math.sin(x*0.057+seed*2)*amp*0.4);}g.lineTo(w,h);g.closePath();g.fill();};
+  hill(h*0.3,16,'rgba(110,128,118,.9)',1.3);hill(h*0.38,12,'rgba(150,160,140,.75)',3.1);hill(h*0.45,14,'#6b6a4c',0.4);hill(h*0.52,9,'#55513a',2.6);
+  g.strokeStyle='rgba(200,180,130,.45)';g.lineWidth=3;g.beginPath();g.moveTo(w*0.02,h*0.56);g.bezierCurveTo(w*0.14,h*0.52,w*0.04,h*0.49,w*0.13,h*0.45);g.stroke();
+  g.fillStyle='rgba(170,190,185,.45)';g.beginPath();g.ellipse(w*0.86,h*0.47,w*0.12,h*0.015,0,0,7);g.fill();
+  // 手すり
+  g.fillStyle='#3e3220';g.fillRect(0,h*0.6,w,h*0.035);
+  // うしろ髪（さやの両側にたれる黒髪）
+  g.fillStyle='#1c140c';
+  for(const sd of [-1,1]){g.beginPath();g.moveTo(cx+sd*w*0.05,h*0.12);g.bezierCurveTo(cx+sd*w*0.17,h*0.18,cx+sd*w*0.15,h*0.36,cx+sd*w*0.2,h*0.56);g.lineTo(cx+sd*w*0.1,h*0.55);g.bezierCurveTo(cx+sd*w*0.07,h*0.4,cx+sd*w*0.08,h*0.25,cx,h*0.14);g.closePath();g.fill();}
+  // 体（暗いドレス、少しななめ向き）
+  gr=g.createLinearGradient(0,h*0.45,0,h);gr.addColorStop(0,'#2e2416');gr.addColorStop(1,'#110c07');g.fillStyle=gr;
+  g.beginPath();g.moveTo(cx-w*0.06,h*0.48);g.bezierCurveTo(cx-w*0.2,h*0.5,cx-w*0.33,h*0.56,cx-w*0.37,h*0.68);g.lineTo(cx-w*0.42,h);g.lineTo(cx+w*0.44,h);g.lineTo(cx+w*0.38,h*0.7);g.bezierCurveTo(cx+w*0.34,h*0.57,cx+w*0.22,h*0.5,cx+w*0.07,h*0.48);g.closePath();g.fill();
+  // 胸元（えりぐり）
+  gr=g.createLinearGradient(0,h*0.48,0,h*0.6);gr.addColorStop(0,'#c8a27a');gr.addColorStop(1,'#9b7652');g.fillStyle=gr;
+  g.beginPath();g.moveTo(cx-w*0.15,h*0.52);g.quadraticCurveTo(cx,h*0.63,cx+w*0.16,h*0.52);g.quadraticCurveTo(cx,h*0.5,cx-w*0.15,h*0.52);g.fill();
+  g.strokeStyle='#6a4a22';g.lineWidth=2.5;g.beginPath();g.moveTo(cx-w*0.15,h*0.52);g.quadraticCurveTo(cx,h*0.63,cx+w*0.16,h*0.52);g.stroke();
+  // 首
+  g.fillStyle='#b48f68';g.fillRect(cx-w*0.03,h*0.44,w*0.06,h*0.08);
+  // 腕（黄土色の袖）とひだ
+  gr=g.createLinearGradient(0,h*0.74,0,h*0.92);gr.addColorStop(0,'#7a5628');gr.addColorStop(1,'#4c3214');g.fillStyle=gr;
+  g.beginPath();g.moveTo(cx-w*0.38,h*0.72);g.bezierCurveTo(cx-w*0.3,h*0.86,cx-w*0.1,h*0.9,cx+w*0.1,h*0.86);g.lineTo(cx+w*0.1,h*0.93);g.bezierCurveTo(cx-w*0.12,h*0.98,cx-w*0.34,h*0.94,cx-w*0.42,h*0.8);g.closePath();g.fill();
+  g.strokeStyle='rgba(25,14,5,.5)';g.lineWidth=1.6;for(let i=0;i<8;i++){const x=cx-w*0.33+i*w*0.05;g.beginPath();g.moveTo(x,h*0.8+i*1.5);g.quadraticCurveTo(x+5,h*0.86,x+1,h*0.93);g.stroke();}
+  // 組んだ手（右手が上）
+  const hand=(x,y,a,flip)=>{g.save();g.translate(x,y);g.rotate(a);g.scale(flip,1);const hg=g.createRadialGradient(-6,-6,2,0,0,w*0.09);hg.addColorStop(0,'#e7c9a2');hg.addColorStop(1,'#a37d58');g.fillStyle=hg;
+    g.beginPath();g.ellipse(0,0,w*0.07,h*0.03,0,0,7);g.fill();for(let f=0;f<4;f++){g.beginPath();g.ellipse(w*0.075+f*1.5,-h*0.018+f*h*0.012,w*0.04,h*0.008,0.12,0,7);g.fill();}
+    g.strokeStyle='rgba(90,60,35,.5)';g.lineWidth=0.8;for(let f=1;f<4;f++){g.beginPath();g.moveTo(w*0.05,-h*0.018+f*h*0.012-h*0.006);g.lineTo(w*0.11,-h*0.018+f*h*0.012-h*0.006);g.stroke();}g.restore();};
+  hand(cx+w*0.04,h*0.885,0.15,1);hand(cx+w*0.12,h*0.86,-0.25,1);
+  // 顔：枝豆（縦向きのさや）
+  const px=cx,py=h*0.29,L=h*0.36,r=L*0.2;
+  g.save();g.translate(px,py);g.rotate(0.05);
+  g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(r*0.25,r*0.2,r*1.1,L*0.5,0,0,7);g.fill();
+  for(let i=-1;i<=1;i++){const y=i*L*0.3;const pg=g.createRadialGradient(-r*0.35,y-r*0.35,r*0.1,0,y,r*1.05);pg.addColorStop(0,'#bcdc80');pg.addColorStop(0.6,'#7ea84a');pg.addColorStop(1,'#46651f');g.fillStyle=pg;g.beginPath();g.arc(0,y,r,0,7);g.fill();}
+  for(let i=-1;i<=1;i++){const y=i*L*0.3;const pg=g.createRadialGradient(-r*0.3,y-r*0.3,r*0.05,0,y,r*0.9);pg.addColorStop(0,'rgba(215,238,160,.5)');pg.addColorStop(1,'rgba(215,238,160,0)');g.fillStyle=pg;g.beginPath();g.arc(0,y,r*0.9,0,7);g.fill();}
+  g.strokeStyle='rgba(40,60,15,.35)';g.lineWidth=1;g.beginPath();g.moveTo(r*0.55,-L*0.45);g.quadraticCurveTo(r*0.75,0,r*0.55,L*0.45);g.stroke();
+  for(const s of [-1,1]){g.fillStyle='#f2ece0';g.beginPath();g.ellipse(s*r*0.36,-L*0.33,r*0.19,r*0.13,0,0,7);g.fill();g.fillStyle='#1e160c';g.beginPath();g.arc(s*r*0.36+r*0.06,-L*0.33,r*0.085,0,7);g.fill();}
+  g.strokeStyle='rgba(45,35,12,.75)';g.lineWidth=1.6;g.beginPath();g.moveTo(-r*0.26,-L*0.15);g.quadraticCurveTo(0,-L*0.1,r*0.3,-L*0.17);g.stroke();
+  g.restore();
+  // 油絵っぽさ：筆のむら・ニス・ひび・暗い四すみ
+  for(let i=0;i<1500;i++){g.fillStyle='rgba('+(Math.random()<0.5?'255,240,200':'20,12,4')+','+R(0.02,0.06).toFixed(3)+')';g.fillRect(R(0,w),R(0,h),R(2,9),R(1,3));}
+  g.globalCompositeOperation='multiply';g.fillStyle='rgba(232,195,120,.38)';g.fillRect(0,0,w,h);g.globalCompositeOperation='source-over';
+  g.strokeStyle='rgba(20,12,4,.14)';g.lineWidth=0.6;for(let i=0;i<80;i++){let x=R(0,w),y=R(0,h);g.beginPath();g.moveTo(x,y);for(let k=0;k<4;k++){x+=R(-12,12);y+=R(-12,12);g.lineTo(x,y);}g.stroke();}
+  const vg=g.createRadialGradient(w/2,h*0.42,w*0.28,w/2,h/2,w*0.82);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(10,6,2,.72)');g.fillStyle=vg;g.fillRect(0,0,w,h);
+}
+function ensurePicture(){
+  if(picture)return picture;
+  const G=new T.Group();
+  const gold=new T.MeshStandardMaterial({color:0xc9982e,roughness:0.32,metalness:0.85,envMap:ENV,envMapIntensity:1.1});
+  const dark=new T.MeshStandardMaterial({color:0x5a3e12,roughness:0.5,metalness:0.6,envMap:ENV});
+  const W=1.75,H=2.15,t=0.17;
+  // 額縁：外側の太い金 → 内側の段 → 細い金のふち
+  const bar=(w,h,x,y,z,d,m)=>{const b=new T.Mesh(new T.BoxGeometry(w,h,d),m);b.position.set(x,y,z);G.add(b);};
+  bar(W,t,0,H/2-t/2,0,0.14,gold);bar(W,t,0,-H/2+t/2,0,0.14,gold);bar(t,H,-W/2+t/2,0,0,0.14,gold);bar(t,H,W/2-t/2,0,0,0.14,gold);
+  const i1=0.07;bar(W-2*t,i1,0,H/2-t-i1/2,0.02,0.09,dark);bar(W-2*t,i1,0,-H/2+t+i1/2,0.02,0.09,dark);bar(i1,H-2*t,-W/2+t+i1/2,0,0.02,0.09,dark);bar(i1,H-2*t,W/2-t-i1/2,0,0.02,0.09,dark);
+  // 四すみの飾り
+  for(const [sx,sy] of [[-1,1],[1,1],[-1,-1],[1,-1]]){const k=new T.Mesh(new T.SphereGeometry(0.11,12,8),gold);k.scale.z=0.5;k.position.set(sx*(W/2-t/2),sy*(H/2-t/2),0.08);G.add(k);}
+  const tex=canvasTex(384,480,paintPortrait);
+  const pic=new T.Mesh(new T.PlaneGeometry(W-2*t-2*i1,H-2*t-2*i1),new T.MeshStandardMaterial({map:tex.t,roughness:0.55}));pic.position.z=0.03;G.add(pic);
+  // 名札
+  const pl=canvasTex(256,64,(g2,w2,h2)=>{const pg=g2.createLinearGradient(0,0,0,h2);pg.addColorStop(0,'#e8c870');pg.addColorStop(1,'#a87c2a');g2.fillStyle=pg;g2.fillRect(0,0,w2,h2);g2.fillStyle='#3a2408';g2.font='700 30px "Hiragino Mincho ProN","Yu Mincho",serif';g2.textAlign='center';g2.textBaseline='middle';g2.fillText('枝豆夫人の肖像',w2/2,h2/2+2);});
+  const plate=new T.Mesh(new T.PlaneGeometry(0.62,0.155),new T.MeshStandardMaterial({map:pl.t,roughness:0.35,metalness:0.6,envMap:ENV}));plate.position.set(0,-H/2-0.16,0.02);G.add(plate);
+  G.position.set(-3.3,2.85,-5.52);decor.add(G);
+  picture={G,tex};return picture;
+}
+let win=null;
+function drawWin(t){
+  const g=win.tex.g,w=256,h=180;
+  const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#0b1030');gr.addColorStop(1,'#2a2050');g.fillStyle=gr;g.fillRect(0,0,w,h);
+  g.fillStyle='#fff';for(let i=0;i<30;i++){g.globalAlpha=0.4+((i*37)%10)/16;g.fillRect((i*97)%w,(i*53)%h,2,2);}g.globalAlpha=1;
+  // 月の枝豆：右から左へ、ふよふよ流れていく
+  if(win.moon){const span=w+120,mx=w+60-(((t-(win.moonT0||0))*13)%span),my=58+Math.sin(t*1.1)*9+Math.sin(t*2.7)*3;drawPod2D(g,mx,my,90,-0.4+Math.sin(t*0.9)*0.18,true);}else{g.fillStyle='#fff6c8';g.beginPath();g.arc(185,55,26,0,7);g.fill();}
+  if(win.rain){for(let i=0;i<18;i++){const x=(i*41+Math.sin(i)*20)%w,y=((t*60+i*47)%(h+40))-20;drawPod2D(g,x,y,26,t*2+i,false);}}
+  win.tex.t.needsUpdate=true;
+}
+function ensureWindow(){
+  if(win)return win;
+  const G=new T.Group();
+  const tex=canvasTex(256,180,()=>{});
+  G.add(new T.Mesh(new T.PlaneGeometry(2.6,1.8),new T.MeshBasicMaterial({map:tex.t})));
+  const fm=new T.MeshStandardMaterial({color:0xe8dcc8});
+  [[0,0.95,2.8,0.12],[0,-0.95,2.8,0.12],[-1.35,0,0.12,2.0],[1.35,0,0.12,2.0],[0,0,0.06,1.8],[0,0,2.6,0.06]].forEach(a=>{const b=new T.Mesh(new T.BoxGeometry(a[2],a[3],0.1),fm);b.position.set(a[0],a[1],0.04);G.add(b);});
+  G.position.set(0,3.3,-5.52);decor.add(G);
+  win={G,tex,moon:false,rain:false};drawWin(0);return win;
+}
+let wallText=null;
+function setWallText(s){const g=wallText.tex.g;g.clearRect(0,0,512,200);g.fillStyle='rgba(60,120,30,.85)';g.font='900 120px "Hiragino Mincho ProN","Yu Mincho",serif';g.textAlign='center';g.textBaseline='middle';g.save();g.translate(256,100);g.rotate(-0.04);g.fillText(s,0,0);g.restore();wallText.tex.t.needsUpdate=true;}
+/* うしろの枝豆（机のはし・床） */
+let swarm=null;
+function ensureSwarm(n0){
+  if(swarm){swarm.vis=1;return swarm;}
+  const N=800;const im=new T.InstancedMesh(beansMode?BEAN:POD_LO,podMat,N);im.frustumCulled=false;anoRoot.add(im);
+  for(let i=0;i<N;i++)im.setColorAt(i,tint(i));
+  im.count=0;
+  swarm={im,N,n:0,P:[],eyes:false,wave:false,float:false};spawnSwarm(n0||40);return swarm;
+}
+function spawnSwarm(k){
+  const s=swarm;
+  for(let j=0;j<k&&s.n<s.N;j++){
+    let x,y,z;const r=Math.random();
+    if(r<0.4){x=(Math.random()<0.5?-1:1)*rnd(2.0,3.7);z=rnd(-3.6,0.8);y=0.07;}
+    else if(r<0.55){x=rnd(-3.7,3.7);z=rnd(-3.7,-3.3);y=0.07;if(Math.abs(x)<1.6)x=Math.sign(x||1)*rnd(1.6,3.7);}
+    else if(r<0.8){x=rnd(-12,12);z=rnd(-5.4,-4.0);y=-2.52;}
+    else{x=(Math.random()<0.5?-1:1)*rnd(4.4,14);z=rnd(-5.4,2.5);y=-2.52;}
+    s.P.push({x,y,z,rx:rnd(-0.4,0.4),ry:rnd(0,6.28),ph:rnd(0,6.28),born:now,sc:rnd(0.9,1.5),fy:0,fs:rnd(0.4,1.2)});s.n++;
+  }
+  s.im.count=s.n;
+}
+const dummy=new T.Object3D();
+function updSwarm(dt){
+  const s=swarm;if(!s)return;
+  for(let i=0;i<s.n;i++){
+    const p=s.P[i];const age=now-p.born;let sc=p.sc;
+    if(age<0.35){const k=age/0.35;sc*=1+2.7*Math.pow(k-1,3)+1.7*Math.pow(k-1,2);}
+    sc*=(s.vis===undefined?1:s.vis);
+    let y=p.y;
+    if(s.wave)y+=Math.max(0,Math.sin(p.x*0.6-now*4.5))*0.9*(s.waveAmp===undefined?1:s.waveAmp);
+    if(s.float){if(s.floatBack)p.fy+=(0-p.fy)*Math.min(1,dt*1.5);else{p.fy+=dt*p.fs;if(p.y+p.fy>16)p.fy=-1;}y+=p.fy;}
+    dummy.position.set(p.x,y,p.z);
+    if(s.eyes)dummy.lookAt(camera.position);
+    else dummy.rotation.set(p.rx+(s.float?now*p.fs:0),p.ry+(s.float?now:0),Math.sin(now*3+p.ph)*0.15);
+    dummy.scale.setScalar(sc);dummy.updateMatrix();s.im.setMatrixAt(i,dummy.matrix);
+  }
+  s.im.instanceMatrix.needsUpdate=true;
+}
+function makeDancer(){
+  const G=new T.Group();const body=eyedPod(1);body.rotation.z=Math.PI/2;
+  const bodyWrap=new T.Group();bodyWrap.add(body);G.add(bodyWrap);
+  const limbMat=new T.MeshStandardMaterial({color:0x2f5a18}),glove=new T.MeshStandardMaterial({color:0xffffff}),shoe=new T.MeshStandardMaterial({color:0xc0392b});
+  const limb=(x,y,len,leg)=>{const p=new T.Group();p.position.set(x,y,0);const c=new T.Mesh(new T.CylinderGeometry(0.018,0.018,len,6),limbMat);c.position.y=-len/2;p.add(c);const e=new T.Mesh(new T.SphereGeometry(leg?0.045:0.042,10,8),leg?shoe:glove);e.position.y=-len;if(leg)e.scale.set(1.4,0.8,1.3);p.add(e);G.add(p);return p;};
+  return {G,body:bodyWrap,aL:limb(-0.1,0.02,0.26),aR:limb(0.1,0.02,0.26),lL:limb(-0.05,-0.28,0.27,true),lR:limb(0.05,-0.28,0.27,true),ph:rnd(0,6)};
+}
+function animDancer(d,t,speed){
+  const k=t*(speed||6)+d.ph;
+  d.body.position.y=Math.abs(Math.sin(k))*0.08;d.body.rotation.z=Math.sin(k*0.5)*0.25;
+  d.aL.rotation.z=-(1.3+Math.sin(k)*0.9);d.aR.rotation.z=(1.3+Math.sin(k+Math.PI)*0.9);
+  d.lL.rotation.x=Math.sin(k)*0.6;d.lR.rotation.x=-Math.sin(k)*0.6;d.lL.position.y=-0.28+d.body.position.y;d.lR.position.y=-0.28+d.body.position.y;
+  d.aL.position.y=0.02+d.body.position.y;d.aR.position.y=0.02+d.body.position.y;
+}
+function makeUFO(){
+  const G=new T.Group();
+  const sau=new T.Mesh(new T.SphereGeometry(1,24,12),new T.MeshStandardMaterial({color:0xb8c0c8,metalness:0.8,roughness:0.25,envMap:ENV}));sau.scale.set(1.7,0.32,1.7);G.add(sau);
+  const dome=new T.Mesh(new T.SphereGeometry(0.65,16,8,0,6.29,0,1.57),new T.MeshStandardMaterial({color:0x9dff9d,transparent:true,opacity:0.6,emissive:0x2a6a2a}));dome.position.y=0.2;G.add(dome);
+  const pilot=eyedPod(1.1);pilot.position.y=0.35;pilot.rotation.z=Math.PI/2;G.add(pilot);
+  const lights=[];for(let i=0;i<8;i++){const l=new T.Mesh(new T.SphereGeometry(0.08,8,6),new T.MeshBasicMaterial({color:0xffee55}));const a=i/8*6.28;l.position.set(Math.cos(a)*1.55,-0.05,Math.sin(a)*1.55);G.add(l);lights.push(l);}
+  const beam=new T.Mesh(new T.CylinderGeometry(0.25,1.6,6,20,1,true),new T.MeshBasicMaterial({color:0xeaff8a,transparent:true,opacity:0.25,side:T.DoubleSide,depthWrite:false}));beam.position.y=-3.1;G.add(beam);
+  return {G,lights,beam,pilot};
+}
+let fogFar=95;
+
+/* ================= 異変の一覧 ================= */
+const ANOS=[];const ANO={};
+function def(id,ph,name,o){o.id=id;o.ph=ph;o.name=name;o.on=false;ANOS.push(o);ANO[id]=o;}
+const active=[];
+
+// ---- フェーズ1：気づくかどうか ----
+def('clock',1,'いつのまにか、壁に時計がかかっていた（逆回り）',{start(){ensureClock();}});
+def('picture',1,'枝豆の肖像画が飾られていた',{start(){ensurePicture();}});
+def('lamp_green',1,'明かりが、ちょっと緑色になった',{start(){key.color.set(0xd2ffb4);hemi.color.set(0xe8ffe0);}});
+def('peek',1,'机の向こうから、目のある枝豆がのぞいている',{start(){this.m=eyedPod(1.8);this.m.position.set(1.6,-0.3,-4.1);anoRoot.add(this.m);talkers.push(this.m);},update(){this.m.position.y=-0.32+Math.max(0,Math.sin(now*0.7))*0.42;face(this.m,0.2);}});
+def('unit',1,'数の単位が、おかしい',{start(){unitMode=true;updCount();}});
+def('window',1,'窓ができていた。月が枝豆だった',{start(){const w=ensureWindow();w.moon=true;w.moonT0=now-9;drawWin(now);},update(){if(win)drawWin(now);}});
+def('wall_text',1,'壁に「もっと」と書いてある',{start(){wallText={tex:canvasTex(512,200,()=>{})};const m=new T.Mesh(new T.PlaneGeometry(3,1.17),new T.MeshBasicMaterial({map:wallText.tex.t,transparent:true}));m.position.set(-0.2,1.45,-5.53);decor.add(m);setWallText('もっと');this.k=0;},
+  drop(){if(count%5===0){const L=['もっと','もっと入れて','まだ？','うしろ','ありがとう','たりない','もっと'];this.k=(this.k+1)%L.length;setWallText(L[this.k]);}}});
+def('breathe',1,'机が、息をしている',{update(){const s=Math.sin(now*1.6);tableG.scale.set(1+s*0.006,1+s*0.05,1);}});
+
+// ---- フェーズ2：はっきりおかしい ----
+def('multiply',2,'入れるたびに、うしろの枝豆が増える',{start(){ensureSwarm(30);},drop(){spawnSwarm(4+Math.floor(count/6));}});
+def('dancers',2,'手足の生えた枝豆が踊りだした',{start(){this.d=[];[[-2.9,0.6,-2.0,1.2],[2.9,0.6,-2.0,1.2],[-2.3,-1.4,-4.7,2.2],[2.3,-1.4,-4.7,2.2],[-5.5,-1.4,-3,2.2]].forEach(s=>{const d=makeDancer();d.G.position.set(s[0],s[1],s[2]);d.G.scale.setScalar(s[3]);anoRoot.add(d.G);this.d.push(d);talkers.push(d.G);});},update(){for(const d of this.d){animDancer(d,now);faceY(d.G);}}});
+def('eyes',2,'目のついた枝豆が、こっちを見ている',{start(){this.m=[];[[-4.6,2.2,-5.1],[4.8,1.6,-4.9],[-1.9,3.8,-5.2],[2.2,4.0,-5.2],[-5.4,0.8,-4.2],[5.2,0.7,-4.0]].forEach((p,i)=>{const m=eyedPod(2.4);m.position.set(p[0],p[1],p[2]);m.userData.ph=i;anoRoot.add(m);this.m.push(m);talkers.push(m);});},update(){for(const m of this.m){m.position.y+=Math.sin(now*1.3+m.userData.ph)*0.003;face(m,0.08);}}});
+def('march',2,'枝豆の行列が、机の奥を横切っていく',{start(){this.m=[];this.leaving=false;for(let i=0;i<10;i++){const m=eyedPod(1.4);m.rotation.z=Math.PI/2;const w=new T.Group();w.add(m);w.userData.x=-9.5-i*0.9;w.position.set(w.userData.x,0.45,-3.5);anoRoot.add(w);this.m.push(w);}talkers.push(this.m[3]);},
+  update(dt){for(let i=0;i<this.m.length;i++){const w=this.m[i];w.userData.x+=dt*1.5;if(!this.leaving&&w.userData.x>10)w.userData.x-=20;w.position.set(w.userData.x,0.45+Math.abs(Math.sin(now*7+i))*0.25,-3.5);faceY(w);w.rotation.z=Math.sin(now*7+i)*0.15;}},
+  /* 終わるときは、そのまま右へ歩いて画面の外に出てから消える */
+  leave(){this.leaving=true;return this.m.every(w=>w.userData.x>10);}});
+def('rain_window',2,'窓の外で、枝豆が降っている',{start(){ensureWindow().rain=true;},update(){if(win)drawWin(now);}});
+def('bowl_glow',2,'どんぶりの中が、うっすら光っている',{start(){this.l=new T.PointLight(0xff4020,0,4,2);this.l.position.set(0,0.8,0);bowlG.add(this.l);},update(){const k=0.5+0.5*Math.sin(now*2);innerMat.emissive.setRGB(0.25*k,0.02*k,0);this.l.intensity=0.8*k;}});
+def('speech',2,'枝豆がしゃべった',{start(){this.t=0.5;if(!talkers.length&&!ANO.peek.on)trigger('peek',true);},update(dt){this.t-=dt;if(this.t<=0){this.t=rnd(2.5,4.5);const L=['まだ？','もっと','いま何個目？','うしろ見ないで','どんぶり、せまくない？','ありがとう','まめまめ','次はきみの番','知ってるよ','あと少し','ねえ','こっち見て','おかわり','外すなよ','入れて'];const cands=talkers.filter(o=>o.parent&&o.visible);if(cands.length)bubble(cands[Math.floor(Math.random()*cands.length)],L[Math.floor(Math.random()*L.length)],{off:0.7});}}});
+def('clap',2,'どんぶりの枝豆が拍手している',{drop(){SE.clap();bowlBounce=0.12;}});
+def('clock_pods',2,'時計の数字が、全部枝豆になった',{start(){const c=ensureClock();const f=clockFace(true);c.disc.material.map=f.t;c.disc.material.needsUpdate=true;c.speed=-12;}});
+def('lamp_swing',2,'明かりが、ゆれている',{update(){key.position.x=0.8+Math.sin(now*1.3)*2.4;key.position.z=0.5+Math.cos(now*1.3)*1.0;}});
+
+// ---- フェーズ3：世界がこわれる ----
+def('space',3,'壁が消えて、宇宙になった',{start(){this.t0=now;const n=1800,pos=new Float32Array(n*3);for(let i=0;i<n;i++){const v=new T.Vector3(rnd(-1,1),rnd(-0.3,1),rnd(-1,0.4)).normalize().multiplyScalar(rnd(150,260));pos.set([v.x,v.y,v.z],i*3);}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));this.stars=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.4,transparent:true,opacity:0,fog:false}));anoRoot.add(this.stars);roomMats.forEach(m=>m.transparent=true);fogFar=500;},
+  update(){const k=clamp((now-this.t0)/3.5,0,1);roomMats.forEach(m=>m.opacity=1-k);room.visible=k<1;scene.background.copy(BGCOL).lerp(SPACE,k);scene.fog.color.copy(scene.background);this.stars.material.opacity=k;
+    decor.children.forEach((o,i)=>{if(!o.userData.home)o.userData.home=o.position.clone();o.position.y=o.userData.home.y+k*((now-this.t0)*0.06+Math.sin(now*0.5+i)*0.3);o.rotation.z=k*Math.sin(now*0.3+i)*0.4;});}});
+def('planet',3,'巨大な枝豆の惑星が昇ってきた',{start(){fogFar=Math.max(fogFar,300);this.t0=now;this.G=new T.Group();const p=new T.Mesh(POD,new T.MeshStandardMaterial({vertexColors:true,roughness:0.7,emissive:0x1a3010,fog:false}));p.scale.setScalar(30);this.G.add(p);const ring=new T.Mesh(new T.TorusGeometry(14,0.6,6,80),new T.MeshBasicMaterial({color:0xd8f0a8,transparent:true,opacity:0.6,fog:false}));ring.rotation.x=1.25;this.G.add(ring);this.G.position.set(-16,-60,-80);this.G.rotation.z=0.4;anoRoot.add(this.G);},update(){const k=clamp((now-this.t0)/7,0,1);this.G.position.y=-60+k*38;this.G.rotation.y=now*0.05;}});
+def('float',3,'うしろの枝豆が、浮かびはじめた',{start(){ensureSwarm(60).float=true;}});
+def('ufo',3,'枝豆をさらうUFOが来た',{start(){const u=makeUFO();this.u=u;this.vic=eyedPod(1.6);u.G.add(this.vic);anoRoot.add(u.G);talkers.push(u.pilot);},
+  update(){const u=this.u;u.G.position.set(Math.sin(now*0.35)*6,5.0+Math.sin(now*0.9)*0.4,-4.4);u.G.rotation.y=now*0.8;u.lights.forEach((l,i)=>l.material.color.setHSL(((now*0.5+i/8)%1),1,0.6));const c=(now%5)/5;u.beam.visible=c<0.75;this.vic.visible=c<0.75;this.vic.position.y=-6+c/0.75*5.6;this.vic.rotation.y=now*4;this.vic.rotation.x=now*2;}});
+def('wave',3,'うしろの枝豆が、ウェーブしている',{start(){ensureSwarm(60).wave=true;}});
+def('infinite',3,'机が地平線までのびた',{start(){this.legs=new T.InstancedMesh(new T.BoxGeometry(0.3,2.3,0.3),legMat,80);let i=0;for(let k=1;k<=20;k++)for(const sx of [-1,1])for(const lz of [2.45,-3.5]){dummy.position.set(sx*(3.5+k*4),-1.45,lz);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();this.legs.setMatrixAt(i++,dummy.matrix);}tableG.add(this.legs);wood.t.wrapS=T.RepeatWrapping;wood.t.needsUpdate=true;},update(){top.scale.x+=(22-top.scale.x)*0.02;wood.t.repeat.x=top.scale.x;}});
+def('pyramid',3,'遠くに、枝豆のピラミッドが建った',{start(){this.t0=now;const L=9;let n=0;for(let k=0;k<L;k++)n+=(L-k)*(L-k);const im=new T.InstancedMesh(beansMode?BEAN:POD_LO,podMat,n);let i=0;for(let k=0;k<L;k++){const s=L-k;for(let a=0;a<s;a++)for(let b=0;b<s;b++){dummy.position.set((a-(s-1)/2)*0.66,k*0.24,(b-(s-1)/2)*0.3);dummy.rotation.set(0,0,0);dummy.scale.setScalar(1);dummy.updateMatrix();im.setMatrixAt(i,dummy.matrix);im.setColorAt(i,tint(i));i++;}}this.G=new T.Group();this.G.add(im);this.G.scale.setScalar(2.2);this.G.position.set(11,-9,-20);this.G.rotation.y=-0.5;anoRoot.add(this.G);},update(){this.G.position.y=-9+clamp((now-this.t0)/4,0,1)*6.4;}});
+def('disco',3,'ミラーボールが降りてきた',{start(){this.ball=new T.Mesh(new T.IcosahedronGeometry(0.75,2),new T.MeshStandardMaterial({color:0xffffff,metalness:1,roughness:0.15,flatShading:true,emissive:0x333333,envMap:ENV}));this.ball.position.set(0,9,BOWL.z);anoRoot.add(this.ball);this.L=[0xff3399,0x33ddff,0xffee33].map(c=>{const l=new T.PointLight(c,1.6,14,1.5);anoRoot.add(l);return l;});this.beat=0;this.n=0;hemi.intensity=0.35;},
+  update(dt){this.ball.position.y+=(5.2-this.ball.position.y)*0.03;this.ball.rotation.y=now*1.2;this.L.forEach((l,i)=>{const a=now*1.7+i*2.1;l.position.set(Math.cos(a)*3.5,2.2+Math.sin(now*3+i),BOWL.z+Math.sin(a)*2.2);});this.beat-=dt;if(this.beat<=0){this.beat=0.48;this.n++;SE.thump();if(this.n%2)SE.hat();key.intensity=this.n%2?1.9:1.0;}}});
+def('spot',3,'どこからか、スポットライトが当たっている',{start(){const s=new T.SpotLight(0xffffff,2.6,30,0.26,0.3,1);s.position.set(0,12,BOWL.z);s.target.position.copy(BOWL);anoRoot.add(s,s.target);hemi.intensity=Math.min(hemi.intensity,0.3);key.intensity=0.7;},drop(){if(count%3===0)SE.cheer();}});
+def('whale',3,'巨大な枝豆が、空を泳いでいる',{start(){fogFar=Math.max(fogFar,300);const G=new T.Group();const b=new T.Mesh(EYED,new T.MeshStandardMaterial({vertexColors:true,emissive:0x152a0d,fog:false}));b.scale.setScalar(14);G.add(b);const tail=new T.Mesh(new T.ConeGeometry(1.6,3.5,4),new T.MeshStandardMaterial({color:0x5a9a2a,emissive:0x152a0d,fog:false}));tail.rotation.z=Math.PI/2;tail.position.x=-5.8;tail.scale.z=0.3;G.add(tail);this.tail=tail;this.G=G;anoRoot.add(G);},update(){const x=((now*3)%90)-45;this.G.position.set(x,-9+Math.sin(now*0.6)*1.5,-48);this.G.rotation.z=Math.sin(now*1.2)*0.08;this.tail.rotation.y=Math.sin(now*3)*0.5;}});
+def('torii',3,'机の上に、小さな鳥居ができていた',{start(){const G=new T.Group();const red=new T.MeshStandardMaterial({color:0xd8402a}),blk=new T.MeshStandardMaterial({color:0x222222});for(const sx of [-1,1]){const p=new T.Mesh(new T.CylinderGeometry(0.045,0.05,0.85,10),red);p.position.set(sx*0.32,0.42,0);G.add(p);}const k=new T.Mesh(new T.BoxGeometry(0.95,0.07,0.1),blk);k.position.y=0.88;G.add(k);const n=new T.Mesh(new T.BoxGeometry(0.8,0.06,0.07),red);n.position.y=0.72;G.add(n);G.position.set(-3.0,0,0.3);G.rotation.y=0.6;anoRoot.add(G);this.b=[];for(let i=0;i<4;i++){const m=eyedPod(0.7);m.rotation.z=Math.PI/2;const w=new T.Group();w.add(m);w.position.set(-2.7+i*0.28,0.23,0.9+i*0.05);anoRoot.add(w);this.b.push(w);}talkers.push(this.b[0]);},update(){this.b.forEach((w,i)=>{w.rotation.y=-0.6;w.rotation.x=Math.max(0,Math.sin(now*1.5+i*0.4))*0.9;});}});
+def('tilt',3,'世界が、ちょっと傾いている',{update(){camRollT=Math.sin(now*0.4)*0.07;}});
+
+// ---- フェーズ4：もうわからない ----
+def('galaxy',4,'枝豆の形の銀河が回っている',{start(){fogFar=Math.max(fogFar,300);const n=4200,pos=new Float32Array(n*3),col=new Float32Array(n*3);for(let i=0;i<n;i++){let x,y,z;if(i<1800){const c=(i%3)-1;const r=Math.pow(Math.random(),0.7)*7;const a=Math.random()*6.28;x=c*13+Math.cos(a)*r;z=Math.sin(a)*r*0.8;y=rnd(-1,1)*(7-r)*0.15;}else{const arm=i%2,r=Math.pow(Math.random(),0.6)*34,a=r*0.16+arm*Math.PI+rnd(-0.35,0.35);x=Math.cos(a)*r*1.4;z=Math.sin(a)*r*0.8;y=rnd(-0.8,0.8);}pos.set([x,y,z],i*3);const gg=i<1800?0.9:0.6;col.set([0.45+Math.random()*0.4,gg,0.3+Math.random()*0.3],i*3);}const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));g.setAttribute('color',new T.BufferAttribute(col,3));this.p=new T.Points(g,new T.PointsMaterial({size:0.7,vertexColors:true,transparent:true,opacity:0.9,fog:false,depthWrite:false,blending:T.AdditiveBlending}));this.p.position.set(0,-30,-110);this.p.rotation.x=1.0;anoRoot.add(this.p);},update(){this.p.rotation.y=now*0.06;}});
+def('all_eyes',4,'うしろの枝豆が全員、こっちを見た',{start(){const s=ensureSwarm(120);s.im.geometry=beansMode?BEAN:EYED_LO;s.eyes=true;}});
+def('hue',4,'世界の色が、おかしい',{update(){canvas.style.filter='hue-rotate('+((now*40)%360).toFixed(0)+'deg)';}});
+def('bigeye',4,'空に、巨大な目が開いた',{start(){fogFar=Math.max(fogFar,300);const G=new T.Group();const w=new T.Mesh(new T.SphereGeometry(8,32,20),new T.MeshBasicMaterial({color:0xf4f0e8,fog:false}));w.scale.z=0.35;G.add(w);this.iris=new T.Group();const ir=new T.Mesh(new T.CircleGeometry(3.4,40),new T.MeshBasicMaterial({color:0x4f9a2f,fog:false}));const pu=new T.Mesh(new T.CircleGeometry(1.7,30),new T.MeshBasicMaterial({color:0x080808,fog:false}));pu.position.z=0.05;const hl=new T.Mesh(new T.CircleGeometry(0.6,16),new T.MeshBasicMaterial({color:0xffffff,fog:false}));hl.position.set(0.9,0.9,0.1);this.iris.add(ir,pu,hl);this.iris.position.z=2.85;G.add(this.iris);G.position.set(0,-11,-55);G.scale.y=0.01;anoRoot.add(G);this.G=G;this.t0=now;},update(){const open=clamp((now-this.t0)/2.5,0,1);const blink=(now%6)<0.15?0.1:1;this.G.scale.y=Math.max(0.01,open*blink);this.iris.position.x=ndc.x*3;this.iris.position.y=ndc.y*2.2;this.G.lookAt(camera.position);}});
+def('kanji',4,'数が、漢字になって震えている',{start(){kanjiMode=true;$('cnt').classList.add('shake');updCount();}});
+def('rain',4,'空から枝豆が降ってきた',{start(){const n=160;this.im=new T.InstancedMesh(beansMode?BEAN:POD_LO,podMat,n);this.im.frustumCulled=false;this.P=[];for(let i=0;i<n;i++){this.P.push({x:rnd(-18,18),y:rnd(-3,22),z:rnd(-30,-6.4),s:rnd(2,5),r:rnd(0,6)});this.im.setColorAt(i,tint(i));}anoRoot.add(this.im);},update(dt){for(let i=0;i<this.P.length;i++){const p=this.P[i];p.y-=p.s*dt;if(p.y<-3)p.y=22;dummy.position.set(p.x,p.y,p.z);dummy.rotation.set(now*2+p.r,p.r,now+p.r);dummy.scale.setScalar(1.2);dummy.updateMatrix();this.im.setMatrixAt(i,dummy.matrix);}this.im.instanceMatrix.needsUpdate=true;}});
+def('orbit',4,'どんぶりのまわりを、枝豆が回りはじめた',{start(){const n=22;this.im=new T.InstancedMesh(beansMode?BEAN:POD_LO,podMat,n);this.im.frustumCulled=false;for(let i=0;i<n;i++)this.im.setColorAt(i,tint(i));anoRoot.add(this.im);},update(){for(let i=0;i<22;i++){const a=now*0.8+i/22*6.283;dummy.position.set(Math.cos(a)*2.5,2.2+Math.sin(a*3)*0.12+Math.sin(a)*0.4,BOWL.z+Math.sin(a)*1.6);dummy.rotation.set(now*2+i,now+i,0);dummy.scale.setScalar(1);dummy.updateMatrix();this.im.setMatrixAt(i,dummy.matrix);}this.im.instanceMatrix.needsUpdate=true;}});
+
+// ---- レア（1回のプレイで3つだけ） ----
+def('ojisan',2,'小さいおじさんが、枝豆を運んでいる',{rare:true,start(){const G=new T.Group();const skin=new T.MeshStandardMaterial({color:0xf0c8a0}),shirt=new T.MeshStandardMaterial({color:0xf8f8f8}),pants=new T.MeshStandardMaterial({color:0x334466});const h=new T.Mesh(new T.SphereGeometry(0.07,12,10),skin);h.position.y=0.42;G.add(h);const hair=new T.Mesh(new T.SphereGeometry(0.072,12,8,0,6.29,0,1.2),new T.MeshStandardMaterial({color:0x222222}));hair.position.y=0.43;G.add(hair);const b=new T.Mesh(new T.CylinderGeometry(0.055,0.065,0.2,10),shirt);b.position.y=0.27;G.add(b);this.lg=[];for(const s of [-1,1]){const p=new T.Group();p.position.set(s*0.03,0.17,0);const l=new T.Mesh(new T.CylinderGeometry(0.018,0.018,0.17,6),pants);l.position.y=-0.085;p.add(l);G.add(p);this.lg.push(p);const a=new T.Mesh(new T.CylinderGeometry(0.014,0.014,0.17,6),shirt);a.position.set(s*0.07,0.42,0);a.rotation.z=s*0.3;G.add(a);}const pod=new T.Mesh(POD,podMat);pod.position.y=0.55;pod.scale.setScalar(0.8);G.add(pod);G.scale.setScalar(1.5);this.G=G;anoRoot.add(G);talkers.push(G);},update(){const x=((now*0.5)%7)-3.5;const dir=Math.floor(now*0.5/7)%2?-1:1;this.G.position.set(dir*x,0,-3.4);this.G.rotation.y=dir*Math.PI/2;this.lg[0].rotation.x=Math.sin(now*10)*0.6;this.lg[1].rotation.x=-Math.sin(now*10)*0.6;this.G.position.y=Math.abs(Math.sin(now*10))*0.02;}});
+def('rainbow',3,'どんぶりから虹が出ている',{rare:true,start(){const cols=[0xff4040,0xff9a30,0xffe040,0x50d050,0x40a0ff,0x5050d0,0xa050d0];this.G=new T.Group();cols.forEach((c,i)=>{const t=new T.Mesh(new T.TorusGeometry(3.0-i*0.13,0.065,6,60,Math.PI),new T.MeshBasicMaterial({color:c,transparent:true,opacity:0.75}));this.G.add(t);});this.G.position.set(0,0,BOWL.z-1.7);this.G.scale.y=0.01;anoRoot.add(this.G);},update(){this.G.scale.y+=(1-this.G.scale.y)*0.03;}});
+def('haiku',3,'枝豆が一句よんだ',{rare:true,start(){const o=talkers.length?talkers[Math.floor(Math.random()*talkers.length)]:null;if(o)bubble(o,'えだまめの\nさやの中にも\n宇宙あり',{big:true,life:6,off:0.9});else bubble(null,'えだまめの\nさやの中にも\n宇宙あり',{big:true,top:true,life:6});}});
+def('snow',2,'部屋の中に、雪が降ってきた',{rare:true,start(){const n=900,pos=new Float32Array(n*3);for(let i=0;i<n;i++)pos.set([rnd(-12,12),rnd(-2.6,12),rnd(-5.5,4)],i*3);const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(pos,3));this.p=new T.Points(g,new T.PointsMaterial({color:0xffffff,size:0.09,transparent:true,opacity:0.9}));anoRoot.add(this.p);},update(dt){const a=this.p.geometry.attributes.position.array;for(let i=0;i<a.length;i+=3){a[i+1]-=dt*0.8;a[i]+=Math.sin(now+i)*dt*0.2;if(a[i+1]<-2.6)a[i+1]=12;}this.p.geometry.attributes.position.needsUpdate=true;}});
+def('phone',4,'枝豆から電話がかかってきた',{rare:true,start(){SE.ring();setTimeout(()=>bubble(null,'📞 もしもし、枝豆です。\nいま、何個目ですか？',{big:true,top:true,life:5}),3200);}});
+
+// ---- かくし（入れつづけた人だけ） ----
+def('allin',5,'そして、すべてが、どんぶりに入った',{hidden:true,at:120,start(){this.t0=now;this.back=false;this.done=false;this.objs=[room,decor,tableG,anoRoot];this.home=this.objs.map(o=>o.position.clone());this.homeS=this.objs.map(o=>o.scale.clone());SE.bell();shake(0.4);},
+  update(){const t=now-this.t0;
+    // 0〜3.2秒：全部がどんぶりに吸い込まれる → 10秒たったら「うぃーん」と元にもどる（2.5秒）
+    let e;if(t<3.2){const k=t/3.2;e=k*k*(3-2*k);}else if(t<10){e=1;}else{if(!this.back){this.back=true;SE.whooshUp();shake(0.2);}const k=clamp((t-10)/2.5,0,1);const b=1-Math.pow(1-k,3);e=1-b;}
+    this.objs.forEach((o,i)=>{o.position.copy(this.home[i]).lerp(BOWL,e);o.scale.copy(this.homeS[i]).multiplyScalar(Math.max(0.001,1-e));o.visible=e<0.999;});
+    if(t>=12.5&&!this.done){this.done=true;this.objs.forEach((o,i)=>{o.position.copy(this.home[i]);o.scale.copy(this.homeS[i]);o.visible=true;});this.endAt=now;}}});
+
+const TOTAL=ANOS.length;
+let sched=[];
+/* 異変の出る数：最初の1つは10〜14個目。そのあとは7〜12個おきに、毎回バラバラな順番で。 */
+function buildSchedule(){
+  const ph=[1,2,3,4].map(p=>shuffle(ANOS.filter(a=>a.ph===p&&!a.rare&&!a.hidden)));
+  const toFront=(arr,a)=>{const i=arr.indexOf(a);if(i>=0){arr.splice(i,1);arr.unshift(a);}};
+  toFront(ph[1],ANO.multiply);toFront(ph[2],ANO.space);
+  const rares=shuffle(ANOS.filter(a=>a.rare)).slice(0,3);
+  const PICK=[2,3,3,3];const first=[],rest=[];
+  ph.forEach((arr,i)=>{first.push(...arr.slice(0,PICK[i]));rest.push(...arr.slice(PICK[i]));});
+  first.splice(2+Math.floor(Math.random()*(first.length-3)),0,rares[0]);
+  const list=first.concat(shuffle(rest.concat(rares.slice(1))));
+  sched=[];let at=Math.round(rnd(10,14));
+  list.forEach(a=>{sched.push({at:Math.round(at),id:a.id});at+=rnd(7,12);});
+  ANOS.filter(a=>a.hidden).forEach(a=>sched.push({at:a.at,id:a.id}));
+  sched.sort((a,b)=>a.at-b.at);
+  for(let i=1;i<sched.length;i++)if(sched[i].at<=sched[i-1].at)sched[i].at=sched[i-1].at+1;
+}
+const runSeen=[];
+const seenAll=new Set(store.get('seen',[]).filter(id=>ANO[id]));
+const anoN=store.get('anoN',{});seenAll.forEach(id=>{if(!anoN[id])anoN[id]=1;});
+let lastAno='';
+/* ================= 異変の「はける」しくみ =================
+   異変ごとに出ている時間（秒）を決めておき、時間が来たら片づけて元に戻す。 */
+const DUR={clock:40,picture:40,lamp_green:25,peek:20,unit:25,window:35,wall_text:30,breathe:20,
+  multiply:30,dancers:25,eyes:20,march:20,rain_window:20,bowl_glow:15,speech:25,choir:20,clap:15,clock_pods:20,lamp_swing:15,
+  space:25,planet:20,float:15,ufo:20,wave:15,infinite:15,pyramid:25,disco:15,spot:15,whale:25,torii:30,tilt:12,
+  galaxy:25,all_eyes:12,hue:10,bigeye:15,kanji:15,rain:15,orbit:20,
+  ojisan:25,rainbow:15,haiku:8,snow:20,phone:9};
+const KEYC=new T.Color(0xffe0b0),HEMIC=new T.Color(0xfff0dd);
+const SWARM_USERS=['multiply','float','wave','all_eyes'];
+function recomputeFog(){fogFar=ANO.space.on?500:(['planet','whale','galaxy','bigeye'].some(id=>ANO[id].on)?300:95);}
+const STOP={
+  clock(){},picture(){},
+  lamp_green(){key.color.copy(KEYC);hemi.color.copy(HEMIC);},
+  unit(){unitMode=false;updCount();},
+  window(){if(win){win.moon=false;drawWin(now);}},
+  wall_text(){wallText=null;},
+  breathe(){tableG.scale.set(1,1,1);},
+  rain_window(){if(win){win.rain=false;drawWin(now);}},
+  bowl_glow(){innerMat.emissive.setRGB(0,0,0);},
+  clock_pods(){if(clock){clock.speed=-1;clock.disc.material.map=clockFace(false).t;clock.disc.material.needsUpdate=true;}},
+  lamp_swing(){key.position.set(0.8,8,0.5);},
+  space(){roomMats.forEach(m=>{m.opacity=1;m.transparent=false;m.needsUpdate=true;});room.visible=true;scene.background.copy(BGCOL);scene.fog.color.copy(BGCOL);decor.children.forEach(o=>{if(o.userData.home){o.position.copy(o.userData.home);o.rotation.z=0;}});},
+  float(){if(swarm){swarm.float=false;swarm.floatBack=false;swarm.P.forEach(p=>p.fy=0);}},
+  wave(){if(swarm){swarm.wave=false;swarm.waveAmp=1;}},
+  all_eyes(){if(swarm){swarm.eyes=false;swarm.im.geometry=beansMode?BEAN:POD_LO;}},
+  infinite(){top.scale.x=1;wood.t.repeat.x=1;},
+  disco(){hemi.intensity=0.6;key.intensity=1.6;},
+  spot(){hemi.intensity=0.6;key.intensity=1.6;},
+  tilt(){camRollT=0;},
+  hue(){canvas.style.filter='';},
+  kanji(){kanjiMode=false;$('cnt').classList.remove('shake');updCount();}
+};
+function expire(a){
+  try{if(STOP[a.id])STOP[a.id]();}catch(e){console.error(a.id,e);}
+  if(a._objs)for(const o of a._objs){if(swarm&&o===swarm.im)continue;if(o.parent)o.parent.remove(o);}
+  a._objs=null;a.on=false;a.endAt=0;
+  const i=active.indexOf(a);if(i>=0)active.splice(i,1);
+  // うしろの枝豆を使う異変が全部終わったら、うしろの枝豆も片づける
+  if(swarm&&!SWARM_USERS.some(id=>ANO[id].on)){if(swarm.im.parent)swarm.im.parent.remove(swarm.im);swarm=null;}
+  if(clock&&!clock.G.parent)clock=null;
+  if(picture&&!picture.G.parent)picture=null;
+  if(win&&!win.G.parent)win=null;
+  for(let k=talkers.length-1;k>=0;k--){let o=talkers[k],alive=false;while(o){if(o===scene){alive=true;break;}o=o.parent;}if(!alive)talkers.splice(k,1);}
+  recomputeFog();
+}
+/* ================= 異変の「消え方」 =================
+   時間が来たら、すぐ消さずにフェードアウトしてから片づける。
+   0秒のものは、パッと消えるのが味になっているもの。 */
+const FADE_DUR={allin:0,unit:0,kanji:0,phone:0,haiku:0,choir:0,clap:0,speech:0,clock_pods:0,
+  picture:2.2,clock:2,window:2,rain_window:1.5,wall_text:2.5,space:3.5,planet:3,whale:3,galaxy:3,bigeye:2.5,pyramid:2.5,infinite:2.5,peek:1.6,lamp_green:2.5,hue:2,tilt:2,breathe:1.5,lamp_swing:2,disco:2,spot:2};
+// フェード中は update を止める異変（値を自分で戻すもの）
+const FADE_NOUPD={breathe:1,lamp_swing:1,tilt:1,hue:1,infinite:1,space:1};
+const FADE_FN={
+  lamp_green(a,k){key.color.copy(a._c0).lerp(KEYC,k);hemi.color.copy(a._h0).lerp(HEMIC,k);},
+  breathe(a,k){tableG.scale.set(1+(a._s0.x-1)*(1-k),1+(a._s0.y-1)*(1-k),1);},
+  bowl_glow(a,k){innerMat.emissive.multiplyScalar(1-k);},
+  lamp_swing(a,k){key.position.copy(a._p0).lerp(new T.Vector3(0.8,8,0.5),k);},
+  disco(a,k){hemi.intensity=a._hi+(0.6-a._hi)*k;key.intensity=a._ki+(1.6-a._ki)*k;},
+  spot(a,k){hemi.intensity=a._hi+(0.6-a._hi)*k;key.intensity=a._ki+(1.6-a._ki)*k;},
+  tilt(a,k){camRollT=a._r0*(1-k);},
+  hue(a,k){canvas.style.filter='hue-rotate('+(a._hue*(1-k)).toFixed(0)+'deg)';},
+  infinite(a,k){top.scale.x=a._sx+(1-a._sx)*k;wood.t.repeat.x=top.scale.x;},
+  space(a,k){const e=k*k*(3-2*k);room.visible=true;roomMats.forEach(m=>m.opacity=e);scene.background.copy(SPACE).lerp(BGCOL,e);scene.fog.color.copy(scene.background);if(a.stars)a.stars.material.opacity=1-e;
+    decor.children.forEach(o=>{if(o.userData.home){o.position.lerp(o.userData.home,Math.min(1,k*1.2));o.rotation.z*=(1-k);}});},
+  peek(a,k,dt){if(a.m)a.m.position.y-=dt*0.5;},
+  wave(a,k){if(swarm)swarm.waveAmp=1-k;},
+  float(a,k){if(swarm)swarm.floatBack=true;}
+};
+function fadeDur(a){if(a.id in FADE_DUR)return FADE_DUR[a.id];return 1.6;}
+function startFade(a){
+  a.fading=true;a.fadeT0=now;a.fadeDur=fadeDur(a);
+  a._c0=key.color.clone();a._h0=hemi.color.clone();a._s0=tableG.scale.clone();a._p0=key.position.clone();a._hi=hemi.intensity;a._ki=key.intensity;a._r0=camRollT;a._sx=top.scale.x;
+  const m=/hue-rotate\((\d+)deg\)/.exec(canvas.style.filter||'');a._hue=m?+m[1]:0;if(a._hue>180)a._hue-=360;
+  // 透明にできるように、材質を複製しておく（ほかの枝豆と共有している材質を汚さない）
+  const cache=new Map();const cl=mt=>{if(!cache.has(mt)){const c=mt.clone();c.transparent=true;c.userData.base=mt.opacity;cache.set(mt,c);}return cache.get(mt);};
+  a._fm=[];a._fl=[];
+  for(const o of (a._objs||[])){if(swarm&&o===swarm.im)continue;o.traverse(x=>{
+    if(x.isLight){a._fl.push({l:x,base:x.intensity,last:-1});return;}
+    if(x.material){if(Array.isArray(x.material))x.material=x.material.map(cl);else x.material=cl(x.material);}
+  });}
+  cache.forEach(c=>a._fm.push({m:c,base:c.userData.base,last:-1}));
+}
+function updFades(dt){
+  for(let i=active.length-1;i>=0;i--){const a=active[i];if(!a.fading)continue;
+    const k=clamp((now-a.fadeT0)/a.fadeDur,0,1),v=1-k;
+    for(const f of a._fm){if(f.last>=0&&f.m.opacity!==f.last)f.base=f.m.opacity;f.m.opacity=f.base*v;f.last=f.m.opacity;if(v<0.5)f.m.depthWrite=false;}
+    for(const f of a._fl){if(f.l.intensity!==f.last&&f.last>=0)f.base=f.l.intensity;f.l.intensity=f.base*v;f.last=f.l.intensity;}
+    if(FADE_FN[a.id])try{FADE_FN[a.id](a,k,dt);}catch(e){console.error(e);}
+    // うしろの枝豆を使う最後の異変なら、うしろの枝豆も小さくして消す
+    if(swarm&&SWARM_USERS.includes(a.id)&&!SWARM_USERS.some(id=>id!==a.id&&ANO[id].on&&!ANO[id].fading))swarm.vis=v;
+    if(k>=1){a.fading=false;expire(a);}
+  }
+}
+function updExpire(){for(let i=active.length-1;i>=0;i--){const a=active[i];if(a.fading)continue;if(a.endAt&&now>a.endAt){if(a.leave&&!a.leave()){a.endAt=now+0.2;continue;}if(fadeDur(a)>0)startFade(a);else expire(a);}}}
+const CONTAINERS=[anoRoot,decor,bowlG,tableG];
+const SKY_ANO=['planet','whale','galaxy','bigeye','pyramid'];
+function trigger(id,silent){
+  const a=ANO[id];if(!a||a.on)return;
+  a.on=true;active.push(a);
+  const before=CONTAINERS.map(c=>new Set(c.children));
+  try{if(a.start)a.start();}catch(e){console.error(id,e);}
+  a._objs=[];CONTAINERS.forEach((c,i)=>{for(const o of c.children)if(!before[i].has(o))a._objs.push(o);});
+  a.endAt=a.hidden?0:now+(DUR[id]||20)*rnd(0.8,1.2);
+  // 空の遠くに出る異変は、部屋の壁の向こうにあって見えない。いっしょに「壁が消えて宇宙」にして、同じ間だけ見えるようにする
+  if(SKY_ANO.includes(id)){const s=ANO.space;if(!s.on)trigger('space',true);if(s.on&&!s.fading&&s.endAt<a.endAt)s.endAt=a.endAt;}
+  // 同じ異変がもう一度出たときのために、作り直し用の状態をリセット
+  if(a.t0!==undefined)a.t0=now;
+  runSeen.push(id);lastAno=a.name;
+  if(!seenAll.has(id)){seenAll.add(id);store.set('seen',[...seenAll]);}
+  anoN[id]=(anoN[id]||0)+1;store.set('anoN',anoN);
+  if(!silent){SE.ano();shake(0.06);}
+  recomputeFog();
+}
+/* 予定の異変を使い切ったら、ランダムにまた足していく（同じ異変がまた来ることもある） */
+function refillSchedule(){
+  if(sched.some(s=>!ANO[s.id].hidden))return;
+  const pool=ANOS.filter(a=>!a.hidden&&!a.on);if(!pool.length)return;
+  const a=pool[Math.floor(Math.random()*pool.length)];
+  sched.push({at:count+Math.round(rnd(7,12)),id:a.id});sched.sort((x,y)=>x.at-y.at);
+}
+function checkSchedule(){while(sched.length&&sched[0].at<=count){trigger(sched.shift().id);}refillSchedule();}
+
+/* ================= おしおき（外したとき） ================= */
+const PUNS=[];const PUN={};
+function pdef(id,name,o){o.id=id;o.name=name;o.dur=o.dur||2.8;PUNS.push(o);PUN[id]=o;}
+let pun=null,punT=0,punSkip=false,punSeen=new Set(store.get('puns',[])),snapCanvas=null;
+const punN=store.get('punN',{});punSeen.forEach(id=>{if(!punN[id])punN[id]=1;});
+/* どんぶりの中の枝豆を、どんぶりと一緒に動くようにくっつける */
+function attachBowlPods(){removeDome();for(const p of pods){if(p.state==='in'&&p.mesh.parent===scene){if(p.body){world.remove(p.body);p.body=null;}bowlG.attach(p.mesh);}}}
+/* どんぶりの中の枝豆を、物理でばらまく */
+function spillBowlPods(fn){removeDome();hideMound();for(const p of pods){if(p.state==='in'&&!p.body&&p.mesh.parent===scene){const {b,mass}=podBody(p.t,p.mesh);world.addBody(b);b.pod=p;p.body=b;p.mass=mass;p.frozen=false;}if(p.state==='in'&&p.body){makeDynamic(p);const v=fn(p);p.body.velocity.set(v[0],v[1],v[2]);p.body.angularVelocity.set(rnd(-10,10),rnd(-10,10),rnd(-10,10));}}}
+const starTex=canvasTex(128,128,(g)=>{g.translate(64,64);g.fillStyle='#fff';g.beginPath();for(let i=0;i<8;i++){const r=i%2?10:60,a=i/8*Math.PI*2;g.lineTo(Math.cos(a)*r,Math.sin(a)*r);}g.closePath();g.fill();const gr=g.createRadialGradient(0,0,0,0,0,40);gr.addColorStop(0,'rgba(255,255,220,1)');gr.addColorStop(1,'rgba(255,255,200,0)');g.fillStyle=gr;g.beginPath();g.arc(0,0,40,0,7);g.fill();});
+function dust(pos,n){burst(pos,n||40,[new T.Color(0.75,0.65,0.55),new T.Color(0.55,0.48,0.4)],2.2,true,1.5);}
+
+pdef('fly','どんぶりが、空の彼方へ吹っ飛んだ',{start(){attachBowlPods();removeBowlBody();this.v=new T.Vector3(rnd(-3,3),15,-7);SE.boom();shake(0.4);dust(BOWL,30);},
+  update(dt,t){if(!this.k2){bowlG.position.addScaledVector(this.v,dt);this.v.y-=5*dt;bowlG.rotation.x+=dt*9;bowlG.rotation.z+=dt*5;}
+    if(t>0.5&&!this.w){this.w=1;SE.whooshUp();}
+    if(t>1.5&&!this.k){this.k=1;this.st=new T.Sprite(new T.SpriteMaterial({map:starTex.t,transparent:true,depthWrite:false,fog:false}));this.st.position.copy(bowlG.position);anoRoot.add(this.st);SE.kiran();}
+    if(this.st){const s=1.5+Math.sin((t-1.5)*14)*0.6;this.st.scale.set(s,s,1);this.st.material.rotation=t*3;bowlG.visible=false;}}});
+pdef('crush','巨大な枝豆に、どんぶりが潰された',{start(){attachBowlPods();removeBowlBody();this.g=eyedPod(9);this.g.position.set(BOWL.x,18,BOWL.z);this.g.rotation.set(0,0.3,0.15);anoRoot.add(this.g);this.vy=0;},
+  update(dt,t){const g=this.g;if(!this.hit){this.vy-=40*dt;g.position.y+=this.vy*dt;if(g.position.y<=1.15){this.hit=1;g.position.y=1.15;bowlG.scale.set(1.4,0.16,1.4);shake(0.7);hitstop=0.12;SE.crunch();SE.boom();dust(BOWL,60);}}
+    else{const k=t-this.hitT||0;g.scale.set(9*(1+Math.sin(t*20)*0.03),9*(1-Math.sin(t*20)*0.03),9);face(g,0.05);}}});
+pdef('chabudai','ちゃぶ台返しされた',{start(){
+    attachBowlPods();removeBowlBody();
+    this.pv=new T.Group();this.pv.position.set(0,0,TABLE.z-TABLE.d/2);scene.add(this.pv);
+    this.pv.attach(tableG);this.pv.attach(bowlG);
+    for(const p of pods){if(p.body){world.remove(p.body);p.body=null;}if(p.mesh.parent===scene)this.pv.attach(p.mesh);}
+    if(cur){this.pv.attach(cur.mesh);cur=null;}
+    camPosW.set(0,7,11);camTgtW.set(0,1.5,-4);
+    SE.boom();},
+  update(dt,t){const k=Math.min(1,t/0.7);const e=1-Math.pow(1-k,3);this.pv.rotation.x=-e*2.7;this.pv.position.y=e*2.5+Math.max(0,t-0.7)*-4*(t-0.7);this.pv.position.z=TABLE.z-TABLE.d/2-e*3;
+    if(t>0.25&&!this.c){this.c=1;SE.clatter();shake(0.6);}
+    if(t>0.7){bowlG.position.y+=dt*3;bowlG.rotation.z+=dt*6;}}});
+pdef('legs','どんぶりに足が生えて、逃げていった',{start(){attachBowlPods();removeBowlBody();this.L=[];const m=new T.MeshStandardMaterial({color:0xf0c8a0}),sh=new T.MeshStandardMaterial({color:0xffffff});for(const [x,z] of [[-0.45,0.35],[0.45,0.35],[-0.45,-0.35],[0.45,-0.35]]){const g=new T.Group();g.position.set(x,0.1,z);const l=new T.Mesh(new T.CylinderGeometry(0.07,0.07,1,8),m);l.position.y=-0.5;g.add(l);const f=new T.Mesh(new T.BoxGeometry(0.2,0.1,0.3),sh);f.position.set(0,-1,0.06);g.add(f);g.scale.y=0.01;bowlG.add(g);this.L.push(g);}this.dir=Math.random()<0.5?-1:1;this.st=0;},
+  update(dt,t){const grow=Math.min(1,t/0.4);this.L.forEach(l=>l.scale.y=grow);
+    if(t<0.5)bowlG.position.y=BOWL.y+grow*1.0;
+    else{bowlG.position.x+=this.dir*dt*5;bowlG.position.y=BOWL.y+1.0+Math.abs(Math.sin(t*16))*0.2;bowlG.rotation.z=Math.sin(t*16)*0.1;this.L.forEach((l,i)=>l.rotation.x=Math.sin(t*16+(i%2)*Math.PI)*0.8);this.st-=dt;if(this.st<=0){this.st=0.09;SE.step(clamp(bowlG.position.x/4,-1,1));}}}});
+pdef('hashi','巨大な箸に、どんぶりを持っていかれた',{start(){attachBowlPods();removeBowlBody();const mat=new T.MeshStandardMaterial({color:0x8a1a10,roughness:0.3,envMap:ENV,envMapIntensity:0.6});this.G=new T.Group();this.s=[];for(const s of [-1,1]){const st=new T.Group();const m=new T.Mesh(new T.CylinderGeometry(0.16,0.06,9,10),mat);m.position.y=4.5;st.add(m);st.position.set(s*2.4,1.6,0);st.rotation.z=-s*0.12;this.G.add(st);this.s.push(st);}this.G.position.set(BOWL.x+3,12,BOWL.z);anoRoot.add(this.G);this.cl=0;},
+  update(dt,t){const G=this.G;
+    if(t<0.8){const k=t/0.8;G.position.x=BOWL.x+3*(1-k);G.position.y=12-(12-0)*(1-Math.pow(1-k,2));}
+    else if(t<1.1){const k=(t-0.8)/0.3;this.s.forEach((st,i)=>st.position.x=(i?1:-1)*(2.4-0.85*k));if(!this.cl&&k>0.9){this.cl=1;SE.clack();shake(0.15);}}
+    else{const k=t-1.1;G.position.y=k*k*6;G.position.x=BOWL.x+k*k*4;bowlG.position.set(G.position.x,BOWL.y+G.position.y+0.2,BOWL.z);bowlG.rotation.z=Math.sin(k*8)*0.15;}}});
+pdef('meteor','どんぶりに、隕石が落ちてきた',{start(){this.m=new T.Mesh(new T.SphereGeometry(0.7,16,12),new T.MeshBasicMaterial({color:0xffa040,fog:false}));this.from=new T.Vector3(-9,16,-10);this.m.position.copy(this.from);anoRoot.add(this.m);this.gl=new T.Sprite(new T.SpriteMaterial({map:starTex.t,color:0xff8030,transparent:true,depthWrite:false,fog:false}));this.gl.scale.set(4,4,1);this.m.add(this.gl);SE.whooshUp();},
+  update(dt,t){if(t<0.9){const k=t/0.9;this.m.position.lerpVectors(this.from,new T.Vector3(BOWL.x,0.8,BOWL.z),k*k);burst(this.m.position,4,[new T.Color(1,0.6,0.2),new T.Color(1,0.9,0.4)],0.6,true,-1);}
+    else if(!this.hit){this.hit=1;this.m.visible=false;attachBowlPods();removeBowlBody();bowlG.visible=false;$('flash').style.opacity='1';setTimeout(()=>$('flash').style.opacity='0',150);SE.boom();shake(0.9);hitstop=0.1;
+      burst(new T.Vector3(BOWL.x,0.6,BOWL.z),120,[new T.Color(1,0.5,0.15),new T.Color(1,0.85,0.3),new T.Color(0.3,0.12,0.08),new T.Color(0.5,0.8,0.3)],7,true,6);
+      const sc=new T.Mesh(new T.CircleGeometry(2.2,32),new T.MeshBasicMaterial({color:0x140806,transparent:true,opacity:0.85}));sc.rotation.x=-Math.PI/2;sc.position.set(BOWL.x,0.01,BOWL.z);anoRoot.add(sc);}
+    else if(Math.random()<0.5)burst(new T.Vector3(BOWL.x+rnd(-1,1),0.3,BOWL.z+rnd(-1,1)),2,[new T.Color(0.4,0.4,0.4),new T.Color(0.25,0.25,0.25)],0.4,true,-1.5);}});
+pdef('flip','どんぶりが、ひっくり返った',{start(){removeBowlBody();spillBowlPods(()=>[rnd(-3.5,3.5),rnd(4,8),rnd(-2.5,3)]);SE.clatter();shake(0.3);},
+  update(dt,t){const k=Math.min(1,t/0.7);bowlG.rotation.x=Math.PI*k;bowlG.position.y=BOWL.y+Math.sin(k*Math.PI)*1.8+(k>=1?1.0:k*1.0);if(k>=1&&!this.l){this.l=1;SE.hit('table',1,0);shake(0.3);dust(BOWL,30);}}});
+pdef('drill','どんぶりが回転して、机に潜っていった',{start(){attachBowlPods();removeBowlBody();SE.drill();this.sp=0;},
+  update(dt,t){this.sp=Math.min(40,this.sp+dt*30);bowlG.rotation.y+=this.sp*dt;bowlG.position.y=BOWL.y-clamp((t-0.5)/1.5,0,1)*1.6;bowlG.position.x=BOWL.x+Math.sin(t*50)*0.03;if(t>0.4)burst(new T.Vector3(BOWL.x+rnd(-1.4,1.4),0.05,BOWL.z+rnd(-1.4,1.4)),3,[new T.Color(1,0.85,0.4),new T.Color(0.6,0.4,0.25)],2.5,false,9);shake(0.03);}});
+pdef('ufo','どんぶりが、UFOにさらわれた',{dur:3.2,start(){attachBowlPods();removeBowlBody();this.u=makeUFO();this.u.G.position.set(BOWL.x,12,BOWL.z);this.u.beam.visible=false;anoRoot.add(this.u.G);SE.ufo();},
+  update(dt,t){const G=this.u.G;G.rotation.y+=dt*2;this.u.lights.forEach((l,i)=>l.material.color.setHSL(((t+i/8)%1),1,0.6));
+    if(t<0.8){G.position.y=12-(12-4.6)*(1-Math.pow(1-t/0.8,2));}
+    else if(t<2.3){this.u.beam.visible=true;const k=(t-0.8)/1.5;bowlG.position.y=BOWL.y+k*3.3;bowlG.rotation.y+=dt*4;bowlG.scale.setScalar(1-k*0.6);}
+    else{this.u.beam.visible=false;bowlG.visible=false;const k=t-2.3;G.position.x=BOWL.x+k*k*30;G.position.y=4.6+k*k*12;}}});
+pdef('press','天井が落ちてきて、どんぶりが潰された',{start(){attachBowlPods();removeBowlBody();this.b=new T.Mesh(new T.BoxGeometry(4.6,4,4.6),new T.MeshStandardMaterial({color:0x6a6e74,metalness:0.7,roughness:0.4,envMap:ENV}));this.b.position.set(BOWL.x,16,BOWL.z);this.b.castShadow=true;anoRoot.add(this.b);},
+  update(dt,t){const b=this.b;if(t<0.7)b.position.y=16-(16-7)*(t/0.7);else if(t<0.95)b.position.y=7+Math.sin(t*60)*0.05;else if(!this.hit){b.position.y-=dt*60;if(b.position.y<=2.16){b.position.y=2.16;this.hit=1;bowlG.scale.set(1.3,0.1,1.3);SE.clank();SE.boom();shake(0.8);hitstop=0.1;dust(BOWL,70);}}}});
+pdef('angry','外した枝豆が怒って、どんぶりに体当たりした',{dur:3.0,start(){
+    let p=lastMiss;this.m=p?p.mesh:null;if(p&&p.body){world.remove(p.body);p.body=null;}
+    if(!this.m){this.m=eyedPod(1);this.m.position.set(2,0.15,-1);anoRoot.add(this.m);}
+    this.m.geometry=EYED;this.m.material=new T.MeshStandardMaterial({vertexColors:true,color:new T.Color(1.6,0.55,0.45),roughness:0.5});
+    this.s0=this.m.scale.x;this.from=this.m.position.clone();attachBowlPods();removeBowlBody();SE.growl();},
+  update(dt,t){const m=this.m;
+    if(t<0.9){const s=this.s0+(5-this.s0)*(t/0.9);m.scale.setScalar(s);m.position.y=this.from.y+s*0.12+Math.sin(t*50)*0.03;face(m,0.3);}
+    else if(t<1.3){const k=(t-0.9)/0.4;m.position.lerpVectors(new T.Vector3(this.from.x,0.7,this.from.z),new T.Vector3(BOWL.x,0.9,BOWL.z+0.6),k);m.position.y+=Math.sin(k*Math.PI)*2.5;m.rotation.x+=dt*10;}
+    else{if(!this.hit){this.hit=1;this.v=new T.Vector3((BOWL.x-this.from.x)*1.5,10,-9);SE.boom();shake(0.7);hitstop=0.1;dust(BOWL,40);}bowlG.position.addScaledVector(this.v,dt);this.v.y-=9*dt;bowlG.rotation.x-=dt*8;bowlG.rotation.z+=dt*4;face(m,0.2);}}});
+pdef('explode','どんぶりが、爆発した',{start(){this.l=new T.PointLight(0xff5020,0,6,2);this.l.position.set(0,1,0);bowlG.add(this.l);},
+  update(dt,t){if(t<1.1){const k=t/1.1;bowlG.position.x=BOWL.x+Math.sin(t*70)*0.06*k;bowlG.scale.setScalar(1+k*0.3);innerMat.emissive.setRGB(0.6*k,0.1*k,0);this.l.intensity=3*k;if(Math.floor(t*10)!==Math.floor((t-dt)*10))SE.tick();}
+    else if(!this.b){this.b=1;bowlG.visible=false;removeBowlBody();spillBowlPods(p=>{const d=new T.Vector3(p.body.position.x-BOWL.x,0,p.body.position.z-BOWL.z).normalize();return [d.x*rnd(4,9),rnd(5,11),d.z*rnd(4,9)];});$('flash').style.opacity='1';setTimeout(()=>$('flash').style.opacity='0',120);SE.boom();shake(1);hitstop=0.08;
+      burst(new T.Vector3(BOWL.x,0.7,BOWL.z),110,[new T.Color(0.78,0.1,0.06),new T.Color(0.23,0.11,0.07),new T.Color(1,0.7,0.3),new T.Color(0.85,0.87,0.9)],7,true,8);}}});
+
+/* ================= 記念撮影：外した瞬間の山盛りを覚えておき、結果画面で元どおりに並べて見せる ================= */
+let memo=null,resT=0,resPhase=0,resShown=0,resSnap=null;
+function saveMemo(){
+  memo={pods:pods.filter(p=>p.state==='in').map(p=>({p,pos:p.mesh.getWorldPosition(new T.Vector3()),q:p.mesh.getWorldQuaternion(new T.Quaternion())})),
+    bowl:[bowlG.position.clone(),bowlG.rotation.clone(),bowlG.scale.clone()],table:[tableG.position.clone(),tableG.rotation.clone(),tableG.scale.clone()],
+    bowlKids:new Set(bowlG.children),anoKids:new Set(anoRoot.children),sceneKids:new Set(scene.children),em:innerMat.emissive.clone(),top:pileTop};
+}
+function restoreMemo(){
+  if(!memo)return;
+  const keep=new Set(memo.pods.map(m=>m.p.mesh));
+  scene.attach(tableG);tableG.position.copy(memo.table[0]);tableG.rotation.copy(memo.table[1]);tableG.scale.copy(memo.table[2]);tableG.visible=true;
+  scene.attach(bowlG);bowlG.position.copy(memo.bowl[0]);bowlG.rotation.copy(memo.bowl[1]);bowlG.scale.copy(memo.bowl[2]);bowlG.visible=true;
+  for(const c of bowlG.children.slice())if(!memo.bowlKids.has(c)&&!keep.has(c))bowlG.remove(c);
+  for(const c of anoRoot.children.slice())if(!memo.anoKids.has(c))anoRoot.remove(c);
+  for(const c of scene.children.slice())if(!memo.sceneKids.has(c)&&!keep.has(c)&&c!==tableG&&c!==bowlG)scene.remove(c);
+  bowlG.traverse(o=>{o.visible=true;});
+  innerMat.emissive.copy(memo.em);
+  for(const p of pods){if(p.body){world.removeBody(p.body);p.body=null;}if(!keep.has(p.mesh))p.mesh.visible=false;}
+  for(const m of memo.pods){const ms=m.p.mesh;if(ms.parent)ms.parent.remove(ms);scene.add(ms);ms.position.copy(m.pos);ms.quaternion.copy(m.q);ms.visible=true;}
+  if(cur&&cur.mesh)cur.mesh.visible=false;
+  pileTop=memo.top;
+}
+function gameOver(){
+  saveMemo();
+  state='over';
+  if(held.on){held.on=false;}
+  if(cur){cur.mesh.visible=false;}
+  hitstop=0.25;shake(0.25);SE.missSting();
+  $('hint').classList.add('hide');
+  const list=PUNS.map(p=>p.id);
+  pun=PUN[window.__forcePun||list[Math.floor(Math.random()*list.length)]];window.__forcePun=null;
+  punT=-0.7;punSkip=false;snapCanvas=null;lastPun=pun.name;
+  if(!punSeen.has(pun.id)){punSeen.add(pun.id);store.set('puns',[...punSeen]);}
+  punN[pun.id]=(punN[pun.id]||0)+1;store.set('punN',punN);
+  camPosW.set(0,4.8,4.4);camTgtW.set(BOWL.x,0.8,BOWL.z);
+}
+function updPun(dt){
+  punT+=dt;
+  if(punT<0)return;
+  if(!pun.started){pun.started=true;try{pun.start();}catch(e){console.error(e);}}
+  try{pun.update(dt,punT);}catch(e){console.error(e);}
+  if(!snapCanvas&&punT>Math.min(1.4,pun.dur*0.5)){snapCanvas=snapshot();}
+  if(punT>pun.dur||(punSkip&&punT>1.0)){showResult();}
+}
+function snapshot(){renderer.render(scene,camera);const c=document.createElement('canvas');c.width=renderer.domElement.width;c.height=renderer.domElement.height;c.getContext('2d').drawImage(renderer.domElement,0,0);return c;}
+
+/* ================= 100個達成 ================= */
+let endT=0,endSkip=false,bellsRung=0;
+function startEnding(){
+  endedOnce=true;state='ending';endT=0;endSkip=false;bellsRung=0;
+  if(held.on){held.on=false;if(cur)cur.phase='rest';}
+  camPosW.set(0,8,10);camTgtW.set(0,1.5,-4);
+}
+function updEnding(dt){
+  endT+=dt;
+  const bellAt=[0.3,1.9,3.5];
+  while(bellsRung<3&&endT>=bellAt[bellsRung]){if(bellsRung<2)SE.thump();else{SE.gold();SE.kiran();}shake(0.35);hitstop=0.12;burst(new T.Vector3(BOWL.x,1.5,BOWL.z),bellsRung<2?30:80,[new T.Color(1,0.85,0.3),new T.Color(0.6,0.9,0.3),WHITE],bellsRung<2?4:6);bellsRung++;}
+  if(endT>=4.6&&endT-dt<4.6){$('flash').style.opacity='1';setTimeout(()=>$('flash').style.opacity='0',250);$('endmsg').textContent='100個。\nどんぶりが、\n枝豆に屈した。';$('endmsg').style.opacity='1';}
+  if(endT>=7.5||(endSkip&&endT>1.2)){$('endmsg').style.opacity='0';state='play';camPosW.copy(CAM0);camTgtW.copy(TGT0);toast('まだ入る…？（ここからは延長戦）',3000);}
+}
+
+/* ================= 結果 ================= */
+const RANKS=[[0,'どんぶりに嫌われた人','1個も入らなかった。'],[1,'枝豆見習い','まだ手がなじんでいない。'],[5,'おつまみ係','ビールが進む量。'],[10,'枝豆投げ職人','手首のスナップが効いてきた。'],[20,'どんぶりの申し子','どんぶりが、あなたを待っていた。'],[35,'枝豆に選ばれし者','もはや枝豆のほうから入っていく。'],[60,'枝豆の神','どんぶりが、あふれそう。'],[80,'あと少しの人','どんぶりの向こうに、100が見える。'],[100,'100個入れた人','どんぶりが、枝豆に屈した。'],[150,'もはや枝豆','あなたが、枝豆になった。']];
+function rankOf(n){let r=RANKS[0];for(const x of RANKS)if(n>=x[0])r=x;return r;}
+function rareList(){return PT.filter(t=>t.id!=='normal'&&runPods[t.id]&&rarity(t)>=2).sort((a,b)=>a.p-b.p).slice(0,4);}
+function shareText(){const r=rankOf(count);const rl=rareList();return '枝豆を'+count+'個どんぶりに入れたら、'+lastPun+'。\n称号：'+r[1]+(goldSeenRun?'\n✨黄金の枝豆（1/10000）が出た！':(rl.length?'\nレア：'+rl[0].name:''))+'\n#枝豆どんぶり';}
+function showResult(){
+  state='result';resT=0;resPhase=0;resShown=0;resSnap=null;
+  try{restoreMemo();}catch(err){console.error(err);}
+  $('hud').classList.add('hide');
+  camera.setViewOffset(innerWidth,innerHeight,0,innerHeight*0.2,innerWidth,innerHeight);
+  $('rpanel').classList.remove('shown');$('rrank').classList.remove('stamp');$('rnum').classList.add('counting');
+  const r=rankOf(count);
+  $('rnum').innerHTML='0<small>個</small>';$('rrank').textContent='称号：'+r[1];$('rflav').textContent=r[2];
+  $('rlast').textContent='どんぶりの最期：'+lastPun;
+  const rl=rareList();
+  $('rpods').textContent=rl.length?'この回で出たレア枝豆：'+rl.map(t=>RAR[rarity(t)]+' '+t.name+'（'+pct(t)+'）').join('、'):'';
+  const podCnt=PT.filter(t=>podSeen[t.id]).length;
+  $('rstat').textContent='投げた数 '+thrown+'個 ／ 最高 '+best+'個 ／ 枝豆図鑑 '+podCnt+'/'+PT.length;
+  $('xshare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(shareText())+'&url='+encodeURIComponent(GAME_URL);
+  $('result').classList.remove('hide');$('hint').classList.add('hide');
+}
+function updResult(dt){
+  resT+=dt;
+  // カメラ：山盛りのまわりを、ゆっくり左右に回り込む（奥は壁なので手前側だけ）
+  const tp=Math.max(0.9,pileTop),a=Math.sin(resT*0.35)*0.85,R=(portrait?4.8:3.8)+tp*0.9,cy=BOWL.y+Math.max(0.5,tp*0.55);
+  camPosW.set(BOWL.x+Math.sin(a)*R,cy+1.9+tp*0.35,BOWL.z+Math.cos(a)*R);camTgtW.set(BOWL.x,cy,BOWL.z);
+  // 数字が 0 → 入れた数 までカウントアップ
+  const D=Math.min(2.2,0.5+count*0.016),k=clamp((resT-0.35)/D,0,1),e=1-Math.pow(1-k,2.2),n=Math.round(count*e);
+  if(n!==resShown){if(Math.floor(resT*28)!==Math.floor((resT-dt)*28)||n===count)SE.tick();resShown=n;$('rnum').innerHTML=n+'<small>個</small>';}
+  if(k>=1&&resPhase===0){resPhase=1;$('rnum').classList.remove('counting');$('rrank').classList.add('stamp');SE.thump();if(count>=10)SE.kiran();shake(0.12);
+    burst(new T.Vector3(BOWL.x,BOWL.y+tp+0.3,BOWL.z),count>=20?40:16,[new T.Color(1,0.9,0.5),new T.Color(0.6,0.9,0.3)],3);}
+  if(resPhase===1&&resT>0.35+D+0.25){resPhase=2;$('rpanel').classList.add('shown');}
+  if(!resSnap&&resT>1.1){resSnap=snapshot();snapCanvas=resSnap;}
+}
+function skipResult(){if(state==='result'&&resPhase<2){resT=Math.max(resT,0.35+Math.min(2.2,0.5+count*0.016));}}
+function restart(){try{sessionStorage.setItem(SLUG+'_auto','1');}catch(e){}location.reload();}
+
+/* シェア画像用：どんぶりと山盛りをまっすぐ正面から撮り直す（プレイ中の画角に左右されない） */
+function shareShot(W,H){
+  const pr=renderer.getPixelRatio(),sz=renderer.getSize(new T.Vector2());
+  const tp=Math.max(1.0,pileTop),cam=new T.PerspectiveCamera(30,W/H,0.1,200);
+  const tgt=new T.Vector3(BOWL.x,BOWL.y+0.45+(tp-1)*0.45,BOWL.z),d=5.4+(tp-1)*1.3,el=0.72;
+  cam.position.set(tgt.x+0.35,tgt.y+Math.sin(el)*d,tgt.z+Math.cos(el)*d);cam.lookAt(tgt);
+  const bv=blobs.visible;
+  renderer.setPixelRatio(1);renderer.setSize(W,H,false);renderer.render(scene,cam);
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(renderer.domElement,0,0,W,H);
+  renderer.setPixelRatio(pr);renderer.setSize(sz.x,sz.y,false);renderer.render(scene,camera);blobs.visible=bv;
+  return c;
+}
+function rrect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function fitFont(g,txt,max,fs,min,w){g.font=w+' '+fs+'px sans-serif';while(g.measureText(txt).width>max&&fs>min){fs-=2;g.font=w+' '+fs+'px sans-serif';}return fs;}
+function makeShareImage(){
+  const S=1200,PH=740,c=document.createElement('canvas');c.width=S;c.height=S;const g=c.getContext('2d');
+  let src;try{src=shareShot(S,PH);}catch(err){src=snapCanvas||snapshot();}
+  const sc=Math.max(S/src.width,PH/src.height);
+  g.drawImage(src,(S-src.width*sc)/2,(PH-src.height*sc)/2,src.width*sc,src.height*sc);
+  // 写真の上下をすこし暗くして、文字を乗せやすく
+  let gr=g.createLinearGradient(0,0,0,170);gr.addColorStop(0,'rgba(20,12,8,.35)');gr.addColorStop(1,'rgba(20,12,8,0)');g.fillStyle=gr;g.fillRect(0,0,S,170);
+  gr=g.createLinearGradient(0,PH-120,0,PH);gr.addColorStop(0,'rgba(20,12,8,0)');gr.addColorStop(1,'rgba(20,12,8,.35)');g.fillStyle=gr;g.fillRect(0,PH-120,S,120);
+  g.textBaseline='alphabetic';g.textAlign='left';
+  if(goldSeenRun){g.font='900 36px sans-serif';const t='✨ 黄金の枝豆（1/10000）が出た';const w=g.measureText(t).width+48;rrect(g,44,40,w,60,30);g.fillStyle='#e6a90f';g.fill();g.fillStyle='#3a2200';g.fillText(t,68,83);}
+  // 下：和紙の札
+  g.fillStyle='#fbf3e1';g.fillRect(0,PH,S,S-PH);
+  g.fillStyle='#c8180f';g.fillRect(0,PH,S,12);
+  const r=rankOf(count),FH=78,BY=S-FH;
+  // 左：数
+  g.fillStyle='#7a6a5e';g.font='bold 32px sans-serif';g.fillText('どんぶりに入れた枝豆',56,PH+68);
+  g.fillStyle='#2f6416';g.font='900 190px sans-serif';const ns=count+'';g.fillText(ns,44,PH+235);const nw=g.measureText(ns).width;
+  g.font='900 64px sans-serif';g.fillText('個',58+nw,PH+232);
+  // 右：称号のはんこ
+  const sx=Math.max(470,150+nw+90),sw=S-56-sx,sy=PH+52,sh=196;
+  g.save();g.translate(sx+sw/2,sy+sh/2);g.rotate(-0.035);
+  rrect(g,-sw/2,-sh/2,sw,sh,22);g.fillStyle='rgba(200,24,15,.06)';g.fill();g.lineWidth=8;g.strokeStyle='#c8180f';g.stroke();
+  rrect(g,-sw/2+12,-sh/2+12,sw-24,sh-24,14);g.lineWidth=2.5;g.stroke();
+  g.textAlign='center';g.fillStyle='#c8180f';g.font='bold 30px sans-serif';g.fillText('称号',0,-sh/2+62);
+  const fs=fitFont(g,r[1],sw-70,74,30,'900');g.fillStyle='#a8140c';g.fillText(r[1],0,-sh/2+62+18+fs);
+  g.restore();g.textAlign='left';
+  // どんぶりの最期
+  const lt='どんぶりの最期：'+lastPun;fitFont(g,lt,S-112,36,20,'bold');g.fillStyle='#4a3a30';g.fillText(lt,56,PH+318);
+  const rl=rareList().filter(t=>!t.gold);
+  if(rl.length){const t='出たレア枝豆：'+rl.map(t=>RAR[rarity(t)]+' '+t.name).join('、');fitFont(g,t,S-112,28,18,'bold');g.fillStyle='#8a6a2a';g.fillText(t,56,PH+368);}
+  // 足もと：ゲーム名とURL
+  g.fillStyle='#2b2129';g.fillRect(0,BY,S,FH);
+  g.fillStyle='#f5efe6';g.font='bold 30px sans-serif';g.fillText('枝豆、100個入る？',48,BY+50);
+  g.textAlign='right';g.fillStyle='#b5e08a';g.font='900 32px sans-serif';g.fillText('rickther1ck.com/edamame-don',S-48,BY+51);g.textAlign='left';
+  return c;
+}
+async function shareImage(){
+  const c=makeShareImage();
+  try{
+    const blob=await new Promise(res=>c.toBlob(res,'image/png'));
+    if(blob&&navigator.canShare){const f=new File([blob],'edamame-don.png',{type:'image/png'});if(navigator.canShare({files:[f]})){try{await navigator.share({files:[f],text:shareText()+'\n'+GAME_URL});return;}catch(e){if(e&&e.name==='AbortError')return;}}}
+  }catch(e){}
+  const url=c.toDataURL('image/png');$('ovImg').src=url;$('ovDl').href=url;openModal('imgov');
+}
+
+/* ================= 図鑑・モーダル ================= */
+let zkTab='pod';
+/* 枝豆の画像：本物の3Dモデルを小さく撮影して、図鑑に貼る */
+let thR=null,thScene,thCam;const thCache={};
+function podThumb(t){
+  if(thCache[t.id])return thCache[t.id];
+  try{
+    if(!thR){
+      const c=document.createElement('canvas');
+      thR=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});thR.setSize(180,180,false);
+      thScene=new T.Scene();thScene.environment=ENV;thScene.add(new T.HemisphereLight(0xfff4e6,0x5a4a40,1.1));const dl=new T.DirectionalLight(0xffffff,1.3);dl.position.set(2,4,5);thScene.add(dl);const dl2=new T.DirectionalLight(0xffe8c8,0.5);dl2.position.set(-4,1,2);thScene.add(dl2);
+      thCam=new T.PerspectiveCamera(30,1,0.05,50);
+    }
+    const bm=beansMode;beansMode=false;const m=makePodMesh(t);beansMode=bm;
+    if(t.metal||t.glass){const mm=(Array.isArray(m.material)?m.material[0]:m.material).clone();mm.metalness=0.55;mm.roughness=0.3;if(mm.color)mm.emissive=mm.color.clone().multiplyScalar(t.glass?0.15:0.3);m.material=mm;}
+    if(t.rainbow){m.material.color.setHSL(0.83,0.9,0.6);m.material.emissive.setHSL(0.1,0.9,0.15);}
+    m.rotation.set(0.55,-0.5,0.15);thScene.add(m);
+    const box=new T.Box3().setFromObject(m);const sz=box.getSize(new T.Vector3()).length(),ct=box.getCenter(new T.Vector3());
+    thCam.position.set(ct.x,ct.y+sz*0.12,ct.z+sz*1.45);thCam.lookAt(ct);
+    thR.render(thScene,thCam);
+    const url=thR.domElement.toDataURL('image/png');
+    thScene.remove(m);
+    thCache[t.id]=url;return url;
+  }catch(err){return '';}
+}
+const PUN_IC={fly:'💨',crush:'🫛',chabudai:'🪵',legs:'🦵',hashi:'🥢',meteor:'☄️',flip:'🙃',drill:'🌀',ufo:'🛸',press:'🧱',angry:'😡',explode:'💥'};
+function dexShareText(){return '枝豆図鑑 '+PT.filter(t=>podSeen[t.id]).length+'/'+PT.length+'・おしおき '+punSeen.size+'/'+PUNS.length+'・異変 '+seenAll.size+'/'+TOTAL+'\n最高 '+best+'個'+(podSeen.gold?'・✨黄金の枝豆を見た':'')+'\n#枝豆どんぶり';}
+function renderZukan(){
+  const podGot=PT.filter(t=>podSeen[t.id]).length;
+  $('dexStats').innerHTML='<div><b>'+totalThrows.toLocaleString('ja-JP')+'</b><span>投げた数</span></div><div><b>'+podGot+'/'+PT.length+'</b><span>枝豆</span></div><div><b>'+punSeen.size+'/'+PUNS.length+'</b><span>おしおき</span></div><div><b>'+seenAll.size+'/'+TOTAL+'</b><span>異変</span></div><div><b>'+best+'個</b><span>最高記録</span></div>';
+  $('dexShare').href='https://twitter.com/intent/tweet?text='+encodeURIComponent(dexShareText())+'&url='+encodeURIComponent(GAME_URL);
+  document.querySelectorAll('#dexTabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===zkTab));
+  const G=$('dexGrid');G.innerHTML='';G.classList.toggle('list',zkTab!=='pod');
+  const sec=(txt,note,lv)=>{const h=document.createElement('div');h.className='sec zsec'+(lv!==undefined?' r'+lv:'');const parts=txt.split('　');if(lv!==undefined){const r=document.createElement('span');r.className='rar';r.textContent=parts[0];h.appendChild(r);}else h.appendChild(document.createTextNode(parts[0]));if(parts[1]){const m=document.createElement('em');m.textContent=parts[1]+' 集めた';h.appendChild(m);}G.appendChild(h);if(note){const n=document.createElement('div');n.className='note';n.textContent=note;G.appendChild(n);}};
+  const bar=k=>{$('dexBar').firstElementChild.style.width=(k*100)+'%';};
+  if(zkTab==='pod'){
+    bar(podGot/PT.length);
+    [[5,'伝説'],[4,'UR'],[3,'SSR'],[2,'SR'],[1,'R'],[0,'N']].forEach(([lv,label])=>{
+      const list=PT.filter(t=>rarity(t)===lv);const got=list.filter(t=>podSeen[t.id]).length;
+      sec(label+'　'+got+'/'+list.length,lv===0?'残りぜんぶ（約'+Math.round(list[0].p*100)+'%）はこの枝豆':'1種類あたり '+pct(list[0])+'（'+odds(list[0])+'）',lv);
+      list.forEach(t=>{
+        const n=podSeen[t.id];const d=document.createElement('div');
+        d.className='cell r'+lv+(n?'':' lock')+(lv===5?' wide':'');
+        d.innerHTML=(n?'<img alt="">':'<div class="q">？</div>')+'<div><span class="rar"></span><div class="n"></div><div class="c"></div><div class="d"></div></div>';
+        if(n)d.querySelector('img').src=podThumb(t);
+        d.querySelector('.rar').textContent=RAR[lv];
+        d.querySelector('.n').textContent=n?t.name:'？？？';
+        d.querySelector('.c').textContent=(n?'×'+n.toLocaleString('ja-JP')+'・':'')+pct(t);
+        d.querySelector('.d').textContent=n?t.desc:(lv===5?'まだ誰も見たことがない…かもしれない。':'');
+        G.appendChild(d);
+      });
+    });
+  }else if(zkTab==='pun'){
+    bar(punSeen.size/PUNS.length);
+    sec('外したときのおしおき　'+punSeen.size+'/'+PUNS.length,'外すと、12種類のどれかがランダムで起きる。');
+    PUNS.forEach(p=>{const n=punN[p.id];const el=document.createElement('div');el.className='ph'+(n?'':' lock');
+      el.innerHTML='<div class="ic"></div><div class="n"></div><div class="c"></div>'+(n?'<div class="stamp">済</div>':'');
+      el.querySelector('.ic').textContent=n?(PUN_IC[p.id]||'❓'):'❔';el.querySelector('.n').textContent=n?p.name:'？？？';el.querySelector('.c').textContent=n?'受けた回数 '+n+' 回':'まだ受けたことがない。';G.appendChild(el);});
+  }else{
+    bar(seenAll.size/TOTAL);
+    const PHN=[[1,'気づくかどうか'],[2,'はっきりおかしい'],[3,'世界がこわれる'],[4,'もうわからない']];
+    const groups=PHN.map(([ph,l])=>[l,ANOS.filter(a=>a.ph===ph&&!a.rare&&!a.hidden)]).concat([['レア（1回のプレイで3つだけ）',ANOS.filter(a=>a.rare)],['かくし（入れつづけた人だけ）',ANOS.filter(a=>a.hidden)]]);
+    groups.forEach(([label,list])=>{
+      const got=list.filter(a=>seenAll.has(a.id)).length;sec(label+'　'+got+'/'+list.length);
+      list.forEach(a=>{const n=anoN[a.id];const el=document.createElement('div');el.className='ph an'+(n?'':' lock');
+        el.innerHTML='<div class="n"></div><div class="c"></div>'+(n?'<div class="stamp">見た</div>':'');
+        el.querySelector('.n').textContent=n?a.name:'？？？';
+        el.querySelector('.c').textContent=n?'遭遇 '+n+' 回':(a.hidden?a.at+'個くらい入れると…':'まだ起きたことがない。');G.appendChild(el);});
+    });
+  }
+}
+document.querySelectorAll('#dexTabs [data-t]').forEach(b=>b.addEventListener('click',()=>{zkTab=b.dataset.t;renderZukan();$('zukan').scrollTop=0;}));
+$('dexClose').addEventListener('click',()=>closeModal());
+['pointerdown','pointerup','click','touchstart','touchend','touchmove','wheel','mousedown','mouseup'].forEach(ev=>$('zukan').addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+let openM=null;
+function openModal(id){if(id==='zukan'){renderZukan();$('zukan').scrollTop=0;}$(id).classList.remove('hide');openM=id;}
+function closeModal(){if(openM)$(openM).classList.add('hide');openM=null;}
+document.querySelectorAll('.modal').forEach(m=>{
+  ['pointerdown','pointerup','click','touchstart','touchend','touchmove','wheel','mousedown','mouseup'].forEach(ev=>m.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));
+  m.addEventListener('click',e=>{if(e.target===m)closeModal();});
+  m.querySelectorAll('.mclose').forEach(b=>b.addEventListener('click',closeModal));
+});
+document.querySelectorAll('.rhow-open').forEach(b=>{['pointerdown','pointerup','touchstart','touchend'].forEach(ev=>b.addEventListener(ev,e=>e.stopPropagation(),{passive:true}));b.addEventListener('click',e=>{e.stopPropagation();openModal('rhow');});});
+$('zkBtn1').addEventListener('click',()=>openModal('zukan'));
+$('zkBtn2').addEventListener('click',()=>openModal('zukan'));
+window.addEventListener('keydown',e=>{
+  if(openM){if(e.key==='Escape')closeModal();e.stopImmediatePropagation();return;}
+  if(e.key==='m'||e.key==='M'){setMute(!muted);return;}
+  if(state==='title'&&(e.code==='Space'||e.key==='Enter')){e.preventDefault();startGame();}
+  else if(state==='result'&&(e.code==='Space'||e.key==='r'||e.key==='R')){e.preventDefault();restart();}
+},true);
+
+/* ================= 開始 ================= */
+function startGame(){
+  if(window.rickPlay)rickPlay(SLUG);
+  initAudio();startRoomTone();
+  state='play';
+  $('title').classList.add('hide');$('sitelink').classList.add('hide');
+  $('hud').classList.remove('hide');$('tr').classList.remove('hide');$('tl').classList.remove('hide');$('hint').classList.remove('hide');
+  buildSchedule();updCount();
+  if(!cur)spawnPod();else recordPod(cur.t);
+}
+$('startBtn').addEventListener('click',startGame);
+$('mute').addEventListener('click',()=>{initAudio();setMute(!muted);});
+$('retryBtn').addEventListener('click',restart);
+$('rpanel').addEventListener('pointerdown',skipResult);
+$('result').addEventListener('pointerdown',skipResult);
+$('imgBtn').addEventListener('click',shareImage);
+setMute(muted);
+$('best').textContent=(best>0?'これまでの最高：'+best+'個　／　':'')+'枝豆図鑑 '+PT.filter(t=>podSeen[t.id]).length+'/'+PT.length;
+
+/* ================= デバッグ ================= */
+if(DEBUG){
+  const d=$('dbg');d.classList.remove('hide');
+  d.innerHTML='<b>debug</b><label>投げる強さ <span id="dP">1</span><input id="iP" type="range" min="0.6" max="1.6" step="0.05" value="1"></label><button id="bI">ちょうど投げ</button><button id="bS">弱め</button><button id="bL">強め</button><button id="b1">+1</button><button id="b5">+5</button><button id="bN">次の異変</button><button id="bG">次は金</button><button id="bM">ミス</button><button id="bEnd">100個演出</button><select id="sP"><option value="">おしおき:ランダム</option></select><select id="sA"><option value="">異変を出す</option></select><button id="bE">異変を終わらせる</button><div id="dInfo"></div>';
+  PUNS.forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.id;$('sP').appendChild(o);});
+  $('sP').onchange=e=>{window.__forcePun=e.target.value||null;};
+  ANOS.forEach(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.id;$('sA').appendChild(o);});
+  $('sA').onchange=e=>{if(e.target.value)trigger(e.target.value);};
+  $('bE').onclick=()=>{for(const x of active)if(!x.hidden&&!x.fading)x.endAt=now;};
+  $('iP').oninput=e=>{POWER=+e.target.value;$('dP').textContent=POWER;};
+  ['pointerdown','pointerup','click'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()));
+  const thr=err=>{if(state==='play'&&cur&&cur.phase!=='spawn')throwPod(0,2,idealVel(err));};
+  $('bI').onclick=()=>thr(1);$('bS').onclick=()=>thr(0.85);$('bL').onclick=()=>thr(1.2);
+  const add=n=>{for(let i=0;i<n;i++){const t=PT[0];const m=makePodMesh(t);m.position.set(BOWL.x+rnd(-0.6,0.6),1.6+i*0.3,BOWL.z+rnd(-0.6,0.6));m.rotation.set(rnd(0,6),rnd(0,6),0);scene.add(m);const {b,mass}=podBody(t,m);world.addBody(b);const p={t,mesh:m,body:b,mass,state:'fly',flyT:0,insideT:0,outT:0,frozen:false,inAt:0};b.pod=p;pods.push(p);}};
+  $('bEnd').onclick=()=>{if(state==='play'){endedOnce=false;startEnding();}};$('b1').onclick=()=>add(1);$('b5').onclick=()=>add(5);
+  $('bN').onclick=()=>{if(sched.length){count=Math.max(count,sched[0].at-1);updCount();}};
+  $('bG').onclick=()=>{window.__force='gold';};
+  $('bM').onclick=()=>{if(state==='play'){const p=pods[pods.length-1];if(p)lastMiss=p;gameOver();}};
+  window.__E={get state(){return state;},get count(){return count;},pods,PT,world,trigger,spawnPod};
+}
+
+
+/* ================= ループ ================= */
+let lastTs=performance.now(),perfAcc=0,perfN=0;
+const RB_C=new T.Color();
+function update(dt){
+  // 手前の枝豆：スッと出てくる → 待つ → 指についてくる
+  if(cur){
+    const m=cur.mesh;
+    if(cur.phase==='spawn'){cur.st+=dt;const k=Math.min(1,cur.st/0.3);const e=1-Math.pow(1-k,3);m.position.set(REST.x,-0.7+(REST.y+0.7)*e,3.5+(REST.z-3.5)*e);m.rotation.set(0,0,0);if(k>=1)cur.phase='rest';}
+    else if(cur.phase==='rest'){m.position.lerp(REST,Math.min(1,dt*12));m.position.y=REST.y+Math.abs(Math.sin(now*2.2))*0.015;m.rotation.set(0,Math.sin(now*1.3)*0.08,0);}
+    else if(cur.phase==='hold'){m.position.lerp(held.tgt,Math.min(1,dt*20));m.rotation.set(Math.sin(now*7)*0.12,Math.sin(now*3)*0.2,Math.cos(now*5)*0.1);}
+    if(cur.t.eyes&&cur.phase!=='spawn'){m.lookAt(camera.position);}
+  }
+  if(state==='play'&&!cur&&spawnT>=0){spawnT-=dt;if(spawnT<0)spawnPod();}
+  // レア度の文字は、手前の枝豆の置き場所のすぐ下に出す（つまんで動かしてもついてこない）
+  if(cur){const L=$('plabel');tmpV2.copy(REST);tmpV2.y-=0.12;tmpV2.project(camera);const sy=(1-tmpV2.y)/2*innerHeight,sx=(tmpV2.x+1)/2*innerWidth;const ib=document.body.classList.contains('inapp')?92:0;L.style.top=Math.min(innerHeight-ib-44,sy+18)+'px';L.style.left=sx+'px';}
+  world.step(1/150,dt,10);
+  bowlGuard();
+  updPods(dt);updPile(dt);
+  updBlobs(pods);
+  // 山が高くなったら、カメラも少しずつ上がって引く
+  if(state==='play'){const lift=Math.max(0,pileTop-0.9);camPosW.set(CAM0.x,CAM0.y+lift*0.9,CAM0.z+lift*0.55);camTgtW.set(TGT0.x,TGT0.y+lift*0.75,TGT0.z);}
+  for(const p of pods){if(p.t.rainbow){p.mesh.material.color.setHSL((now*0.3+p.mesh.id*0.1)%1,0.9,0.55);p.mesh.material.emissive.copy(p.mesh.material.color).multiplyScalar(0.25);}if(p.t.gold&&Math.random()<dt*8)burst(p.mesh.getWorldPosition(tmpV2),1,new T.Color(1,0.9,0.4),0.6);}
+  if(cur&&cur.t.rainbow){cur.mesh.material.color.setHSL((now*0.3)%1,0.9,0.55);cur.mesh.material.emissive.copy(cur.mesh.material.color).multiplyScalar(0.25);}
+  if(cur&&cur.t.gold&&Math.random()<dt*10)burst(cur.mesh.position,1,new T.Color(1,0.9,0.4),0.6);
+  updParticles(dt);
+  bowlBounce*=Math.pow(0.0005,dt);
+  if(state==='play'||state==='title'||state==='ending'){bowlG.scale.setScalar(1+Math.sin(now*40)*bowlBounce*0.4);}
+  if(clock){clock.ang+=dt*clock.speed;clock.sh.rotation.z=-clock.ang*Math.PI*2/60;clock.mh.rotation.z=-clock.ang*Math.PI*2/3600*20;clock.hh.rotation.z=-clock.ang*Math.PI*2/43200*120;}
+  for(const a of active)if(a.update&&!(a.fading&&FADE_NOUPD[a.id]))try{a.update(dt);}catch(e){console.error(a.id,e);a.update=null;}
+  updFades(dt);
+  updExpire();
+  updSwarm(dt);
+  scene.fog.far+=(fogFar-scene.fog.far)*Math.min(1,dt);
+  if(state==='over')updPun(dt);
+  if(state==='result')updResult(dt);
+  if(state==='ending')updEnding(dt);
+  updCamera(dt);
+  updBubbles(dt);
+}
+function loop(ts){
+  requestAnimationFrame(loop);
+  const raw=(ts-lastTs)/1000;let dt=Math.min(0.05,raw);lastTs=ts;
+  if(raw<0.25&&state!=='title'){perfAcc+=raw;perfN++;}
+  if(perfAcc>2){const avg=perfAcc/perfN;perfAcc=0;perfN=0;
+    if(DEBUG&&$('dInfo'))$('dInfo').textContent='fps '+(1/avg).toFixed(0)+' / pr '+PR_NOW+' / 影 '+(renderer.shadowMap.enabled?'on':'off')+' / 枝豆 '+pods.length;
+    if(avg>0.034){if(PR_NOW>1){PR_NOW=Math.max(1,PR_NOW-0.5);renderer.setPixelRatio(PR_NOW);resize();}else if(renderer.shadowMap.enabled&&avg>0.04){renderer.shadowMap.enabled=false;scene.traverse(o=>{if(o.material)o.material.needsUpdate=true;});}}}
+  if(hitstop>0){hitstop-=dt;dt*=0.08;}
+  if(window.__ATbusy){renderer.render(scene,camera);return;}
+  now+=dt;
+  update(dt);
+  renderer.render(scene,camera);
+}
+spawnPod();
+requestAnimationFrame(loop);
+
+let auto=false;try{auto=sessionStorage.getItem(SLUG+'_auto')==='1';sessionStorage.removeItem(SLUG+'_auto');}catch(e){}
+if(auto)startGame();
+})();
+</script>
+</body>
+</html>
