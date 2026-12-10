@@ -268,7 +268,7 @@ button{font-family:inherit;cursor:pointer}
    <div class="vsel" id="vsel"><button type="button" data-v="0">🎥 うしろ</button><button type="button" data-v="1">👀 一人称</button></div>
    <div class="tCtl"><span class="tco">左側スライド：曲がる<br>右側を連打：こぐ</span><span class="pco"><span class="kc">Z</span><span class="kc">X</span> 交互にこぐ<br><span class="kc">←</span><span class="kc">→</span> 曲がる <span class="kc">↓</span> ブレーキ</span></div>
   </div>
-  <div class="tLinks"><button id="rkOpen1" type="button">🏆 ランキング</button><button id="howBtn" type="button">❓ 遊び方</button><button type="button" aria-label="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false" class="site rk-menu-open">≡ メニュー</button></div>
+  <div class="tLinks"><button id="rkOpen1" type="button">🏆 ランキング</button><button id="howBtn" type="button">❓ 遊び方</button></div>
   <div id="tBest" hidden></div>
  </div>
 </div>
@@ -1634,48 +1634,94 @@ window.__dbg={S,P,get state(){return state;},startGame,get result(){return resul
 
 </script>
 <script>(function(){var gone=false;var go=function(){if(gone)return;gone=true;var t=document.createElement("script");t.src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";t.onload=function(){setTimeout(function(){var s=document.createElement("script");s.textContent=document.getElementById("gameSrc").textContent;document.body.appendChild(s);},0);};t.onerror=function(){var l=document.getElementById("loading");if(l)l.querySelector("span").textContent="読み込みに失敗しました。通信を確かめて、もう一度開いてください";};document.head.appendChild(t);};requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,0);});});setTimeout(go,400);})();</script>
-<!-- rk-menu:start サイト共通のメニュー（「≡ メニュー」ボタンで開く。ゲームの処理・セーブデータには触らない） -->
+<!-- rk-menu:start サイト共通のメニュー（画面のすみの丸い≡ボタンで開く。遊び方とサイト内のリンク。ゲームの処理・セーブデータには触らない） -->
+<button type="button" id="rkFab" class="rk-menu-open" data-pos="tl" aria-label="メニュー（遊び方・ゲーム一覧）" title="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="6" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="10.8" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="15.6" width="15" height="2.4" rx="1.2"/></svg></button>
 <div id="rkMenu" class="rk-menu" hidden>
 <div class="rk-menu-back" data-rk-close></div>
-<div class="rk-menu-sheet" role="dialog" aria-modal="true" aria-label="サイトメニュー">
+<div class="rk-menu-sheet" role="dialog" aria-modal="true" aria-labelledby="rkMenuTitle">
 <div class="rk-menu-head"><span>リックザリック ゲーム置き場</span><button type="button" class="rk-menu-x" data-rk-close aria-label="メニューを閉じる">×</button></div>
-<nav class="rk-menu-nav" aria-label="サイトメニュー">
-<a href="https://rickther1ck.com/">ゲーム一覧</a>
-<a href="https://rickther1ck.com/ichirinsha-touge/asobikata/">このゲームの遊び方</a>
+<div class="rk-menu-body">
+<h2 id="rkMenuTitle">一輪車で峠に来るな</h2>
+<h3>遊び方</h3>
+<p>一輪車で峠道をふもとまで下るタイムアタック。ステージは3つで、着いたタイムはランキングに載ります。</p>
+<h3>操作</h3>
+<ul>
+<li><b>曲がる</b>：画面の左側を押したまま、指を左右にずらす</li>
+<li><b>こぐ</b>：画面の右側を連打。押しっぱなしでブレーキ</li>
+<li><b>パソコン</b>：←→（A・D）で曲がる、ZとXを交互に押してこぐ、↓（S）でブレーキ、Vで視点の切りかえ</li>
+</ul>
+<h3>コツ</h3>
+<ul>
+<li>ヘアピンは、曲がりながら右側を押しっぱなしにするドリフトで。★2以上ためて離すと加速する</li>
+<li>「近道？」の看板が目印。土の道を下ると、ヘアピンをまるごと飛ばせる</li>
+</ul>
+<a class="rk-menu-more" href="https://rickther1ck.com/ichirinsha-touge/asobikata/">くわしい遊び方・ランクの表 →</a>
+<a class="rk-menu-home" href="https://rickther1ck.com/">ゲーム一覧へ</a>
+<nav class="rk-menu-nav" aria-label="サイトのページ">
 <a href="https://rickther1ck.com/asobikata/">遊び方ガイド</a>
 <a href="https://rickther1ck.com/about/">このサイトについて</a>
 <a href="https://rickther1ck.com/privacy/">プライバシーポリシー</a>
 <a href="https://rickther1ck.com/streaming/">配信・動画のガイドライン</a>
 <a href="https://rickther1ck.com/contact/">お問い合わせ</a>
 </nav>
+<button type="button" class="rk-menu-close" data-rk-close>閉じる</button>
+</div>
 </div>
 </div>
 <style>
 :where(.rk-menu-open,[data-rk-save-from]){-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.rk-menu{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none}
-.rk-menu[hidden]{display:none!important}
-.rk-menu-back{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(10,10,10,.5)}
-.rk-menu-sheet{position:relative;box-sizing:border-box;width:min(320px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:#fff;color:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #141414;text-align:left}
-.rk-menu-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 16px;border-bottom:3px solid #141414;background:#ffd84d}
-.rk-menu-head span{font-size:13px;font-weight:900;letter-spacing:.04em;line-height:1.3}
-.rk-menu-x{flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:#141414;font:700 26px/1 system-ui,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none}
-.rk-menu-nav{display:block;padding:2px 0}
-.rk-menu-nav a{display:block;padding:12px 18px;color:#141414;font-size:16px;font-weight:700;line-height:1.35;text-decoration:none;border-bottom:1px solid #e6e1d3;-webkit-tap-highlight-color:rgba(255,216,77,.5)}
-.rk-menu-nav a:last-child{border-bottom:0}
-.rk-menu-nav a:hover,.rk-menu-nav a:focus-visible{background:#fff3c2;outline:none}
-.rk-menu-x:focus-visible{outline:3px solid #ff4f8b;outline-offset:-3px}
-@media (max-height:480px){.rk-menu-head{padding:2px 2px 2px 14px}.rk-menu-x{width:40px;height:40px}.rk-menu-nav a{padding:8px 18px;font-size:15px}}
-@media print{.rk-menu{display:none!important}}
+.rk-menu-ph{display:none!important}
+#rkFab{position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;bottom:auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:2.5px solid #141414;border-radius:50%;background:#fff;color:#141414;box-shadow:2px 3px 0 #141414;opacity:1;transform:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;font:400 16px/1 system-ui,sans-serif}
+#rkFab[data-pos="tr"]{left:auto;right:calc(env(safe-area-inset-right,0px) + 10px)}
+#rkFab[data-pos="bl"]{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+#rkFab[data-pos="br"]{top:auto;left:auto;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
+#rkFab.rk-inapp[data-pos="bl"],#rkFab.rk-inapp[data-pos="br"]{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
+#rkFab svg{display:block;width:22px;height:22px;margin:0;fill:currentColor;pointer-events:none}
+#rkFab:active{transform:translate(1px,2px);box-shadow:1px 1px 0 #141414}
+#rkFab:focus{outline:none}
+#rkFab:focus-visible{outline:3px solid #ff4f8b;outline-offset:2px}
+#rkFab.rk-fab-off{opacity:0;visibility:hidden;pointer-events:none}
+#rkFab[hidden]{display:none!important}
+#rkMenu{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(env(safe-area-inset-bottom,0px) + 12px);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo",system-ui,sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%;touch-action:manipulation;-webkit-user-select:none;user-select:none;text-align:left}
+#rkMenu[hidden]{display:none!important}
+#rkMenu *{box-sizing:border-box}
+#rkMenu .rk-menu-back{position:absolute;top:0;right:0;bottom:0;left:0;background:rgba(10,10,10,.55)}
+#rkMenu .rk-menu-sheet{position:relative;width:min(360px,100%);max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;background:#fff;color:#141414;border:3px solid #141414;border-radius:16px;box-shadow:5px 5px 0 #141414}
+#rkMenu .rk-menu-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 4px 4px 16px;border-bottom:3px solid #141414;background:#ffd84d}
+#rkMenu .rk-menu-head span{font-size:13px;font-weight:900;letter-spacing:.04em;line-height:1.3;color:#141414}
+#rkMenu .rk-menu-x{flex:none;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:10px;background:none;color:#141414;font:700 26px/1 system-ui,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none;box-shadow:none}
+#rkMenu .rk-menu-body{padding:12px 16px 16px}
+#rkMenu h2,#rkMenu h3,#rkMenu p,#rkMenu ul,#rkMenu li{margin:0;padding:0;border:0;background:none;color:#141414;font-family:inherit;font-style:normal;letter-spacing:normal;text-shadow:none;text-transform:none;text-align:left;list-style:none}
+#rkMenu h2{font-size:17px;font-weight:900;line-height:1.4}
+#rkMenu h3{display:inline-block;margin:14px 0 6px;padding:2px 9px;border-radius:6px;background:#141414;color:#fff;font-size:12px;font-weight:900;line-height:1.5}
+#rkMenu p,#rkMenu li{font-size:14px;font-weight:400;line-height:1.65}
+#rkMenu li{position:relative;padding-left:1em}
+#rkMenu li+li{margin-top:5px}
+#rkMenu li::before{content:"";position:absolute;left:.1em;top:.68em;width:.42em;height:.42em;border-radius:50%;background:#141414}
+#rkMenu li b{font-weight:800}
+#rkMenu .rk-menu-more{display:inline-block;margin:12px 0 0;padding:6px 0;color:#141414;font-size:14px;font-weight:700;line-height:1.4;text-decoration:underline;text-underline-offset:3px}
+#rkMenu .rk-menu-home{display:block;margin:14px 0 0;padding:12px 10px;border:2.5px solid #141414;border-radius:12px;background:#ffd84d;color:#141414;box-shadow:3px 3px 0 #141414;font-size:16px;font-weight:900;line-height:1.3;text-align:center;text-decoration:none}
+#rkMenu .rk-menu-nav{display:flex;flex-wrap:wrap;gap:2px 6px;margin:12px 0 0;padding:10px 0 0;border-top:1px solid #e6e1d3}
+#rkMenu .rk-menu-nav a{display:inline-block;padding:7px 4px;color:#141414;font-size:13px;font-weight:700;line-height:1.35;text-decoration:underline;text-underline-offset:3px}
+#rkMenu .rk-menu-close{display:block;width:100%;margin:12px 0 0;padding:11px 10px;border:2.5px solid #141414;border-radius:12px;background:#fff;color:#141414;box-shadow:none;font-family:inherit;font-size:15px;font-weight:800;line-height:1.3;cursor:pointer;-webkit-appearance:none;appearance:none}
+#rkMenu a{-webkit-tap-highlight-color:rgba(255,216,77,.5)}
+#rkMenu a:hover,#rkMenu a:focus-visible{background:#fff3c2;outline:none}
+#rkMenu .rk-menu-home:hover,#rkMenu .rk-menu-home:focus-visible{background:#ffe27a}
+#rkMenu .rk-menu-x:focus-visible,#rkMenu .rk-menu-close:focus-visible{outline:3px solid #ff4f8b;outline-offset:-3px}
+@media (min-width:700px){#rkMenu .rk-menu-sheet{width:min(540px,100%)}#rkMenu .rk-menu-body{padding:14px 22px 18px}}
+@media (max-height:560px){#rkMenu .rk-menu-body{padding:10px 14px 12px}#rkMenu h3{margin-top:10px}#rkMenu p,#rkMenu li{font-size:13px;line-height:1.55}}
+@media print{#rkFab,#rkMenu{display:none!important}}
+
 </style>
 <script>
 (function(){
-var m=document.getElementById('rkMenu');if(!m)return;
+var m=document.getElementById('rkMenu'),fab=document.getElementById('rkFab');if(!m)return;
 var last=null,byKey=false,btns=[].slice.call(document.querySelectorAll('.rk-menu-open'));
 /* メニューやボタンをさわっても、ゲーム側の「画面をさわったら始める／操作する」処理に伝わらないようにする */
 var EV=['pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','touchmove','click','dblclick','contextmenu','wheel'];
 function stop(el){EV.forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});}
 function setExp(v){btns.forEach(function(b){b.setAttribute('aria-expanded',v?'true':'false');});}
-function open(b,viaKey){last=b||null;byKey=!!viaKey;m.hidden=false;setExp(true);try{m.querySelector('.rk-menu-x').focus({preventScroll:true});}catch(e){}}
+function open(b,viaKey){last=b||null;byKey=!!viaKey;m.hidden=false;setExp(true);try{m.querySelector('.rk-menu-sheet').scrollTop=0;m.querySelector('.rk-menu-x').focus({preventScroll:true});}catch(e){}}
 function close(){if(m.hidden)return;m.hidden=true;setExp(false);try{if(byKey&&last)last.focus({preventScroll:true});else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}}
 stop(m);
 m.addEventListener('click',function(e){if(e.target.closest&&e.target.closest('[data-rk-close]')){e.preventDefault();close();}});
@@ -1684,6 +1730,46 @@ btns.forEach(function(b){
  ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
  b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
 });
+/* 撮影モード（?rec や #rec・#demo）では、動画に映らないように丸ボタンを隠す */
+function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(rec|demo)/.test(location.hash);}catch(e){return false;}}
+function applyRec(){if(fab)fab.hidden=rec();}
+applyRec();addEventListener('hashchange',applyRec);
+/* 丸ボタンを出す画面（ゲームの今の状態を読むだけで、書きかえない）。プレイ中と、ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだは隠す */
+var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,#flavor,.modal';
+function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}
+function overlay(){try{var a=document.querySelectorAll(OVL);for(var i=0;i<a.length;i++)if(shown(a[i]))return true;}catch(e){}return false;}
+function on(id){var e=document.getElementById(id);if(!e)return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0;}
+function want(){if(overlay())return false;try{return !!(state==='title');}catch(e){return true;}}
+/* Xなどのアプリ内ブラウザは画面の下にバーが重なるので、下のすみに置くときは上にずらす */
+try{if(/Twitter|TwitterAndroid|XApp|Line\/|Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Threads|Discord|KAKAOTALK|; wv\)/i.test(navigator.userAgent)||/[?&#]inapp/.test(location.href))fab.classList.add('rk-inapp');}catch(e){}
+/* 丸ボタンを置くすみ：決めたすみ（tl）がゲームの文字やボタン・リンクと重なるときは、ほかのすみに移す（どこも重なるときは隠す） */
+var PREF='tl',ORDER=[PREF,{tl:'tr',tr:'tl',bl:'br',br:'bl'}[PREF],PREF.charAt(0)==='t'?'b'+PREF.charAt(1):'t'+PREF.charAt(1)];ORDER.push(['tl','tr','bl','br'].filter(function(c){return ORDER.indexOf(c)<0;})[0]);
+var TAGS=/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL)$/;
+function seen(e){for(var x=e;x&&x.nodeType===1;x=x.parentElement){var c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;}return true;}
+function blocked(r){var P=6,L=r.left-P,T=r.top-P,R=r.right+P,B=r.bottom+P,VA=innerWidth*innerHeight*0.4,all=document.body.getElementsByTagName('*');
+ function cross(q){return q.width>=1&&q.height>=1&&q.right>L&&q.left<R&&q.bottom>T&&q.top<B&&q.width*q.height<=VA;}
+ for(var i=0;i<all.length;i++){var e=all[i];if(e===fab||e===m||fab.contains(e)||m.contains(e))continue;var b=e.getBoundingClientRect();if(b.right<=L||b.left>=R||b.bottom<=T||b.top>=B)continue;
+  var tag=e.tagName.toUpperCase(),hit=false;
+  if(TAGS.test(tag)||e.getAttribute('role')==='button')hit=cross(b);
+  else{for(var n=e.firstChild;n&&!hit;n=n.nextSibling){if(n.nodeType===3&&/\S/.test(n.nodeValue)){var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var j=0;j<rs.length;j++)if(cross(rs[j])){hit=true;break;}}}}
+  if(hit&&seen(e))return true;}
+ return false;}
+function blockedAt(c){var keep=fab.getAttribute('data-pos');fab.setAttribute('data-pos',c);var r=blocked(fab.getBoundingClientRect());fab.setAttribute('data-pos',keep);return r;}
+function choose(cur){var keep=fab.getAttribute('data-pos'),pick=null,list=cur?[cur].concat(ORDER):ORDER;
+ for(var i=0;i<list.length&&!pick;i++){fab.setAttribute('data-pos',list[i]);if(!blocked(fab.getBoundingClientRect()))pick=list[i];}
+ fab.setAttribute('data-pos',keep);return pick;}
+var wasWant=false,nextChk=0,okPos=null,strike=0;
+function upd(){if(!fab||!m.hidden)return;var w=want(),now=Date.now();
+ if(w&&!wasWant){okPos=choose(null);strike=0;nextChk=now+800;}
+ else if(w&&now>=nextChk){nextChk=now+800;
+  /* 今のすみに何かが重なっても、動く飾りがたまたま通っただけのことがあるので、2回続けて重なったときだけ動かす */
+  if(okPos&&blockedAt(okPos)){if(++strike>=2){okPos=choose(null);strike=0;}}else{strike=0;if(!okPos)okPos=choose(null);}}
+ wasWant=w;var v=w&&!!okPos;if(v&&fab.getAttribute('data-pos')!==okPos)fab.setAttribute('data-pos',okPos);
+ fab.classList.toggle('rk-fab-off',!v);if(!v&&document.activeElement===fab)fab.blur();}
+addEventListener('resize',function(){wasWant=false;});/* 画面の向きや大きさが変わったら、すぐに置き場所を選びなおす */
+upd();setInterval(upd,200);
+/* 戻るボタンでこのページに戻ってきたときは、メニューを閉じた状態から */
+addEventListener('pageshow',function(e){if(e.persisted)close();});
 /* キー操作の受け止めは <head> の先頭の小さなスクリプト（rk-menu-keys）で、ゲームの処理より先に登録してある */
 window.rkMenu={open:open,close:close};
 /* 結果画像の保存ボタン：押したときに、表示中の画像をファイルとして保存する */
