@@ -1136,8 +1136,8 @@ m.addEventListener('pointerdown',e=>{e.stopPropagation();if(e.target===m)close()
 addEventListener('keydown',e=>{if(m.classList.contains('hide'))return;e.stopPropagation();if(e.key==='Escape')close();},true);
 })();
 </script>
-<!-- rk-menu:start サイト共通のメニュー（画面のすみの丸い≡ボタンで開く。遊び方とサイト内のリンク。ゲームの処理・セーブデータには触らない） -->
-<button type="button" id="rkFab" class="rk-menu-open" data-pos="tl" aria-label="メニュー（遊び方・ゲーム一覧）" title="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="6" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="10.8" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="15.6" width="15" height="2.4" rx="1.2"/></svg></button>
+<!-- rk-menu:start サイト共通のメニュー（左上の丸い≡ボタンで開く。どの画面でも左上に固定。遊び方とサイト内のリンク。ゲームの処理・セーブデータには触らない） -->
+<button type="button" id="rkFab" class="rk-menu-open" aria-label="メニュー（遊び方・ゲーム一覧）" title="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="6" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="10.8" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="15.6" width="15" height="2.4" rx="1.2"/></svg></button>
 <div id="rkMenu" class="rk-menu" hidden>
 <div class="rk-menu-back" data-rk-close></div>
 <div class="rk-menu-sheet" role="dialog" aria-modal="true" aria-labelledby="rkMenuTitle">
@@ -1174,10 +1174,6 @@ addEventListener('keydown',e=>{if(m.classList.contains('hide'))return;e.stopProp
 :where(.rk-menu-open,[data-rk-save-from]){-webkit-appearance:none;appearance:none;margin:0;padding:0;border:0;background:none;font:inherit;color:inherit;line-height:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .rk-menu-ph{display:none!important}
 #rkFab{position:fixed;z-index:2147483000;top:calc(env(safe-area-inset-top,0px) + 10px);left:calc(env(safe-area-inset-left,0px) + 10px);right:auto;bottom:auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:44px;min-width:0;min-height:0;margin:0;padding:0;border:2.5px solid #141414;border-radius:50%;background:#fff;color:#141414;box-shadow:2px 3px 0 #141414;opacity:1;transform:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none;font:400 16px/1 system-ui,sans-serif}
-#rkFab[data-pos="tr"]{left:auto;right:calc(env(safe-area-inset-right,0px) + 10px)}
-#rkFab[data-pos="bl"]{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
-#rkFab[data-pos="br"]{top:auto;left:auto;right:calc(env(safe-area-inset-right,0px) + 10px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px)}
-#rkFab.rk-inapp[data-pos="bl"],#rkFab.rk-inapp[data-pos="br"]{bottom:calc(env(safe-area-inset-bottom,0px) + 100px)}
 #rkFab svg{display:block;width:22px;height:22px;margin:0;fill:currentColor;pointer-events:none}
 #rkFab:active{transform:translate(1px,2px);box-shadow:1px 1px 0 #141414}
 #rkFab:focus{outline:none}
@@ -1219,9 +1215,13 @@ addEventListener('keydown',e=>{if(m.classList.contains('hide'))return;e.stopProp
 (function(){
 var m=document.getElementById('rkMenu'),fab=document.getElementById('rkFab');if(!m)return;
 var last=null,byKey=false,btns=[].slice.call(document.querySelectorAll('.rk-menu-open'));
-/* メニューやボタンをさわっても、ゲーム側の「画面をさわったら始める／操作する」処理に伝わらないようにする */
-var EV=['pointerdown','pointerup','pointercancel','mousedown','mouseup','touchstart','touchend','touchmove','click','dblclick','contextmenu','wheel'];
-function stop(el){EV.forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});}
+/* メニューやボタンをさわっても、ゲーム側の「画面をさわったら始める／操作する」処理に伝わらないようにする。
+   ただし、ゲームの画面で始めた操作（ドラッグなど）の指やマウスをボタンの上で離したときは、離したことをゲームに伝える（伝えないと押しっぱなしになる） */
+var own=false,DOWN=['pointerdown','mousedown','touchstart'],UP=['pointerup','pointercancel','mouseup','touchend','touchcancel'],ANY=['touchmove','click','dblclick','contextmenu','wheel'];
+function stop(el){DOWN.forEach(function(t){el.addEventListener(t,function(e){own=true;e.stopPropagation();},{passive:true});});
+ UP.forEach(function(t){el.addEventListener(t,function(e){if(own)e.stopPropagation();},{passive:true});});
+ ANY.forEach(function(t){el.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});}
+UP.forEach(function(t){addEventListener(t,function(){setTimeout(function(){own=false;},0);},true);});
 function setExp(v){btns.forEach(function(b){b.setAttribute('aria-expanded',v?'true':'false');});}
 function open(b,viaKey){last=b||null;byKey=!!viaKey;m.hidden=false;setExp(true);try{m.querySelector('.rk-menu-sheet').scrollTop=0;m.querySelector('.rk-menu-x').focus({preventScroll:true});}catch(e){}}
 function close(){if(m.hidden)return;m.hidden=true;setExp(false);try{if(byKey&&last)last.focus({preventScroll:true});else if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();}catch(e){}}
@@ -1236,39 +1236,11 @@ btns.forEach(function(b){
 function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(rec|demo)/.test(location.hash);}catch(e){return false;}}
 function applyRec(){if(fab)fab.hidden=rec();}
 applyRec();addEventListener('hashchange',applyRec);
-/* 丸ボタンを出す画面（ゲームの今の状態を読むだけで、書きかえない）。プレイ中と、ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだは隠す */
+/* 丸ボタンはどの画面でも左上に出す。ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだだけ隠す（その画面の上にかぶらないように） */
 var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,#flavor,.modal';
 function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}
 function overlay(){try{var a=document.querySelectorAll(OVL);for(var i=0;i<a.length;i++)if(shown(a[i]))return true;}catch(e){}return false;}
-function on(id){var e=document.getElementById(id);if(!e)return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0;}
-function want(){if(overlay())return false;try{return !!(on('title')||on('result'));}catch(e){return true;}}
-/* Xなどのアプリ内ブラウザは画面の下にバーが重なるので、下のすみに置くときは上にずらす */
-try{if(/Twitter|TwitterAndroid|XApp|Line\/|Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Threads|Discord|KAKAOTALK|; wv\)/i.test(navigator.userAgent)||/[?&#]inapp/.test(location.href))fab.classList.add('rk-inapp');}catch(e){}
-/* 丸ボタンを置くすみ：決めたすみ（tl）がゲームの文字やボタン・リンクと重なるときは、ほかのすみに移す（どこも重なるときは隠す） */
-var PREF='tl',ORDER=[PREF,{tl:'tr',tr:'tl',bl:'br',br:'bl'}[PREF],PREF.charAt(0)==='t'?'b'+PREF.charAt(1):'t'+PREF.charAt(1)];ORDER.push(['tl','tr','bl','br'].filter(function(c){return ORDER.indexOf(c)<0;})[0]);
-var TAGS=/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL)$/;
-function seen(e){for(var x=e;x&&x.nodeType===1;x=x.parentElement){var c=getComputedStyle(x);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;}return true;}
-function blocked(r){var P=6,L=r.left-P,T=r.top-P,R=r.right+P,B=r.bottom+P,VA=innerWidth*innerHeight*0.4,all=document.body.getElementsByTagName('*');
- function cross(q){return q.width>=1&&q.height>=1&&q.right>L&&q.left<R&&q.bottom>T&&q.top<B&&q.width*q.height<=VA;}
- for(var i=0;i<all.length;i++){var e=all[i];if(e===fab||e===m||fab.contains(e)||m.contains(e))continue;var b=e.getBoundingClientRect();if(b.right<=L||b.left>=R||b.bottom<=T||b.top>=B)continue;
-  var tag=e.tagName.toUpperCase(),hit=false;
-  if(TAGS.test(tag)||e.getAttribute('role')==='button')hit=cross(b);
-  else{for(var n=e.firstChild;n&&!hit;n=n.nextSibling){if(n.nodeType===3&&/\S/.test(n.nodeValue)){var g=document.createRange();g.selectNodeContents(n);var rs=g.getClientRects();for(var j=0;j<rs.length;j++)if(cross(rs[j])){hit=true;break;}}}}
-  if(hit&&seen(e))return true;}
- return false;}
-function blockedAt(c){var keep=fab.getAttribute('data-pos');fab.setAttribute('data-pos',c);var r=blocked(fab.getBoundingClientRect());fab.setAttribute('data-pos',keep);return r;}
-function choose(cur){var keep=fab.getAttribute('data-pos'),pick=null,list=cur?[cur].concat(ORDER):ORDER;
- for(var i=0;i<list.length&&!pick;i++){fab.setAttribute('data-pos',list[i]);if(!blocked(fab.getBoundingClientRect()))pick=list[i];}
- fab.setAttribute('data-pos',keep);return pick;}
-var wasWant=false,nextChk=0,okPos=null,strike=0;
-function upd(){if(!fab||!m.hidden)return;var w=want(),now=Date.now();
- if(w&&!wasWant){okPos=choose(null);strike=0;nextChk=now+800;}
- else if(w&&now>=nextChk){nextChk=now+800;
-  /* 今のすみに何かが重なっても、動く飾りがたまたま通っただけのことがあるので、2回続けて重なったときだけ動かす */
-  if(okPos&&blockedAt(okPos)){if(++strike>=2){okPos=choose(null);strike=0;}}else{strike=0;if(!okPos)okPos=choose(null);}}
- wasWant=w;var v=w&&!!okPos;if(v&&fab.getAttribute('data-pos')!==okPos)fab.setAttribute('data-pos',okPos);
- fab.classList.toggle('rk-fab-off',!v);if(!v&&document.activeElement===fab)fab.blur();}
-addEventListener('resize',function(){wasWant=false;});/* 画面の向きや大きさが変わったら、すぐに置き場所を選びなおす */
+function upd(){if(!fab||!m.hidden)return;var v=!overlay();fab.classList.toggle('rk-fab-off',!v);if(!v&&document.activeElement===fab)fab.blur();}
 upd();setInterval(upd,200);
 /* 戻るボタンでこのページに戻ってきたときは、メニューを閉じた状態から */
 addEventListener('pageshow',function(e){if(e.persisted)close();});
