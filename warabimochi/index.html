@@ -981,7 +981,7 @@ function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(r
 function applyRec(){if(fab)fab.hidden=rec();}
 applyRec();addEventListener('hashchange',applyRec);
 /* 丸ボタンはどの画面でも左上に出す。ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだだけ隠す（その画面の上にかぶらないように） */
-var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,#flavor,.modal';
+var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,.modal';
 function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}
 function overlay(){try{var a=document.querySelectorAll(OVL);for(var i=0;i<a.length;i++)if(shown(a[i]))return true;}catch(e){}return false;}
 function upd(){if(!fab||!m.hidden)return;var v=!overlay();fab.classList.toggle('rk-fab-off',!v);if(!v&&document.activeElement===fab)fab.blur();}
