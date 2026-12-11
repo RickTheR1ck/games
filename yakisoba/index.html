@@ -1792,7 +1792,8 @@ requestAnimationFrame(frame);
 @media (min-width:700px){#rkMenu .rk-menu-sheet{width:min(540px,100%)}#rkMenu .rk-menu-body{padding:14px 22px 18px}}
 @media (max-height:560px){#rkMenu .rk-menu-body{padding:10px 14px 12px}#rkMenu h3{margin-top:10px}#rkMenu p,#rkMenu li{font-size:13px;line-height:1.55}}
 @media print{#rkFab,#rkMenu{display:none!important}}
-
+/* このゲームだけの調整：左上の≡とゲームの表示が重ならないように、ゲーム側のボタンや文字をずらす（ゲームの処理は変えない） */
+#hud{left:calc(env(safe-area-inset-left,0px) + 62px)!important}
 </style>
 <script>
 (function(){
