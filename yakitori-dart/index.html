@@ -1558,7 +1558,7 @@ function crunch(vol){ for (let i=0;i<5;i++) noise(.022, rand(2500,4200), 1800, '
 // ポタッ : tare dripping
 function drip(delay){ tone(.06, rand(700,900), rand(1600,2100), 'sine', .1, delay); tone(.05, 300, 120, 'sine', .05, delay+.01); }
 let lastHitSfx = 0;
-const HIT_WORDS = {negima:['ジュワッ','ズブッ'], tsukune:['ジュプッ','ジュワッ'], kawa:['パリッ','ジュッ'], uzura:['プチッ','ジュワッ'], gold:['ジュワァァ']};
+const HIT_WORDS = {negima:['ジュワッ','ズブッ'], shio:['ジュッ'], tsukune:['ジュプッ','ジュワッ'], kawa:['パリッ','ジュッ'], uzura:['プチッ','ジュワッ'], gold:['ジュワァァ']};
 const SFX = {
   throw(){ noise(.25, 3200, 500, 'bandpass', .4, 1.4); tone(.3, 120, 50, 'sine', .4); sizzle(.6, .25, 0, 1500); },
   dopa(){
