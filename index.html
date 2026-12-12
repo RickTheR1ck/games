@@ -121,12 +121,21 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
       </select>
     </label>
   </div>
-  <p class="count" id="count">14作品</p>
+  <p class="count" id="count">15作品</p>
 
   <main class="grid" id="grid">
     <!-- 下の一覧は、JavaScriptが動かない環境（検索エンジンなど）向けの控え。
          ページを開くと、スクリプトの GAMES から作った一覧にそのまま置きかわる。
          ゲームを追加したら、ここにも同じカードを1枚足しておく。 -->
+    <a class="game" href="tako-wiener/">
+      <img class="thumb" src="tako-wiener/og.png" alt="究極のたこさんの画面" loading="lazy" width="1200" height="630">
+      <div class="info">
+        <span class="badge">NEW</span>
+        <h2>究極のたこさん</h2>
+        <p>切って、足を切り分けて、転がして焼いて、黒ごまの目をつける。足の本数と形しだいで、国宝級のタコにも、イカにも、炭にもなる。</p>
+        <div class="meta"><span class="tag">3D</span><span class="tag">料理</span><span class="tag">図鑑</span><span class="date">2026.12.12</span></div>
+      </div>
+    </a>
     <a class="game" href="edamame-don/">
       <img class="thumb" src="edamame-don/og.png" alt="枝豆、100個入る？の画面" loading="lazy" width="1200" height="630">
       <div class="info">
@@ -272,6 +281,13 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 /* ゲームを足すときは、ここに1件追加するだけ。
    slug = GitHubのフォルダ名 / thumb は省略するとそのフォルダの og.png を使う（og.jpg なら thumb: "og.jpg"） */
 const GAMES = [
+  {
+    slug: "tako-wiener",
+    title: "究極のたこさん",
+    desc: "切って、足を切り分けて、転がして焼いて、黒ごまの目をつける。足の本数と形しだいで、国宝級のタコにも、イカにも、炭にもなる。",
+    tags: ["3D", "料理", "図鑑"],
+    date: "2026-12-12"
+  },
   {
     slug: "edamame-don",
     title: "枝豆、100個入る？",
