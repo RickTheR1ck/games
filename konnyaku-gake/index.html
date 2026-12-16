@@ -84,17 +84,18 @@ body.inapp #title .foot,body.inapp #hint{bottom:calc(env(safe-area-inset-bottom,
 #skip.on{display:block}
 
 /* result */
-#result #sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,520px);max-height:62vh;overflow-y:auto;touch-action:pan-y;background:#fffaf2;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.25);pointer-events:auto;animation:up .35s ease-out}
+#result #sheet{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,520px);max-height:46vh;overflow-y:auto;touch-action:pan-y;background:#fffaf2;border-radius:22px 22px 0 0;padding:10px 14px calc(env(safe-area-inset-bottom,0px) + 16px);box-shadow:0 -6px 24px rgba(0,0,0,.25);pointer-events:auto;animation:up .35s ease-out}
 body.inapp #result #sheet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 92px)}
 @keyframes up{from{transform:translate(-50%,40%);opacity:0}to{transform:translate(-50%,0);opacity:1}}
 #rHead{text-align:center}
 #rLbl{font-size:13px;font-weight:900;color:#8a7f74}
-#rH{font-size:56px;font-weight:900;line-height:1.05;color:#d9442b}
+#rTop{display:flex;align-items:center;justify-content:center;gap:16px}
+#rH{font-size:50px;font-weight:900;line-height:1.05;color:#d9442b}
 #rH small{font-size:.45em}
 #rCmp{font-size:16px;font-weight:900;margin-top:2px}
-#rRank{display:flex;align-items:baseline;justify-content:center;gap:8px;margin-top:4px}
+#rRank{display:flex;align-items:baseline;justify-content:center;gap:6px}
 #rRank small{font-size:13px;font-weight:900;letter-spacing:.2em;color:#6b5f55}
-#rRank b{font-size:54px;line-height:1;font-weight:900;font-style:italic;color:var(--rk,#2b2622);-webkit-text-stroke:2px #2b2622;text-shadow:0 4px 0 rgba(43,38,34,.25);display:inline-block}
+#rRank b{font-size:46px;line-height:1;font-weight:900;font-style:italic;color:var(--rk,#2b2622);-webkit-text-stroke:2px #2b2622;text-shadow:0 4px 0 rgba(43,38,34,.25);display:inline-block}
 #rRank b.pop{animation:rkPop .55s cubic-bezier(.2,1.6,.4,1)}
 #rRank b.r-S,#rRank b.r-SS{text-shadow:0 0 18px rgba(255,190,40,.9),0 4px 0 rgba(43,38,34,.25)}
 #rRank b.r-SSS{background:linear-gradient(90deg,#ff4d6d,#ffd23f,#5dff8a,#4dd2ff,#b45cff);-webkit-background-clip:text;background-clip:text;color:transparent;animation:rkPop .55s cubic-bezier(.2,1.6,.4,1),rkHue 2s linear infinite}
@@ -118,15 +119,15 @@ body.inapp #result #sheet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 
 @keyframes rkFl{0%{opacity:.85}100%{opacity:0}}
 #sheet.shk{animation:rkShk .35s}
 @keyframes rkShk{0%,100%{transform:translateX(-50%)}20%{transform:translateX(calc(-50% - 9px))}40%{transform:translateX(calc(-50% + 8px))}60%{transform:translateX(calc(-50% - 5px))}80%{transform:translateX(calc(-50% + 3px))}}
-#rName{display:inline-block;margin-top:8px;font-size:21px;font-weight:900;background:#2b2622;color:#fff;border-radius:10px;padding:5px 14px}
+#rName{display:inline-block;max-width:100%;box-sizing:border-box;margin-top:4px;font-size:17px;font-weight:900;background:#2b2622;color:#fff;border-radius:10px;padding:4px 12px;white-space:nowrap}
 #rCause{margin-top:8px;font-size:14px;font-weight:800;color:#6b5f55;line-height:1.5}
-#rBest{display:none;margin-top:6px;font-size:13px;font-weight:900;color:#fff;background:#f0a020;border-radius:999px;padding:3px 10px}
+#rBest{display:none;margin-left:6px;vertical-align:1px;font-size:11px;font-weight:900;color:#fff;background:#f0a020;border-radius:999px;padding:3px 10px}
 #rBest.on{display:inline-block}
 #rStats{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
 #rStats span{font-size:12px;font-weight:800;background:#efe6da;border-radius:8px;padding:4px 8px}
-.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:10px}
-.acts .btn{font-size:15px;padding:11px 16px}
-.acts .btn.main{font-size:19px;padding:13px 28px;flex-basis:100%;max-width:300px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.acts .btn{font-size:14px;padding:9px 14px}
+.acts .btn.main{font-size:18px;padding:11px 28px;flex-basis:100%;max-width:300px}
 .mini{display:flex;justify-content:center;gap:8px;margin-top:10px;align-items:center;flex-wrap:wrap}
 .rec{margin-top:14px;border-top:2px dashed #e0d3c2;padding-top:10px}
 .rec .t{font-size:13px;font-weight:900;margin-bottom:6px}
@@ -149,7 +150,7 @@ body.inapp #result #sheet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 
 .md .bb th{background:#efe6da}
 .md .bb a{color:#d9442b;font-weight:800}
 .md .bf{padding:10px 16px calc(env(safe-area-inset-bottom,0px) + 12px);border-top:2px solid #efe6da;text-align:center;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-#rkLine{margin:8px 0 0;font-size:14px;font-weight:800;text-align:center;min-height:20px}
+#rkLine{margin:6px 0 0;font-size:14px;font-weight:800;text-align:center;min-height:20px}
 #rkLine:empty{display:none}
 #rkLine b{color:#d9442b;font-size:18px}#rkLine .sm{font-size:11px;color:#8a7f74}
 #rkTabs{display:flex;gap:6px;padding:8px 16px 0}#rkTabs button{flex:1;font:inherit;font-size:14px;font-weight:900;padding:7px;border-radius:999px;border:1.5px solid #2b2622;background:#fff;color:#2b2622;cursor:pointer}#rkTabs button.on{background:#2b2622;color:#fff}#rkLine small{display:block;font-size:11px;color:#8a7f74}
@@ -207,11 +208,10 @@ body.inapp #result #sheet{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 
 <div id="result" class="scr">
   <div id="sheet">
     <div id="rHead">
-      <div id="rLbl">こんにゃくが登った高さ</div>
-      <div id="rH">0<small>m</small></div>
-      <div id="rRank"><small>ランク</small><span class="big"><span class="rays"></span><b></b></span></div>
+      <div id="rLbl">こんにゃくが登った高さ<span id="rBest">ベスト更新！</span></div>
+      <div id="rTop"><div id="rH">0<small>m</small></div>
+      <div id="rRank"><small>ランク</small><span class="big"><span class="rays"></span><b></b></span></div></div>
       <div id="rName"></div>
-      <div><span id="rBest">ベスト更新！</span></div>
     </div>
     <div id="rkLine"></div>
     <div class="acts">
@@ -1169,7 +1169,7 @@ function buildResult(){
   if(isBest){best=maxH;store('best',String(Math.round(maxH*1000)/1000))}
   resultData={h,hd,hm,name,letter,cmp,cause:causeText(),type:personality(),isBest,zone:ZONES[zoneIdx(h)].name};
   $('rH').innerHTML=hHTML(maxH);
-  $('rName').textContent=name;
+  $('rName').textContent=name;fitName();
   rankShow(letter);
   $('rBest').classList.toggle('on',isBest);
   $('rBestTxt').textContent='ベスト '+mstr(best);
@@ -1180,12 +1180,13 @@ function buildResult(){
 }
 // ランクの出し方：A以下はポンと出るだけ。S以上は1文字ずつドン！→後光→フラッシュ→紙吹雪。SS・SSSほど大きく派手に
 let rkTimers=[];
+function fitName(){const e=$('rName');e.style.fontSize='';let f=17;requestAnimationFrame(()=>{while(e.scrollWidth>e.clientWidth+1&&f>11){f-=.5;e.style.fontSize=f+'px'}})}
 function rankShow(L){
   rkTimers.forEach(clearTimeout);rkTimers=[];const R=$('rRank'),b=R.querySelector('b'),rays=R.querySelector('.rays'),gen=++rankShow.n;
   R.className='t-'+L;rays.classList.remove('on');b.style.setProperty('--rk',RKCOL[L]);b.className='r-'+L;
   const at=(ms,fn)=>rkTimers.push(setTimeout(()=>{if(state==='result'&&gen===rankShow.n)fn()},ms));
   if(!L.startsWith('S')){b.style.fontSize='';b.textContent=L;void b.offsetWidth;b.classList.add('pop');at(120,()=>SE.tick());return}
-  const n=L.length,size=[0,66,76,86][n];b.style.fontSize=size+'px';rays.style.setProperty('--rs',(size*2.4+n*30)+'px');
+  const n=L.length,size=[0,60,54,48][n];b.style.fontSize=size+'px';rays.style.setProperty('--rs',(size*2.4+n*30)+'px');
   b.innerHTML=[...L].map(c=>'<i>'+c+'</i>').join('');const step=n===3?260:300;
   [...b.children].forEach((el,i)=>at(200+i*step,()=>{el.classList.add('go');tone('square',380+i*140,180,.12,.09);tone('triangle',90,50,.18,.16);const sh=$('sheet');sh.classList.remove('shk');void sh.offsetWidth;sh.classList.add('shk')}));
   const fin=200+(n-1)*step+260;
