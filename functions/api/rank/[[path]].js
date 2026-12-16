@@ -23,6 +23,10 @@ const GAMES = {
   'ichirinsha-touge': { order: 'asc', min: 10, max: 150, maxTapsPerSec: 30, period: 'all', bucket: 0.5 },
   'ichirinsha-touge-1': { order: 'asc', min: 5, max: 60, maxTapsPerSec: 30, period: 'all', bucket: 0.5 },
   'ichirinsha-touge-2': { order: 'asc', min: 8, max: 100, maxTapsPerSec: 30, period: 'all', bucket: 0.5 },
+  // こんにゃく：登った高さ(m・画面に出る数字)。大きいほど上位・毎日リセット。プレイ全体の平均で「1秒に登れる高さ」の上限を見る（トランポリンで一気に登っても引っかからない）
+  'konnyaku-gake': { order: 'desc', min: 10, max: 30000, maxPerSec: 150, slack: 100, period: 'daily', bucket: 50, anon: '名無しのこんにゃく', also: ['konnyaku-gake-all'] },
+  // こんにゃくの歴代ランキング：自分では受け付けず、'konnyaku-gake' に送られた記録を同時に書く（見るのは board?game=konnyaku-gake-all）
+  'konnyaku-gake-all': { order: 'desc', min: 10, max: 30000, period: 'all', bucket: 50, anon: '名無しのこんにゃく', secondary: true },
 };
 const TOP_N = 100;
 const CACHE_SECONDS = 60;
@@ -47,7 +51,7 @@ export async function onRequest(ctx) {
 async function start({ request, env }) {
   const body = await readJson(request);
   const game = String(body?.game || '');
-  if (!GAMES[game]) return json({ ok: false, error: 'bad-game' }, 400);
+  if (!GAMES[game] || GAMES[game].secondary) return json({ ok: false, error: 'bad-game' }, 400);
   const sid = randomId();
   const now = nowSec();
   await env.DB.prepare('INSERT INTO rank_sessions (sid, game, t) VALUES (?, ?, ?)').bind(sid, game, now).run();
@@ -61,7 +65,7 @@ async function submit({ request, env, waitUntil }) {
   const body = await readJson(request);
   const game = String(body?.game || '');
   const cfg = GAMES[game];
-  if (!cfg) return json({ ok: false, error: 'bad-game' }, 400);
+  if (!cfg || cfg.secondary) return json({ ok: false, error: 'bad-game' }, 400);
 
   const sid = String(body.sid || '');
   const pid = String(body.pid || '');
@@ -79,14 +83,28 @@ async function submit({ request, env, waitUntil }) {
   if (elapsed > SESSION_MAX_AGE) return json({ ok: false, error: 'expired' }, 422);
   // ゲーム内では「せーの！」の前の待ち時間もあるので、サーバーの時計の方が必ず長くなる（1秒だけ誤差を許す）
   if (cfg.order === 'asc' && elapsed + 1 < score) return json({ ok: false, error: 'too-fast' }, 422);
+  // 高さ・点数のゲーム：サーバーが測った時間で、ありえない速さで登った記録は受け付けない（slack の分だけ誤差を許す）
+  if (cfg.maxPerSec && score > elapsed * cfg.maxPerSec + (cfg.slack || 10)) return json({ ok: false, error: 'too-fast' }, 422);
 
   // 連打回数のつじつま（両手でめちゃくちゃに連打する人もいるので、1秒に30回までは許す）
   const taps = Number(run.taps);
   if (Number.isFinite(taps) && cfg.order === 'asc' && taps > score * cfg.maxTapsPerSec) return json({ ok: false, error: 'bad-run' }, 422);
 
-  const name = cleanName(body.name);
-  const day = periodKey(cfg);
+  const name = cleanName(body.name, cfg.anon);
   const s = Math.round(score * 100) / 100;
+  const main = await saveScore(env, request, waitUntil, game, cfg, pid, name, s, now);
+  // 同時に書くランキング（例：今日＋歴代）。1回の送信で両方に記録する
+  const also = {};
+  for (const g2 of cfg.also || []) {
+    const c2 = GAMES[g2];
+    if (c2) also[g2] = await saveScore(env, request, waitUntil, g2, c2, pid, name, s, now);
+  }
+  return json({ ok: true, name, ...main, also });
+}
+
+// 1つのランキングに記録して、そのランキングでの順位・上位〇%・TOP100を返す
+async function saveScore(env, request, waitUntil, game, cfg, pid, name, s, now) {
+  const day = periodKey(cfg);
   const better = cfg.order === 'asc' ? 'excluded.score < rank_scores.score' : 'excluded.score > rank_scores.score';
   const old = await env.DB.prepare('SELECT score FROM rank_scores WHERE game = ? AND day = ? AND pid = ?').bind(game, day, pid).first('score');
   const improved = old == null || (cfg.order === 'asc' ? s < old : s > old);
@@ -115,7 +133,7 @@ async function submit({ request, env, waitUntil }) {
   waitUntil(putCache(request, game, { day, top }));
   const me = await short(pid);
   const idx = top.findIndex(r => r.key === me);
-  return json({ ok: true, day, name, rank: idx >= 0 ? top[idx].rank : null, best: myBest, pct: pos.pct, total: pos.total, top });
+  return { day, rank: idx >= 0 ? top[idx].rank : null, best: myBest, pct: pos.pct, total: pos.total, top };
 }
 
 async function board({ request, env, waitUntil }) {
@@ -181,12 +199,12 @@ async function putCache(request, game, data) {
 // 12文字まで。制御文字・< > は消す。NGワードを含むときは自動の名前に置きかえる。
 const NG = ['ちんこ', 'ちんぽ', 'まんこ', 'うんこ', 'せっくす', 'おっぱい', 'しね', 'ころす', 'きちがい', 'がいじ', 'ちょん', 'しなじん',
   'fuck', 'shit', 'sex', 'penis', 'pussy', 'dick', 'cock', 'nigger', 'nigga', 'bitch', 'porn', 'rape'];
-function cleanName(raw) {
+function cleanName(raw, anon = '名無しの一輪車乗り') {
   let n = String(raw || '').normalize('NFKC').replace(/[\p{Cc}\p{Cf}<>&"'`]/gu, '').replace(/\s+/g, ' ').trim();
   n = Array.from(n).slice(0, NAME_MAX).join('');
-  if (!n) return '名無しの一輪車乗り';
+  if (!n) return anon;
   const flat = n.toLowerCase().replace(/[\s\p{P}\p{S}ー〜~_]/gu, '').replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60));
-  if (NG.some(w => flat.includes(w))) return '名無しの一輪車乗り';
+  if (NG.some(w => flat.includes(w))) return anon;
   return n;
 }
 
