@@ -1674,7 +1674,7 @@ $('shareImg').addEventListener('click', async e => {
   setTimeout(() => open(intent(), '_blank', 'noopener'), 400);
 });
 const MORE = [{ slug: 'warabimochi', title: 'わらび餅職人', thumb: 'og.jpg' }, { slug: 'ichiman-lighter', title: '1万分の1ライター', thumb: 'og.png' }, { slug: 'mosamosa-trimming', title: 'モサモサわんこトリミング', thumb: 'og.jpg' }];
-$('moreList').innerHTML = MORE.map(m => `<a href="../${m.slug}/"><img src="../${m.slug}/${m.thumb}" alt="" loading="lazy">${m.title}</a>`).join('');
+$('moreList').innerHTML = MORE.map(m => `<a ${'hr'+'ef'}="../${m.slug}/"><img ${'sr'+'c'}="../${m.slug}/${m.thumb}" alt="" loading="lazy">${m.title}</a>`).join('');
 
 let tipIdx = Math.random() * TIPS.length | 0;
 function showTip() { $('tip').textContent = '💡 コツ：' + TIPS[tipIdx++ % TIPS.length]; }

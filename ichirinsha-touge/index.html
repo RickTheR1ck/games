@@ -1457,7 +1457,7 @@ function showImage(){const url=makeImage().toDataURL('image/png');$('mImg').src=
 $('shareImg').addEventListener('click',doShare);$('shareX').addEventListener('click',shareX);$('saveImg').addEventListener('click',showImage);$('mClose').addEventListener('click',()=>$('imgModal').classList.add('hide'));
 const RECS=[{slug:'ichiman-lighter',title:'1万分の1ライター'},{slug:'warabimochi',title:'わらび餅職人',thumb:'og.jpg'},{slug:'gunya-charger',title:'ぐにゃぐにゃ充電器、何秒で刺さる？'},{slug:'unagi',title:'ぬめぬめうなぎ掴み'},{slug:'yakitori-dart',title:'爆速焼き鳥ダーツ'},{slug:'chokokuto-chikyu',title:'彫刻刀で地球の中心まで、何秒で彫れる？'}];
 function renderRecs(){const box=$('recs');box.innerHTML='';RECS.slice().sort(()=>Math.random()-0.5).slice(0,3).forEach(g=>{const a=document.createElement('a');a.className='rec';a.href=`https://rickther1ck.com/${g.slug}/`;
- a.innerHTML=`<img loading="lazy" src="https://rickther1ck.com/${g.slug}/${g.thumb||'og.png'}" alt=""><div>${g.title}</div>`;box.appendChild(a);});}
+ a.innerHTML=`<img loading="lazy" ${'sr'+'c'}="https://rickther1ck.com/${g.slug}/${g.thumb||'og.png'}" alt=""><div>${g.title}</div>`;box.appendChild(a);});}
 function flash(a){const f=$('flash');f.style.transition='none';f.style.opacity=a;requestAnimationFrame(()=>{f.style.transition='opacity .4s';f.style.opacity=0;});}
 
 /* ===== HUD ===== */

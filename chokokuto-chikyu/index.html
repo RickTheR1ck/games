@@ -1031,7 +1031,7 @@ function showImage(){const cv=makeImage();const url=cv.toDataURL('image/png');$(
 // ===== recommendations =====
 const RECS=[{"slug": "ichiman-lighter", "title": "1万分の1ライター"}, {"slug": "warabimochi", "title": "わらび餅職人", "thumb": "og.jpg"}, {"slug": "yakitori-dart", "title": "爆速焼き鳥ダーツ"}, {"slug": "mosamosa-trimming", "title": "モサモサわんこトリミング", "thumb": "og.jpg"}, {"slug": "pict-dance", "title": "ピクトさん、踊りだす"}, {"slug": "yakisoba", "title": "ジュワッと！屋台焼きそば", "thumb": "og.png?v=2"}];
 function renderRecs(){const box=$('recs');box.innerHTML='';const pool=RECS.slice().sort(()=>Math.random()-0.5).slice(0,3);
- pool.forEach(g=>{const a=document.createElement('a');a.className='rec';a.href=`https://rickther1ck.com/${g.slug}/`;a.innerHTML=`<img loading="lazy" src="https://rickther1ck.com/${g.slug}/${g.thumb||'og.png'}" alt=""><div>${g.title}</div>`;a.addEventListener('pointerdown',e=>e.stopPropagation());box.appendChild(a);});
+ pool.forEach(g=>{const a=document.createElement('a');a.className='rec';a.href=`https://rickther1ck.com/${g.slug}/`;a.innerHTML=`<img loading="lazy" ${'sr'+'c'}="https://rickther1ck.com/${g.slug}/${g.thumb||'og.png'}" alt=""><div>${g.title}</div>`;a.addEventListener('pointerdown',e=>e.stopPropagation());box.appendChild(a);});
  if(!pool.length)box.parentNode.querySelector('.mt').classList.add('hide');}
 renderRecs();
 

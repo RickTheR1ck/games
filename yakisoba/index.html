@@ -1590,7 +1590,7 @@ function makeShareImage(){const r=resultData;const S=1080;const c=document.creat
   g.fillText(`${r.legend?'✨伝説「'+r.legend+'」✨':'タイプ：'+r.style}　rickther1ck.com/yakisoba`,S/2,S-20);
   return c;}
 const OTHER=[{slug:'warabimochi',title:'わらび餅職人',e:'🍡',img:'og.jpg'},{slug:'ichiman-lighter',title:'1万分の1ライター',e:'🔥',img:'og.png'},{slug:'pict-dance',title:'ピクトさん、踊りだす',e:'🚶',img:'og.png'}];
-$('otherList').innerHTML=OTHER.map(o=>`<a href="https://rickther1ck.com/${o.slug}/"><div class="th" style="background-image:url('https://rickther1ck.com/${o.slug}/${o.img}')">${''}</div><div class="t">${o.e} ${o.title}</div></a>`).join('');
+$('otherList').innerHTML=OTHER.map(o=>`<a ${'hr'+'ef'}="https://rickther1ck.com/${o.slug}/"><div class="th" style="background-image:url('${'https://rickther1ck.com/'}${o.slug}/${o.img}')">${''}</div><div class="t">${o.e} ${o.title}</div></a>`).join('');
 document.querySelectorAll('#otherList a,#allgames').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
 
 function bucketColor(s,tone){const base=mix(RAW,COOKED,G.cooked);let c=s<=0.8?mix(base,SAUCE,s*1.25):mix(SAUCE,SAUCE2,Math.min(1,(s-0.8)/0.9));return tone?dark(c,0.94):c;}

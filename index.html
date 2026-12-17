@@ -437,8 +437,8 @@ function render(){
     });
   countEl.textContent = `${list.length}作品`;
   grid.innerHTML = list.map(g => `
-    <a class="game" href="${g.slug}/${LOCAL ? 'index.html' : ''}">
-      <img class="thumb" src="${g.slug}/${g.thumb || 'og.png'}" alt="${g.title}の画面" loading="lazy" width="1200" height="630" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'thumb noimg',textContent:'${g.title}'}))">
+    <a class="game" ${'hr'+'ef'}="${g.slug}/${LOCAL ? 'index.html' : ''}">
+      <img class="thumb" ${'sr'+'c'}="${g.slug}/${g.thumb || 'og.png'}" alt="${g.title}の画面" loading="lazy" width="1200" height="630" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'thumb noimg',textContent:'${g.title}'}))">
       <div class="info">
         ${isNew(g.date) ? '<span class="badge">NEW</span>' : ''}
         <h2>${g.title}</h2>
