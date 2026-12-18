@@ -1562,7 +1562,8 @@ $('shareImg').addEventListener('click',e=>{e.stopPropagation();
   // everything synchronous so iOS keeps the tap → native share sheet with the image file (like わらび餅職人)
   let f=shareFile;try{if(!f){const c=shareCanvas||makeShareImage();if(c){shareCanvas=c;f=shareFile=canvasFileSync(c);}}}catch(_){}
   if(f&&navigator.share){let ok=true;try{if(navigator.canShare)ok=navigator.canShare({files:[f]});}catch(_){ok=false;}
-    if(ok){navigator.share({files:[f]}).catch(err=>{if(!err||err.name!=='AbortError')showImgBox();});return;}}
+    /* 画像だけだと投稿にURLもタグも付かないので、ほかのゲームと同じく本文（結果・タグ・URL）もいっしょに渡す */
+    if(ok){navigator.share({files:[f],text:shareText()+'\n'+URL_}).catch(err=>{if(!err||err.name!=='AbortError')showImgBox();});return;}}
   showImgBox();});
 function makeShareImage(){const r=resultData;const S=1080;const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
   const F='"Noto Sans JP","Hiragino Sans",sans-serif',INK='#2a1a10';
