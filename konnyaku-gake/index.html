@@ -657,7 +657,7 @@ function addMarker(m){
 /* ベストの旗 */
 let bestFlag=null;
 function setBestFlag(h){
-  if(bestFlag){scene.remove(bestFlag);bestFlag=null}
+  if(bestFlag){scene.remove(bestFlag);bestFlag.traverse(x=>{if(x.geometry)x.geometry.dispose();if(x.material&&x.material.map)x.material.map.dispose()});bestFlag=null}/* 古いベストの旗の形と画像もGPUから解放する（旗はリセットのたびに作り直すので） */
   if(!(h>0.5))return;
   const g=new THREE.Group();
   const pole=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.6,6),toon(0xeeeeee));pole.position.y=.8;g.add(pole);
@@ -825,7 +825,7 @@ function handTouch(c){
 /* ---------- パーティクル ---------- */
 const parts=[];const pGeo=new THREE.SphereGeometry(1,6,5);
 function burst(x,y,z,n,col,spd,size,up){for(let i=0;i<n;i++){const m=new THREE.Mesh(pGeo,new THREE.MeshBasicMaterial({color:col,transparent:true}));const s=size*rnd(.5,1.2);m.scale.setScalar(s);m.position.set(x,y,z);scene.add(m);const a=rnd(0,Math.PI*2);parts.push({m,vx:Math.cos(a)*spd*rnd(.3,1),vy:(up||0)+Math.abs(Math.sin(a))*spd*rnd(.3,1),vz:rnd(-1,1)*spd*.4,life:rnd(.4,.9),t:0,g:14,s})}}
-function confetti(x,y){const cols=[0xff4d4d,0xffd23f,0x3fd3ff,0x7cff6b,0xff7ad9,0xffffff];for(let i=0;i<70;i++){const m=new THREE.Mesh(new THREE.PlaneGeometry(1,.6),new THREE.MeshBasicMaterial({color:cols[i%6],side:THREE.DoubleSide,transparent:true}));const s=rnd(.15,.32);m.scale.setScalar(s);m.position.set(x,y,1.5);scene.add(m);const a=rnd(-Math.PI*.9,-Math.PI*.1);const sp=rnd(6,15);parts.push({m,vx:Math.cos(a)*sp,vy:-Math.sin(a)*sp,vz:rnd(-2,3),life:rnd(1.6,2.6),t:0,g:9,s,spin:rnd(-12,12)})}}
+function confetti(x,y){const cols=[0xff4d4d,0xffd23f,0x3fd3ff,0x7cff6b,0xff7ad9,0xffffff];const cg=confetti.geo||(confetti.geo=new THREE.PlaneGeometry(1,.6));/* 紙吹雪70枚の形は1つを使い回す（1枚ずつ作ると、結果のたびに形が70個ずつGPUに残る） */for(let i=0;i<70;i++){const m=new THREE.Mesh(cg,new THREE.MeshBasicMaterial({color:cols[i%6],side:THREE.DoubleSide,transparent:true}));const s=rnd(.15,.32);m.scale.setScalar(s);m.position.set(x,y,1.5);scene.add(m);const a=rnd(-Math.PI*.9,-Math.PI*.1);const sp=rnd(6,15);parts.push({m,vx:Math.cos(a)*sp,vy:-Math.sin(a)*sp,vz:rnd(-2,3),life:rnd(1.6,2.6),t:0,g:9,s,spin:rnd(-12,12)})}}
 function updParts(dt){for(let i=parts.length-1;i>=0;i--){const p=parts[i];p.t+=dt;p.vy-=p.g*dt;p.m.position.x+=p.vx*dt;p.m.position.y+=p.vy*dt;p.m.position.z+=p.vz*dt;if(p.spin){p.m.rotation.x+=p.spin*dt;p.m.rotation.y+=p.spin*.7*dt;p.vx*=.985}p.m.material.opacity=clamp(1-p.t/p.life);if(p.t>p.life){scene.remove(p.m);p.m.material.dispose();parts.splice(i,1)}}}
 
 /* 跳ねた跡 */
@@ -883,6 +883,12 @@ setBestFlag(best);
 $('tBest').textContent=best>0?'ベスト '+mstr(best):'';
 
 function resetWorld(){
+  /* 前のプレイで作った足場・目印・記録の札の「形」と「画像」を覚えておき、新しい世界を作ったあとで、もう使われていないものだけGPUから解放する。
+     scene.remove だけだとGPUに残り続け、リトライのたびにメモリが増える（1回あたり形およそ130個＋画像およそ15枚）。共有している形・画像は新しい世界でも使われているので解放されない */
+  const _oldG=new Set(),_oldT=new Set();
+  const _mats=x=>x.material?(Array.isArray(x.material)?x.material:[x.material]):[];
+  const _grab=o=>{if(o)o.traverse(x=>{if(x.geometry)_oldG.add(x.geometry);for(const m of _mats(x))if(m&&m.map)_oldT.add(m.map)})};
+  for(const L of ledges)_grab(L.g);for(const m of markers)_grab(m);for(const m of edges)_grab(m);_grab(recSpr);for(let i=1;i<chasers.length;i++){_grab(chasers[i].R&&chasers[i].R.grp);_grab(chasers[i].ex)}
   for(const L of ledges)scene.remove(L.g);ledges.length=0;
   for(const m of markers)scene.remove(m);markers.length=0;
   for(const m of edges)scene.remove(m);edges.length=0;edgeTop=-2;
@@ -898,9 +904,11 @@ function resetWorld(){
   maxH=0;playT=0;timeScale=1;hitstop=0;slowT=0;drag=null;bufferedJump=null;
   stats={jumps:0,falls:0,bigJump:0,powSum:0,lastLand:0,cause:'',idle:0,airStartY:0,lastFallAt:-9,by:'大将',joined:0,springs:0,dodges:0,near:0};
   camS.y=3;camS.look=3;camera.clearViewOffset();camera.near=.1;camera.far=900;camera.updateProjectionMatrix();
-  if(recSpr){scene.remove(recSpr);recSpr=null}
+  if(recSpr){scene.remove(recSpr);if(recSpr.material)recSpr.material.dispose();recSpr=null}
   scene.fog.near=40;scene.fog.far=120;
   setBestFlag(best);
+  if(_oldG.size||_oldT.size){const liveG=new Set(),liveT=new Set();scene.traverse(x=>{if(x.geometry)liveG.add(x.geometry);for(const m of _mats(x))if(m&&m.map)liveT.add(m.map)});
+    for(const g of _oldG)if(!liveG.has(g))g.dispose();for(const t of _oldT)if(!liveT.has(t))t.dispose();}
 }
 
 /* ---------- 離脱記録（研究用） ---------- */
