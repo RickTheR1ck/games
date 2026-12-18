@@ -427,8 +427,14 @@ function shake(a){shakeA=Math.max(shakeA,a*CFG.shake)}
 function stop(t){hitstop=Math.max(hitstop,t??CFG.hitstop)}
 function toast(t,col='#fff',size=40){const el=$('toast');el.textContent=t;el.style.color=col;el.style.fontSize=size+'px';el.style.opacity=1;toastT=.9;}
 function setHint(t){const h=$('hint');if(h._t!==t){h._t=t;h.innerHTML=t;}}
-function btn(text,hot=false,fn=null){const b=$('btnMain');if(!text){b.style.display='none';b.onclick=null;return;}b.textContent=text;b.className=hot?'hot':'';b.style.display='block';b.onclick=e=>{e.stopPropagation();initAudio();fn&&fn();};}
+function btn(text,hot=false,fn=null){const b=$('btnMain');if(!text){b.style.display='none';b.onclick=null;return;}b.textContent=text;b.className=hot?'hot':'';b.style.display='block';b.onclick=e=>{e.stopPropagation();if(e.type==='click'&&performance.now()-btnTouchT<700)return;initAudio();fn&&fn();};}
 $('btnMain').addEventListener('pointerdown',e=>e.stopPropagation());
+/* スマホでは、別の指で混ぜている最中のタップや、スワイプ直後のタップに click が来ないことがある（2本目の指のタップは click にならない）。
+   「火を止める！」のような急ぐボタンが空振りしないよう、指のタップは touchend で受ける。あとから来る click は二重にならないよう無視する。 */
+let btnTouchT=0;
+$('btnMain').addEventListener('touchend',e=>{const b=$('btnMain');if(!b.onclick)return;const t=e.changedTouches&&e.changedTouches[0],r=b.getBoundingClientRect();
+ if(t&&(t.clientX<r.left-8||t.clientX>r.right+8||t.clientY<r.top-8||t.clientY>r.bottom+8))return;
+ if(e.cancelable)e.preventDefault();btnTouchT=performance.now();b.onclick(e);},{passive:false});
 const W=(x,y=0)=>[x*.01,y];// helper
 function dustW(x,y,z,n,sp=.6,col){for(let i=0;i<n;i++)addP({x:x+rand(-.05,.05),y:y+rand(0,.05),z:z+rand(-.05,.05),vx:rand(-sp,sp),vy:rand(0,sp*1.2),vz:rand(-sp,sp),g:2.5,drag:.93,life:rand(.4,1),max:1,size:rand(.012,.03),c:col||[...FLV.dust[(Math.random()*3)|0],1],floor:y-.01});}
 
