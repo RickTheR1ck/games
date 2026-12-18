@@ -1740,7 +1740,9 @@ window.addEventListener('keydown',e=>{
 
 /* ================= 開始 ================= */
 function startGame(){
-  if(window.rickPlay)rickPlay(SLUG);
+  /* 「もう一回」は読み込み直しなので、play-count.js の「同じゲームは15秒に1回まで」が毎回リセットされる。前に数えた時刻を覚えておいて、ほかのゲームと同じ数え方にそろえる */
+  {let t0=0;try{t0=+sessionStorage.getItem(SLUG+'_cnt')||0;}catch(e){}
+   if(window.rickPlay&&Date.now()-t0>=15000){rickPlay(SLUG);try{sessionStorage.setItem(SLUG+'_cnt',String(Date.now()));}catch(e){}}}
   initAudio();startRoomTone();
   state='play';
   $('title').classList.add('hide');$('sitelink').classList.add('hide');
@@ -1834,7 +1836,9 @@ spawnPod();
 requestAnimationFrame(loop);
 
 let auto=false;try{auto=sessionStorage.getItem(SLUG+'_auto')==='1';sessionStorage.removeItem(SLUG+'_auto');}catch(e){}
-if(auto)startGame();
+/* 「もう一回」は読み込み直してすぐ始める。プレイ回数のスクリプト（play-count.js は defer）より先に始めると rickPlay がまだ無く、2回目以降のプレイが数えられないので、読み込みが終わってから始める */
+if(auto){$('title').classList.add('hide');$('sitelink').classList.add('hide');
+  if(window.rickPlay||document.readyState!=='loading')startGame();else document.addEventListener('DOMContentLoaded',startGame,{once:true});}
 })();
 </script>
 <!-- rk-menu:start サイト共通のメニュー（左上の丸い≡ボタンで開く。どの画面でも左上に固定。遊び方とサイト内のリンク。ゲームの処理・セーブデータには触らない） -->
