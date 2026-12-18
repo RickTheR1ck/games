@@ -163,6 +163,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-actio
 #hud,#bottom,#hint{transition:opacity .5s}
 body.cine #hud,body.cine #bottom,body.cine #hint{opacity:0;pointer-events:none}
 body.cine #hud *,body.cine #bottom *{pointer-events:none}
+/* Xなどのアプリ内ブラウザ：下のバーに隠れないよう、下のボタン・カードを持ち上げる */
+body.inapp #bottom{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.inapp #card{bottom:calc(140px + env(safe-area-inset-bottom))}
+body.inapp #fireOv .act{margin-bottom:calc(104px + env(safe-area-inset-bottom))}
+body.inapp #title{padding-bottom:calc(9vh + 64px + env(safe-area-inset-bottom))}
+body.inapp #hint{top:calc(50% - 48px)}
 body.titling #stats{opacity:0}
 .btnX{background:#000;border:1px solid #444;color:#fff}
 .btnFire{background:var(--fire);color:#1a0800;border-color:var(--fire)}
@@ -328,6 +334,9 @@ body.titling #stats{opacity:0}
 'use strict';
 (function(){
 const DEBUG = /[?&]debug=1/.test(location.search) || location.hash === '#debug';
+// Xなどのアプリ内ブラウザでは画面下にバーが重なるので、下のボタン類を持ち上げる（?inapp でテスト）
+const INAPP = /Twitter|TwitterAndroid|Line\/|Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent) || /[?&]inapp/.test(location.search);
+if (INAPP) document.body.classList.add('inapp');
 const SLUG = 'ichiman-lighter';
 const GAME_URL = 'https://rickther1ck.com/' + SLUG + '/';
 const HASH = '1万分の1ライター';
@@ -2139,7 +2148,9 @@ if (save.strikes > 0) $('titleRec').textContent = 'これまで ' + save.strikes
 // ================= レイアウト =================
 function resize(){
   const w = window.innerWidth, h = window.innerHeight;
-  renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  if (INAPP) camera.setViewOffset(w, h, 0, Math.round(Math.min(48, h * .06)), w, h); // 持ち上げたカードとライターが重ならないよう、絵を少し上へ
+  camera.updateProjectionMatrix();
   const H = 7.6, W = 4.2; const k = 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
   baseDist = Math.max(H, W / camera.aspect) / k;
   if (state !== 'tease' && !burning) camDistT = baseDist;
