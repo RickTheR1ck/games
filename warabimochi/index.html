@@ -39,6 +39,12 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 #mute{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;width:38px;height:38px;border-radius:50%;border:none;background:#0006;color:#fff;font-size:18px;z-index:20;cursor:pointer}
 #btnMain{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:14px 30px;font-size:19px;font-weight:700;border:none;border-radius:40px;background:linear-gradient(#f3dca3,#d6a85a);color:#3a2410;box-shadow:0 5px 0 #8a5d27,0 8px 18px #0008;display:none;cursor:pointer;white-space:nowrap;z-index:5}
 #btnMain:active{transform:translateX(-50%) translateY(3px);box-shadow:0 2px 0 #8a5d27}
+/* Xなどのアプリ内ブラウザ：画面下に出るバーにボタンが隠れないよう、下のボタン類を持ち上げる（確認用に ?inapp でも有効） */
+body.inapp #btnMain{bottom:calc(92px + env(safe-area-inset-bottom))}
+body.inapp #result{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.inapp #title .tap{bottom:calc(13vh + 66px + env(safe-area-inset-bottom))}
+body.inapp #title .best{bottom:calc(8vh + 66px + env(safe-area-inset-bottom))}
+body.inapp #title #tDex,body.inapp #title .rhow-open.rh-wara{bottom:calc(3.5vh + 66px + env(safe-area-inset-bottom))}
 #btnMain.hot{background:linear-gradient(#ffb36b,#e0592a);color:#fff;box-shadow:0 5px 0 #8f2d12,0 8px 18px #0008}
 #toast{position:fixed;left:0;right:0;top:36%;text-align:center;font-size:40px;font-weight:900;pointer-events:none;text-shadow:0 3px 0 #5b3612,0 6px 18px #000b;opacity:0;transition:opacity .15s;white-space:nowrap}
 #card{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:#0007;pointer-events:none;text-align:center}
@@ -421,8 +427,14 @@ function shake(a){shakeA=Math.max(shakeA,a*CFG.shake)}
 function stop(t){hitstop=Math.max(hitstop,t??CFG.hitstop)}
 function toast(t,col='#fff',size=40){const el=$('toast');el.textContent=t;el.style.color=col;el.style.fontSize=size+'px';el.style.opacity=1;toastT=.9;}
 function setHint(t){const h=$('hint');if(h._t!==t){h._t=t;h.innerHTML=t;}}
-function btn(text,hot=false,fn=null){const b=$('btnMain');if(!text){b.style.display='none';b.onclick=null;return;}b.textContent=text;b.className=hot?'hot':'';b.style.display='block';b.onclick=e=>{e.stopPropagation();initAudio();fn&&fn();};}
+function btn(text,hot=false,fn=null){const b=$('btnMain');if(!text){b.style.display='none';b.onclick=null;return;}b.textContent=text;b.className=hot?'hot':'';b.style.display='block';b.onclick=e=>{e.stopPropagation();if(e.type==='click'&&performance.now()-btnTouchT<700)return;initAudio();fn&&fn();};}
 $('btnMain').addEventListener('pointerdown',e=>e.stopPropagation());
+/* スマホでは、別の指で混ぜている最中のタップや、スワイプ直後のタップに click が来ないことがある（2本目の指のタップは click にならない）。
+   「火を止める！」のような急ぐボタンが空振りしないよう、指のタップは touchend で受ける。あとから来る click は二重にならないよう無視する。 */
+let btnTouchT=0;
+$('btnMain').addEventListener('touchend',e=>{const b=$('btnMain');if(!b.onclick)return;const t=e.changedTouches&&e.changedTouches[0],r=b.getBoundingClientRect();
+ if(t&&(t.clientX<r.left-8||t.clientX>r.right+8||t.clientY<r.top-8||t.clientY>r.bottom+8))return;
+ if(e.cancelable)e.preventDefault();btnTouchT=performance.now();b.onclick(e);},{passive:false});
 const W=(x,y=0)=>[x*.01,y];// helper
 function dustW(x,y,z,n,sp=.6,col){for(let i=0;i<n;i++)addP({x:x+rand(-.05,.05),y:y+rand(0,.05),z:z+rand(-.05,.05),vx:rand(-sp,sp),vy:rand(0,sp*1.2),vz:rand(-sp,sp),g:2.5,drag:.93,life:rand(.4,1),max:1,size:rand(.012,.03),c:col||[...FLV.dust[(Math.random()*3)|0],1],floor:y-.01});}
 
@@ -807,6 +819,8 @@ function demoFinal(score){initAudio();newGame();G.demo=true;const sc=score>=95?[
  const ps=[];for(let i=0;i<12;i++){const b=new MochiBlob(0,0,rrectOffs(rand(40,46),rand(36,42),28));Object.assign(b,{srcA:260*192/12,milk:.05,covT:.96,covB:.94,syrup:.6,cov:.95});ps.push(b);}G.pieces5=ps;
  ['title','flavor','result','dex'].forEach(id=>$(id).style.display='none');$('card').style.display='none';parts=[];setScene(FINAL);}
 // ===== 撮影モード（?rec=1）：リンクとミュートを隠し、指の位置を丸で表示。記録は保存しない =====
+/* Xなどのアプリ内ブラウザでは画面下にバーが重なるので、印をつけておく（下のボタンを持ち上げる。CSSの body.inapp） */
+if(/Twitter|TwitterAndroid|Line\/|Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent)||/[?&]inapp/.test(location.search))document.body.classList.add('inapp');
 const REC=/[?&]rec=1/.test(location.search),REC_LEG=REC&&/[?&]legend=1/.test(location.search);
 if(REC){const st=document.createElement('style');st.textContent='#site,#mute{display:none!important}';document.head.appendChild(st);
  const f=document.createElement('div');f.style.cssText='position:fixed;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid rgba(255,255,255,.85);box-shadow:0 0 10px rgba(0,0,0,.35);pointer-events:none;z-index:60;display:none;transition:transform .08s';document.body.appendChild(f);
