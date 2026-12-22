@@ -121,12 +121,21 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
       </select>
     </label>
   </div>
-  <p class="count" id="count">17作品</p>
+  <p class="count" id="count">18作品</p>
 
   <main class="grid" id="grid">
     <!-- 下の一覧は、JavaScriptが動かない環境（検索エンジンなど）向けの控え。
          ページを開くと、スクリプトの GAMES から作った一覧にそのまま置きかわる。
          ゲームを追加したら、ここにも同じカードを1枚足しておく。 -->
+    <a class="game" href="ame-rta/">
+      <img class="thumb" src="ame-rta/og.png" alt="そのアメ、何秒で開けられる？の画面" loading="lazy" width="1200" height="630">
+      <div class="info">
+        <span class="badge">NEW</span>
+        <h2>そのアメ、何秒で開けられる？</h2>
+        <p>包み紙のねじりを戻して、左右にパッと開けるまでのタイムアタック。中身は開けるまでわからない。いちごアメ、目のついたアメ、月、地球、そして1000分の1のブラックホール。何秒で開けられる？</p>
+        <div class="meta"><span class="tag">3D</span><span class="tag">タイムアタック</span><span class="tag">図鑑</span><span class="date">2026.12.22</span></div>
+      </div>
+    </a>
     <a class="game" href="rainen-no-kanji/">
       <img class="thumb" src="rainen-no-kanji/og.png" alt="来年の漢字、ちゃんと漢字が出る？の画面" loading="lazy" width="1200" height="630">
       <div class="info">
@@ -298,6 +307,13 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 /* ゲームを足すときは、ここに1件追加するだけ。
    slug = GitHubのフォルダ名 / thumb は省略するとそのフォルダの og.png を使う（og.jpg なら thumb: "og.jpg"） */
 const GAMES = [
+  {
+    slug: "ame-rta",
+    title: "そのアメ、何秒で開けられる？",
+    desc: "包み紙のねじりを戻して、左右にパッと開けるまでのタイムアタック。中身は開けるまでわからない。いちごアメ、目のついたアメ、月、地球、そして1000分の1のブラックホール。何秒で開けられる？",
+    tags: ["3D", "タイムアタック", "図鑑"],
+    date: "2026-12-22"
+  },
   {
     slug: "rainen-no-kanji",
     title: "来年の漢字、ちゃんと漢字が出る？",
