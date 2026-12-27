@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>制作ノート「わらび餅職人」｜リックザリック ゲーム置き場</title>
+<meta name="description" content="ブラウザゲーム「わらび餅職人」の制作ノート。思いついたきっかけ、切る工程を作り直した理由、ぷるぷる感へのこだわり、公開後の反応と数字、次のゲームに活かしたことを、作者が書きました。">
+<link rel="canonical" href="https://rickther1ck.com/notes/warabimochi/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="制作ノート「わらび餅職人」">
+<meta property="og:url" content="https://rickther1ck.com/notes/warabimochi/">
+<meta property="og:image" content="https://rickther1ck.com/warabimochi/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="../../pages.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6925940726454699"
+     crossorigin="anonymous"></script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+.hero{display:block;margin:4px 0 18px;border:4px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:4px 4px 0 var(--line)}
+.hero img{display:block;width:100%;height:auto}
+.play{display:inline-flex;align-items:center;gap:8px;font:900 17px var(--body);text-decoration:none;padding:12px 26px;margin:4px 0 8px;
+  border:4px solid var(--line);border-radius:999px;background:var(--pop);color:#fff;box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.doc a.play{color:#fff}
+.play:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}
+.play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.center{text-align:center}
+.lead{font-size:1.06em;font-weight:700}
+.fig{margin:4px auto 14px;max-width:420px}
+.fig img{display:block;width:100%;height:auto;border:4px solid var(--line);border-radius:12px;box-shadow:4px 4px 0 var(--line)}
+.fig figcaption{margin-top:8px;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+@media (prefers-reduced-motion:reduce){.play{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true">R</span>
+      <b>リックザリック<small>ゲーム置き場</small></b>
+    </a>
+    <nav class="site-nav" aria-label="メニュー">
+      <a href="../../">ゲーム一覧</a>
+      <a href="../../asobikata/">遊び方ガイド</a>
+      <a href="../../about/">このサイトについて</a>
+      <a href="../../contact/">お問い合わせ</a>
+    </nav>
+  </header>
+
+  <p class="crumb"><a href="../../">ゲーム一覧</a> ／ <a href="../">制作ノート</a> ／ わらび餅職人</p>
+
+  <main class="doc">
+    <p class="sublead">制作ノート</p>
+    <h1>わらび餅職人</h1>
+    <p class="updated">2026年12月22日</p>
+    <p class="lead">ぷるぷるを切る気持ちよさを、ゲームにしたかった。</p>
+
+    <a class="hero" href="../../warabimochi/"><img src="../../warabimochi/og.jpg" alt="わらび餅職人のゲーム画面" width="1200" height="630"></a>
+
+    <p>「わらび餅職人」は、2026年11月に公開した、わらび餅を作るゲームです！どう思いついて、どこにこだわって、公開してから何が起きたのかを書いていきます～</p>
+
+    <h2>きっかけは、1本のショート動画</h2>
+    <p>まず、僕自身わらび餅がめっちゃ好きです！</p>
+    <p>それと、YouTube のショート動画で、ぷるぷるのわらび餅を切ってる動画を見て、ぷるぷるが分離するのが「気持ちいい！」って思ったのが、発想の起源です。</p>
+
+    <h2>工程は、本物のわらび餅づくりから</h2>
+    <p>ゲームは「混ぜる・練る・切る・まぶす・かける」の5つの工程。これは実際のわらび餅の作り方を参考にしました。</p>
+    <p>大まかな流れは、最初に作ったときから変わってないです。</p>
+
+    <h2>変えたのは「切る」工程</h2>
+    <p>大きく変えたのは、切るところ。</p>
+    <p>最初は、まっすぐに縦横にしか切れなかったです。それを、斜めに切ったらその形で切れて、その形のまま最後のお皿に乗るようにしました。</p>
+    <p>自由な形で切れたら、結果の画面に個性が出せると思ったからです！</p>
+
+    <h2>いちばんこだわったのは、ぷるぷる感</h2>
+    <p>切るときと、結果画面でのぷるぷる感は、かなり意識しました。</p>
+    <p>そもそもの始まり、コンセプトの部分が「ぷるぷる気持ちいい！」だったから、ここが弱いと意味がないなーと思ったからです。</p>
+
+    <h2>質感は、AI と4〜5回やり直した</h2>
+    <p>このゲームは AI と一緒に作ってる。もちっと感や粉っぽさを出すために、AI と4〜5回は壁打ちしました。</p>
+    <p>一番むずかしかったのは、きな粉！きな粉の模様を立体の餅に貼ると、餅の側面で模様が引き伸ばされて「筋」になっちゃう。見た瞬間に作り物っぽくなるので、貼り方の調整を何回かやり直しました。</p>
+
+    <h2>苦労したこと</h2>
+    <p>細かく切ると、最後のお皿で餅の数が減っちゃう不具合がありました。これを直すのに時間かかりました。</p>
+
+    <h2>公開してからの反応</h2>
+    <p>X に投稿した結果は、こんな感じ。</p>
+    <div class="table-scroll">
+    <table>
+      <tr><th>表示回数</th><td>10.9万</td></tr>
+      <tr><th>いいね</th><td>779</td></tr>
+      <tr><th>ブックマーク</th><td>513</td></tr>
+      <tr><th>リポスト</th><td>79</td></tr>
+    </table>
+    </div>
+    <p>うれしかったのは、プレイ回数が多かったこと。今は約47万回！</p>
+    <p>びっくりしたのは、僕の投稿よりも、遊んでくれた人の結果画面の投稿のほうが伸びたこと。その投稿は56.7万回表示されて、5,500いいねまでいってた!驚き!</p>
+    <p>数字で見てもそう。僕が返信に貼ったリンクのクリックは1.4万なのに、サイトの訪問は、集計した時点で21万あった。この差の大部分は、シェアされた投稿から来てくれた人だと思う。</p>
+    <p>結果画面の質感にこだわったかいがあったー！</p>
+
+    <h2>公開の翌日、無料枠を超えた</h2>
+    <p>うれしい反面、困ったことも起きた。公開した翌日に、サイトを置いてる Cloudflare から「無料で使える上限を超えました」ってメールが来ました。</p>
+    <p>調べたら、原因はわらび餅職人へのアクセスが一気に増えたことだった。このままだとサイトの一部の機能が止まるかもしれなかったので、月5ドルの有料プランに切り替えました。</p>
+
+    <h2>今ふり返って、直したいところ</h2>
+    <p>「まぶす」と「かける」のところの UI が見づらいかなーって思ってます。餅の1つ1つに「上」「下」の印が出るから、認知負荷が高いかも。</p>
+    <figure class="fig">
+      <img src="mabusu.jpg" alt="まぶす工程の画面。餅の1つ1つに「上」「下」の印が出ている" width="800" height="906" loading="lazy">
+      <figcaption>「まぶす」の工程。餅ごとに「上」「下」の印が出る。</figcaption>
+    </figure>
+    <p>色で分けて、少し点滅させるくらいでもよかったかも？</p>
+
+    <h2>次のゲームに活かしたこと</h2>
+    <p>この経験で変わったことは2つ。</p>
+    <p>1つ目。工程を進めて食べ物を作る系のゲームは人気なのでは？と思って、同じタイプを何本も作るようになった。</p>
+    <p>2つ目。結果画面を「共有したくなるもの」にする意識をするようになった。</p>
+
+    <p class="center"><a class="play" href="../../warabimochi/">▶ わらび餅職人を遊ぶ</a></p>
+
+    <h2>あわせて読む</h2>
+    <ul>
+      <li><a href="../../warabimochi/asobikata/">わらび餅職人の遊び方・コツ</a></li>
+      <li><a href="../">制作ノートの一覧を見る</a></li>
+    </ul>
+  </main>
+
+  <footer>
+    <nav class="foot-nav" aria-label="サイト情報">
+      <a href="../../">ゲーム一覧</a>
+      <a href="../../asobikata/">遊び方ガイド</a>
+      <a href="../../notes/">制作ノート</a>
+      <a href="../../about/">このサイトについて</a>
+      <a href="../../privacy/">プライバシーポリシー</a>
+      <a href="../../contact/">お問い合わせ</a>
+    </nav>
+    <span>© 2026 リックザリック</span>
+    <span>rickther1ck.com</span>
+  </footer>
+</div>
+<script>
+/* パソコンでファイルを直接開いたとき（file://）でも、フォルダへのリンクが index.html を開くようにする */
+if (location.protocol === 'file:') document.querySelectorAll('a[href$="/"]').forEach(a => { if (!/^https?:/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + 'index.html'); });
+</script>
+</body>
+</html>
