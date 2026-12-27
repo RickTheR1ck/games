@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>制作ノート「1万分の1ライター」｜リックザリック ゲーム置き場</title>
+<meta name="description" content="ブラウザゲーム「1万分の1ライター」の制作ノート。思いついたきっかけ、1万分の1にした理由、図鑑を入れた理由、公開後の反応と数字、次のゲームに活かしたことを、作者が書きました。">
+<link rel="canonical" href="https://rickther1ck.com/notes/ichiman-lighter/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="制作ノート「1万分の1ライター」">
+<meta property="og:url" content="https://rickther1ck.com/notes/ichiman-lighter/">
+<meta property="og:image" content="https://rickther1ck.com/ichiman-lighter/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="../../pages.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6925940726454699"
+     crossorigin="anonymous"></script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+.hero{display:block;margin:4px 0 18px;border:4px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:4px 4px 0 var(--line)}
+.hero img{display:block;width:100%;height:auto}
+.play{display:inline-flex;align-items:center;gap:8px;font:900 17px var(--body);text-decoration:none;padding:12px 26px;margin:4px 0 8px;
+  border:4px solid var(--line);border-radius:999px;background:var(--pop);color:#fff;box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.doc a.play{color:#fff}
+.play:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}
+.play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.center{text-align:center}
+.lead{font-size:1.06em;font-weight:700}
+.fig{margin:4px auto 14px;max-width:420px}
+.fig img{display:block;width:100%;height:auto;border:4px solid var(--line);border-radius:12px;box-shadow:4px 4px 0 var(--line)}
+.fig figcaption{margin-top:8px;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+@media (prefers-reduced-motion:reduce){.play{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true">R</span>
+      <b>リックザリック<small>ゲーム置き場</small></b>
+    </a>
+    <nav class="site-nav" aria-label="メニュー">
+      <a href="../../">ゲーム一覧</a>
+      <a href="../../asobikata/">遊び方ガイド</a>
+      <a href="../../notes/">制作ノート</a>
+      <a href="../../about/">このサイトについて</a>
+      <a href="../../contact/">お問い合わせ</a>
+    </nav>
+  </header>
+
+  <p class="crumb"><a href="../../">ゲーム一覧</a> ／ <a href="../">制作ノート</a> ／ 1万分の1ライター</p>
+
+  <main class="doc">
+    <p class="sublead">制作ノート</p>
+    <h1>1万分の1ライター</h1>
+    <p class="updated">2026年12月28日</p>
+    <p class="lead">こすって、1万分の1で火がつく。それだけのゲームですー！</p>
+
+    <a class="hero" href="../../ichiman-lighter/"><img src="../../ichiman-lighter/og.png" alt="1万分の1ライターのゲーム画面" width="1200" height="630"></a>
+
+    <p>「1万分の1ライター」は、2026年11月に公開したゲームです！暗闇に浮かぶライターをこすると、1万分の1の確率で火がつきます。それ以外は、変なものが出ます。どう思いついて、どこにこだわって、公開してから何が起きたのかを、ゆる～く書いていきます！</p>
+
+    <h2>きっかけは、初めてライターをつけたこと</h2>
+    <p>ゲームを作る少し前に、初めてライターをつけました。最初はまじでつかなくて、何度かやるうちに、ついた瞬間がくっそ気持ちよかったです！その気持ちよさを、そのままゲームに落とし込みました。</p>
+
+    <h2>元にしたゲーム</h2>
+    <p>元にしたのは「勇者シミュレーター」というゲームです。「剣を抜く → よくわからないものが出る」のサイクルがまじで面白くて、そこはそのまま残してます。</p>
+    <p>変えたのは主に2つ！1回を短くしてテンポを上げたのと、レアリティをはっきりさせたことですー。</p>
+    <p>飽きないための「異変」の要素は、「ピーナッツとピスタチオを交互に並べ続けないとめちゃくちゃ怒られるゲーム」を参考にしました。</p>
+
+    <h2>なぜ「1万分の1」にしたのか</h2>
+    <p>正直、1000分の1と迷いました。</p>
+    <p>目指したのは、初めて火がついた人が、誰かに共有したくなる確率です。</p>
+    <p>10万分の1のほうが共有したくなるくね？って思うかもですが、単純に「無理！」って思われてしまいそうでした。そうなると、最初に共有してくれる人がそもそも現れないかも！って思ったんです。</p>
+    <p>なので、間をとって1万！タイトルの見た目もシンプルですしね～</p>
+
+    <h2>図鑑を入れた理由</h2>
+    <p>人は、長期の目標がはっきりしていて、進み具合が具体的に見えて、先の利益が想像しやすいと、長く続けるほうを選びやすくなるんですよね。</p>
+    <p>この心理を使いたくて、自分の進行度が目に見えてわかるように、図鑑を入れてます！</p>
+
+    <h2>気に入っている「変なもの」</h2>
+    <p>図鑑の中で一番気に入ってるのは、「たいよう（熱くない）」です！最高レアのURで、説明は「惜しい。火ではない。」。</p>
+    <p>火と関連してるのに、火以上に熱いものが出てきちゃってるとこが好きです。このゲームを紹介してくれた YouTube のショート動画があって、そのコメント欄でも人気でした。「かわいい」ってコメントにいいねが140以上ついてて、面白かったです。</p>
+    <p>もう1つは「ハトの羽」と「ハト」。ノーマルの「ハトの羽」の説明は「本体はどこへ行った。」で、SRの「ハト」の説明は「羽の持ち主。」です。羽を先に見た人だけが、あとで「お前か！」ってなります。</p>
+
+    <h2>ライターの見た目と音は、めっちゃこだわった</h2>
+    <p>このゲームは AI と一緒に作ってます。当時の AI は、広いマップを全部きれいに作るのはまじで難しかったです。</p>
+    <p>でも、暗闇にライターが1つあるだけの状況なら、見た目をこだわれるだろう！と思って、できる限りライターの見た目をこだわりました。</p>
+    <p>音も、ありえんほど何度もこするゲームなので、聞いていて気持ちいい音を目指しました！</p>
+
+    <h2>公開してからの反応</h2>
+    <p>プレイ動画つきで X に投稿したら、約32万回表示されて、約2,300いいね、約1,300ブックマークがつきました（2026年12月28日時点）。</p>
+    <p>プレイ回数は、今では約53万回になりました！</p>
+    <p>X だけじゃなくて、YouTube でもショート動画で紹介してくれた人がいました。その動画には、約7,100の高評価と176件のコメントがついてます（2026年12月28日時点）。</p>
+    <p>コメント欄には、「1000回を超えると、SSRまでの演出すらうざくなってくる恐ろしいゲーム」って感じのコメントもありました（いいね250以上）。これは予想どおりです！</p>
+    <p>投稿してからは、まじでびっくりでした！初めてここまでバズったので、完全にパニック状態でした。</p>
+    <p>「火がついた」という報告や、「変なの出たw」みたいな反応がうれしかったです！</p>
+    <p>特に笑ったのは、4万回近くこすっても火がつかない人がいたこと。まじで面白かったですw</p>
+
+    <h2>動画に入れなかったもの</h2>
+    <p>投稿した動画には、火がつくシーンをわざと入れませんでした。「火がついたらどうなる？」って思ってもらって、遊んでもらうためです。</p>
+
+    <h2>今ふり返って、直したいところ</h2>
+    <p>今考えると、このゲームをもっと拡張する方向の投稿をすればよかったなーって思ってます。</p>
+    <p>例えば、「10万分の1の確率で青い炎がつく！」とか。</p>
+    <p>これによってもっと継続してゲームをプレイしてもらえ、ゲームの寿命が長引けるかもって思いました。</p>
+
+    <h2>次のゲームに活かしたこと</h2>
+    <p>「遊んでいると、ランダムに異変が起きる！」という型は、ほかのゲームにも使えるな～と思いました。</p>
+    <p>実際に、枝豆をどんぶりに100個入れるゲーム「<a href="../../edamame-don/">枝豆、100個入る？</a>」を作るときにも、この型を使ってます。</p>
+    <p>ライターと変えたのは、異変の中身です。枝豆のほうはコンセプトが「枝豆！」なので、異変のほとんどが枝豆関連になってます。</p>
+    <p>枝豆がこっちを見てきたり、絵画の顔が枝豆だったり、大量の枝豆が現れたり、などなど。</p>
+    <p>そっちの投稿は、約27万回表示されて、約1,200いいね、約900ブックマークでした（2026年12月28日時点）。</p>
+
+    <p class="center"><a class="play" href="../../ichiman-lighter/">▶ 1万分の1ライターを遊ぶ</a></p>
+
+    <h2>あわせて読む</h2>
+    <ul>
+      <li><a href="../../ichiman-lighter/asobikata/">1万分の1ライターの遊び方・コツ</a></li>
+      <li><a href="../">制作ノートの一覧を見る</a></li>
+    </ul>
+  </main>
+
+  <footer>
+    <nav class="foot-nav" aria-label="サイト情報">
+      <a href="../../">ゲーム一覧</a>
+      <a href="../../asobikata/">遊び方ガイド</a>
+      <a href="../../notes/">制作ノート</a>
+      <a href="../../about/">このサイトについて</a>
+      <a href="../../privacy/">プライバシーポリシー</a>
+      <a href="../../contact/">お問い合わせ</a>
+    </nav>
+    <span>© 2026 リックザリック</span>
+    <span>rickther1ck.com</span>
+  </footer>
+</div>
+<script>
+/* パソコンでファイルを直接開いたとき（file://）でも、フォルダへのリンクが index.html を開くようにする */
+if (location.protocol === 'file:') document.querySelectorAll('a[href$="/"]').forEach(a => { if (!/^https?:/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + 'index.html'); });
+</script>
+</body>
+</html>
