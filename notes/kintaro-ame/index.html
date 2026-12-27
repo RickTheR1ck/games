@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>制作ノート「どこを切っても金太郎？」｜リックザリック ゲーム置き場</title>
+<meta name="description" content="ブラウザゲーム「どこを切っても金太郎？」の制作ノート。題材を選んだきっかけ、正しい作り方をやめて絵を描ける形に変えた理由、公開後の反応と数字、次のゲームに活かしたことを、作者が書きました。">
+<link rel="canonical" href="https://rickther1ck.com/notes/kintaro-ame/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="制作ノート「どこを切っても金太郎？」">
+<meta property="og:url" content="https://rickther1ck.com/notes/kintaro-ame/">
+<meta property="og:image" content="https://rickther1ck.com/kintaro-ame/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="../../pages.css">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6925940726454699"
+     crossorigin="anonymous"></script>
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+.hero{display:block;margin:4px 0 18px;border:4px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:4px 4px 0 var(--line)}
+.hero img{display:block;width:100%;height:auto}
+.play{display:inline-flex;align-items:center;gap:8px;font:900 17px var(--body);text-decoration:none;padding:12px 26px;margin:4px 0 8px;
+  border:4px solid var(--line);border-radius:999px;background:var(--pop);color:#fff;box-shadow:4px 4px 0 var(--line);transition:transform .12s,box-shadow .12s}
+.doc a.play{color:#fff}
+.play:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--line)}
+.play:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.center{text-align:center}
+.lead{font-size:1.06em;font-weight:700}
+.fig{margin:4px auto 14px;max-width:420px}
+.fig img{display:block;width:100%;height:auto;border:4px solid var(--line);border-radius:12px;box-shadow:4px 4px 0 var(--line)}
+.fig figcaption{margin-top:8px;font-size:13px;font-weight:700;color:var(--sub);text-align:center}
+@media (prefers-reduced-motion:reduce){.play{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="brand" href="../../">
+      <span class="mark" aria-hidden="true">R</span>
+      <b>リックザリック<small>ゲーム置き場</small></b>
+    </a>
+    <nav class="site-nav" aria-label="メニュー">
+      <a href="../../">ゲーム一覧</a>
+      <a href="../../asobikata/">遊び方ガイド</a>
+      <a href="../../notes/">制作ノート</a>
+      <a href="../../about/">このサイトについて</a>
+      <a href="../../contact/">お問い合わせ</a>
+    </nav>
+  </header>
+
+  <p class="crumb"><a href="../../">ゲーム一覧</a> ／ <a href="../">制作ノート</a> ／ どこを切っても金太郎？</p>
+
+  <main class="doc">
+    <p class="sublead">制作ノート</p>
+    <h1>どこを切っても金太郎？</h1>
+    <p class="updated">2026年12月28日</p>
+    <p class="lead">自分だけの金太郎あめを作れるゲームですー！</p>
+
+    <a class="hero" href="../../kintaro-ame/"><img src="../../kintaro-ame/og.png" alt="どこを切っても金太郎？のゲーム画面" width="1200" height="630"></a>
+
+    <p>「どこを切っても金太郎？」は、2026年11月に公開した、金太郎あめを作るゲームです！飴を引いて、顔を組んで、包んで、転がして、トントン切る。5つの工程でできてます。どう作って、どこを作り直して、公開してから何が起きたのかを、ゆる～く書いていきます！</p>
+
+    <h2>きっかけは、わらび餅と焼きそばの差</h2>
+    <p>前に、わらび餅を作るゲームと、焼きそばを作るゲームを作りました。そしたら、明らかにわらび餅のほうが多く遊ばれたんです（今のプレイ回数は、わらび餅が約48万回、焼きそばが約4.8万回）。</p>
+    <p>「お菓子系のほうが伸びやすいのでは？」と思ったのが、きっかけです。</p>
+    <p>それと、金太郎あめなら、結果画面に個性も出せていいな！と思いました。</p>
+
+    <h2>最初は「正しい作り方」で作ってた</h2>
+    <p>このゲームは AI と一緒に作ってます。</p>
+    <p>最初は、本物の金太郎あめと同じ作り方にしてました。丸い棒を置いて、顔を組んでいく形です。</p>
+    <p>でも、これだと金太郎しか作れませんでした。</p>
+    <p>このゲームの肝は、「結果画面でプレイヤーの個性が出せる！」のとこです。そこが薄すぎる…と思って、「これはだめだ」と気づきました。</p>
+
+    <h2>絵を描ける形に変えた</h2>
+    <p>なので、顔を組む工程を、自分でオリジナルの顔を作れる形に変えました！</p>
+    <p>そこまで迷わなかったです。あくまでゲームなので、楽しさのほうが大事だろうなーと思ったし、楽しさには、工程の正しさ以上に価値があると感じてたので。</p>
+    <p>自分で描いた顔が切り口に出たときは、金太郎の飴が出るときよりも、「自分の作品ができた！」って感じがあって、うれしかったです！</p>
+    <p>あと、色ペンでお絵かきできるんですが、一部の色は、何回か遊んだり、高得点を取ったりすると使えるようになります。これも「もう1回！」につながってたと思います。</p>
+
+    <h2>かんたんな工程を、わざと入れた</h2>
+    <p>「飴を引く」と「転がして伸ばす」は、シンプルなミニゲームのままにしてます。</p>
+    <p>これはレベルデザインの話で、難易度を単調にしないためです。超かんたんな「飴を引く」工程も、わざと入れました。</p>
+    <p>全部だめだめよりも、「ここはできるのに、あそこはむずいんだよなー」のほうが、もう1回やりたくなると思うので。</p>
+
+    <h2>タイトルを「金太郎？」にした理由</h2>
+    <p>このゲームのコンセプトは、「自分だけの金太郎あめを作れる！」です。なので、「金太郎？」と疑問形にしました。</p>
+    <p>疑問形にしておくと、「どんなゲームなんだろう？」って気になって遊んでくれる人もいるかもなー、とも思ってました。</p>
+
+    <h2>見た目と音</h2>
+    <p>最初は CG 感が強かったので、リアル寄りの見た目に直しました。</p>
+    <p>効果音は、ASMR に寄せすぎないようにしてます。何の音かわかる「らしさ」を優先して、聞きやすい音にしました。</p>
+
+    <h2>公開してからの反応</h2>
+    <p>X に投稿したら、約89万回表示されて、約3,800いいね、約2,300ブックマークがつきました（2026年12月28日時点）。自分の投稿の中で、一番見てもらえた投稿です！</p>
+    <p>投稿の次の日には、X の「本日のニュース」にも載りました。</p>
+    <p>めっちゃびっくりしたし、うれしかったです！「もっと作るぞー！」ってモチベも上がったし、また載りたいって思いました。</p>
+    <p>プレイ回数は、今では約11万回です。</p>
+    <p>うれしかったのは、誰かの作った飴が見れること。これがめっちゃ楽しかったです！学校の休み時間とかの隙間時間に眺めては、にちゃぁってしてました。</p>
+    <p>印象に残ってるのは、伸ばす工程をめっちゃミスってて、顔がムンクの叫びみたいになってる人のですw</p>
+
+    <h2>今ふり返って、直したいところ</h2>
+    <p>伸ばす工程の見た目を、もう少しリアルにしたかったですー。</p>
+
+    <h2>次のゲームに活かしたこと</h2>
+    <p>「かわいい系の食べ物が人気なのでは？」と思って、たこさんウィンナーを作るゲーム「<a href="../../tako-wiener/">究極のたこさん</a>」も作りました。</p>
+    <p>金太郎あめから引きついだのは、工程ごとに点数が出るシステムと、結果画面に個性が出せるところです。</p>
+    <p>変えたのは、個性の出し方。「描く」ではなくて、目を置くとか、足を何本切るかとかにしました。絵を描くのが苦手な人でも、楽しみやすい形にしたかったので！</p>
+    <p>そっちは、今では約38万回遊ばれてます。</p>
+
+    <p class="center"><a class="play" href="../../kintaro-ame/">▶ どこを切っても金太郎？を遊ぶ</a></p>
+
+    <h2>あわせて読む</h2>
+    <ul>
+      <li><a href="../../kintaro-ame/asobikata/">どこを切っても金太郎？の遊び方・コツ</a></li>
+      <li><a href="../">制作ノートの一覧を見る</a></li>
+    </ul>
+  </main>
+
+  <footer>
+    <nav class="foot-nav" aria-label="サイト情報">
+      <a href="../../">ゲーム一覧</a>
+      <a href="../../asobikata/">遊び方ガイド</a>
+      <a href="../../notes/">制作ノート</a>
+      <a href="../../about/">このサイトについて</a>
+      <a href="../../privacy/">プライバシーポリシー</a>
+      <a href="../../contact/">お問い合わせ</a>
+    </nav>
+    <span>© 2026 リックザリック</span>
+    <span>rickther1ck.com</span>
+  </footer>
+</div>
+<script>
+/* パソコンでファイルを直接開いたとき（file://）でも、フォルダへのリンクが index.html を開くようにする */
+if (location.protocol === 'file:') document.querySelectorAll('a[href$="/"]').forEach(a => { if (!/^https?:/.test(a.getAttribute('href'))) a.setAttribute('href', a.getAttribute('href') + 'index.html'); });
+</script>
+</body>
+</html>
