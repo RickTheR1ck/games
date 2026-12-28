@@ -717,7 +717,7 @@ const LOW=MOBILE;
 const load=(k,d)=>{try{const v=localStorage.getItem(SLUG+'_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(SLUG+'_'+k,JSON.stringify(v))}catch(e){}};
 let best=load('best',[0,0,0]);if(!Array.isArray(best))best=[0,0,0];let stage=clamp(load('stage',0)|0,0,2);const UNLOCK=[0,70,75];const open_=i=>i===0||best[i-1]>=UNLOCK[i];if(!open_(stage))stage=0;
 /* 調整用（?debug=1 で動かせる） */
-const CFG={steer:.0105,fine:.0024,slow:.48,shake:1,hitstop:.13,penalty:.25,clear:.085,chase:2.6};
+const CFG={steer:.0105,fine:.0024,slow:.48,shake:1,hitstop:.13,penalty:.25,clear:.085,chase:2.6,wide:1.6,follow:1};
 const RANKS=[[99.5,'神のツライチ','地球1周（約4万km）'],[98,'世界一のピットクルー','日本縦断（約3,000km）'],[95,'ドリフトはめ込み職人','東京から大阪（約500km）'],[90,'タイヤ界のエース','東京から箱根（約90km）'],[80,'そこそこハマるタイヤ','となり町（約10km）'],[65,'ガタガタのタイヤ','近所のコンビニ（約300m）'],[0,'ポロリ予備軍','駐車場の出口（約12m）']];
 const rankOf=s=>RANKS.find(r=>s>=r[0]);
 const FAILS={early:['まだ家に帰りたくないタイヤ','手前で止まりすぎた。もっと引きつけて離そう'],short:['あと一歩で遠慮したタイヤ','ちょっと手前で止まった。ブレーキを少し早くゆるめよう'],half:['半分だけ入ったタイヤ','はみ出しすぎて、ぽろっと落ちた'],side:['車に拒否されたタイヤ',''],angle:['ナナメに来たタイヤ','横向きになりきる前に突っ込んだ。もう少し早く離そう'],fast:['止まり方を知らないタイヤ','ブレーキなしで突っ込んだ。車の手前で指を離そう'],over:['勢いあまったタイヤ','速すぎてはね返された。すべっている間に長押しでブレーキ！'],past:['迷子のタイヤ','車の横を通りすぎた']};
@@ -826,6 +826,7 @@ function fxSlide(dt,sp){G.em=(G.em||0)+dt*sp*(LOW?9:13)*(G.press?1.5:1);const L=
 function step(dt){
   if(ST.move&&(G.state==='roll'||G.state==='slide'||(G.state==='fit'&&G.st<2)||G.state==='fail'))carX+=ST.move*dt;
   if(G.state==='roll'){
+    if(ST.move&&held&&G.touch)G.tx=clamp(G.tx+ST.move*CFG.follow*dt,-9,9);   // スマホは画面の幅が足りないので、車が逃げるぶんはタイヤも一緒に動く
     W.vz+=(-ST.v0-W.vz)*Math.min(1,dt*2.2);if(G.key)G.tx=clamp(G.tx+G.key*2.6*dt,-4,ST.move?9:4);
     const want=clamp((G.tx-W.x)*8,-4.5,4.5),o=W.vx;W.vx+=(want-W.vx)*Math.min(1,dt*13);W.ax+=((W.vx-o)/dt-W.ax)*Math.min(1,dt*10);
     W.x+=W.vx*dt;W.z+=W.vz*dt;W.yaw=-Math.atan2(W.vx,-W.vz)*.8;W.lean+=(-clamp(W.ax*.03+W.vx*.04,-.42,.42)-W.lean)*Math.min(1,dt*9);W.om=W.vz/R;W.spin+=W.om*dt;W.y=R+.004*Math.abs(Math.sin(W.z*2.1));
@@ -994,7 +995,7 @@ const busy=()=>!$('tut').classList.contains('hide')||!$('rkm').classList.contain
 const cvs=$('c');
 cvs.addEventListener('pointerdown',e=>{if(busy())return;e.preventDefault();audio();if(pid!==null&&G.state!=='slide')return;pid=e.pointerId;held=true;G.touch=e.pointerType!=='mouse';G.px=e.clientX;try{cvs.setPointerCapture(pid)}catch(_){}
   if(G.state==='roll'){G.held=true;G.wait=false}else if(G.state==='slide'){G.press=true}else if(G.state==='fit'&&G.flags.num&&G.st>1.7){finishFit()}else if(G.state==='drive'){finish()}else if(G.state==='fail'&&G.flags.c&&G.st>1){if(!G.snap)takeSnap();finish()}});
-cvs.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!held)return;const d=e.clientX-G.px;G.px=e.clientX;const k=clamp(420/Math.min(innerWidth,700),.7,1.2);if(G.state==='roll')G.tx=clamp(G.tx+d*CFG.steer*k,ST.move?-9:-4,ST.move?9:4);else if(G.state==='slide')G.pend+=d*CFG.fine*k*chaseK()});
+cvs.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!held)return;const d=e.clientX-G.px;G.px=e.clientX;const k=clamp(420/Math.min(innerWidth,700),.7,1.2);if(G.state==='roll')G.tx=clamp(G.tx+d*CFG.steer*k*(ST.move&&G.touch?CFG.wide:1),ST.move?-9:-4,ST.move?9:4);else if(G.state==='slide')G.pend+=d*CFG.fine*k*chaseK()});
 function up(e){if(e&&e.pointerId!==pid)return;pid=null;held=false;if(G.state==='roll'&&G.held)startDrift();G.press=false}
 cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('contextmenu',e=>e.preventDefault());
 function finishFit(){G.dv=0;finish()}
