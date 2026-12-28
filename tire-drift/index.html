@@ -717,7 +717,7 @@ const LOW=MOBILE;
 const load=(k,d)=>{try{const v=localStorage.getItem(SLUG+'_'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},save=(k,v)=>{try{localStorage.setItem(SLUG+'_'+k,JSON.stringify(v))}catch(e){}};
 let best=load('best',[0,0,0]);if(!Array.isArray(best))best=[0,0,0];let stage=clamp(load('stage',0)|0,0,2);const UNLOCK=[0,70,75];const open_=i=>i===0||best[i-1]>=UNLOCK[i];if(!open_(stage))stage=0;
 /* 調整用（?debug=1 で動かせる） */
-const CFG={steer:.0105,fine:.0024,slow:.48,shake:1,hitstop:.13,penalty:.25,clear:.085};
+const CFG={steer:.0105,fine:.0024,slow:.48,shake:1,hitstop:.13,penalty:.25,clear:.085,chase:2.6};
 const RANKS=[[99.5,'神のツライチ','地球1周（約4万km）'],[98,'世界一のピットクルー','日本縦断（約3,000km）'],[95,'ドリフトはめ込み職人','東京から大阪（約500km）'],[90,'タイヤ界のエース','東京から箱根（約90km）'],[80,'そこそこハマるタイヤ','となり町（約10km）'],[65,'ガタガタのタイヤ','近所のコンビニ（約300m）'],[0,'ポロリ予備軍','駐車場の出口（約12m）']];
 const rankOf=s=>RANKS.find(r=>s>=r[0]);
 const FAILS={early:['まだ家に帰りたくないタイヤ','手前で止まりすぎた。もっと引きつけて離そう'],short:['あと一歩で遠慮したタイヤ','ちょっと手前で止まった。ブレーキを少し早くゆるめよう'],half:['半分だけ入ったタイヤ','はみ出しすぎて、ぽろっと落ちた'],side:['車に拒否されたタイヤ',''],angle:['ナナメに来たタイヤ','横向きになりきる前に突っ込んだ。もう少し早く離そう'],fast:['止まり方を知らないタイヤ','ブレーキなしで突っ込んだ。車の手前で指を離そう'],over:['勢いあまったタイヤ','速すぎてはね返された。すべっている間に長押しでブレーキ！'],past:['迷子のタイヤ','車の横を通りすぎた']};
@@ -810,6 +810,9 @@ function startGame(){if(window.rickPlay)rickPlay(SLUG);exitStart();rkStart();aud
 let curStage=-1;function setStageOnce(i){if(curStage!==i){curStage=i;setStage(i)}ST=STAGES[i]}
 function startDrift(){if(G.state!=='roll'||G.wait||tutHold())return;if(G.tut){tutSeen=true;save('tut2',true)}go('slide');exitStep('2-ドリフト');G.press=false;G.pend=0;G.rel=W.z-TZ;W.wy=-3.2;skid.userData.last=null;hint(G.plays<=3||stage?'すべってる間に<b>長押し＝ブレーキ！</b>':'')}
 function gap(){return W.z-TZ}
+/* 走ってる車：すべっている間、指で車に追いつけるように大きく動かせる。車の正面に近づくほど、いつもの細かさに戻る（1＝いつもの細かさ） */
+function chasing(){return G.touch&&!!ST.move&&!G.entered}
+function chaseK(){return chasing()?1+(CFG.chase-1)*(gap()<1.3?clamp((Math.abs(W.x-carX)-.05)/.25,0,1):1):1}
 
 function crash(k,force){ringMark.visible=false;G.cause=k;const f=clamp(force,.25,1.4);SFX.don(f);G.freeze=CFG.hitstop*.8;G.shake=.35*f;W.vz=Math.abs(W.vz)*.32+.7;W.vx=(Math.random()-.5)*1.4+(W.x-carX)*2;W.vy=1.2+f*2.1;W.wy=(Math.random()<.5?-1:1)*(2+f*5);W.wl=0;G.hitF=f;if(f>.45){SFX.horn();G.alarm=2}go('fail');
   for(let i=0;i<16;i++)puff({x:W.x,y:R+(Math.random()-.5)*.5,z:.12,vx:(Math.random()-.5)*4,vy:1+Math.random()*3,vz:1+Math.random()*3,s0:.014,s1:.006,a:1,L:.5+Math.random()*.3,t:1,g:9,dr:.3,c:[3,1.9,.7]})}
@@ -831,7 +834,7 @@ function step(dt){
     const tgt=-Math.PI/2-clamp(W.vx*.16,-.5,.5);W.wy+=((tgt-W.yaw)*62-W.wy*10.5)*dt;W.yaw+=W.wy*dt;const side=Math.abs(Math.sin(W.yaw));
     const sp=Math.hypot(W.vx,W.vz),a=(G.press?ST.a2:ST.a1)*(.4+.6*side);
     if(sp>0){const k=Math.max(0,sp-a*dt)/sp;W.vx*=k*(1-1.1*dt);W.vz*=k}
-    const m=clamp(G.pend*Math.min(1,dt*14)+G.key*.5*dt,-1.1*dt,1.1*dt);G.pend-=clamp(G.pend*Math.min(1,dt*14),-1.1*dt,1.1*dt);W.x+=W.vx*dt+m;W.z+=W.vz*dt;
+    const q=(chasing()?CFG.chase:1.1)*dt,m=clamp(G.pend*Math.min(1,dt*14)+G.key*.5*dt,-q,q);G.pend-=clamp(G.pend*Math.min(1,dt*14),-q,q);W.x+=W.vx*dt+m;W.z+=W.vz*dt;
     W.om*=Math.exp(-dt*(G.press?9:3.5));W.spin+=W.om*dt;W.lean+=(clamp(sp*.035,0,.2)*-Math.cos(W.yaw)-W.lean)*Math.min(1,dt*8);W.y=R;
     if(ST.move&&!G.entered&&gap()<1.3&&Math.abs(W.x-carX)<.38)W.x+=ST.move*dt;            // 近くまで来たら、車の動きについて行く
     if(G.entered){const d=clamp(W.x-carX,-CFG.clear,CFG.clear);if(!G.carried){G.carried=true;G.dx=d}G.dx=clamp(G.dx+m+W.vx*dt,-CFG.clear,CFG.clear);W.x=carX+G.dx}
@@ -989,9 +992,9 @@ function bot(){const tv=ST.move,g=gap();if(G.state==='roll'){G.tx=carX+tv*(g/ST.
 let held=false,pid=null;
 const busy=()=>!$('tut').classList.contains('hide')||!$('rkm').classList.contains('hide')||!$('rhow').classList.contains('hide')||!$('imgModal').classList.contains('hide');
 const cvs=$('c');
-cvs.addEventListener('pointerdown',e=>{if(busy())return;e.preventDefault();audio();if(pid!==null&&G.state!=='slide')return;pid=e.pointerId;held=true;G.px=e.clientX;try{cvs.setPointerCapture(pid)}catch(_){}
+cvs.addEventListener('pointerdown',e=>{if(busy())return;e.preventDefault();audio();if(pid!==null&&G.state!=='slide')return;pid=e.pointerId;held=true;G.touch=e.pointerType!=='mouse';G.px=e.clientX;try{cvs.setPointerCapture(pid)}catch(_){}
   if(G.state==='roll'){G.held=true;G.wait=false}else if(G.state==='slide'){G.press=true}else if(G.state==='fit'&&G.flags.num&&G.st>1.7){finishFit()}else if(G.state==='drive'){finish()}else if(G.state==='fail'&&G.flags.c&&G.st>1){if(!G.snap)takeSnap();finish()}});
-cvs.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!held)return;const d=e.clientX-G.px;G.px=e.clientX;const k=clamp(420/Math.min(innerWidth,700),.7,1.2);if(G.state==='roll')G.tx=clamp(G.tx+d*CFG.steer*k,ST.move?-9:-4,ST.move?9:4);else if(G.state==='slide')G.pend+=d*CFG.fine*k});
+cvs.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!held)return;const d=e.clientX-G.px;G.px=e.clientX;const k=clamp(420/Math.min(innerWidth,700),.7,1.2);if(G.state==='roll')G.tx=clamp(G.tx+d*CFG.steer*k,ST.move?-9:-4,ST.move?9:4);else if(G.state==='slide')G.pend+=d*CFG.fine*k*chaseK()});
 function up(e){if(e&&e.pointerId!==pid)return;pid=null;held=false;if(G.state==='roll'&&G.held)startDrift();G.press=false}
 cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('contextmenu',e=>e.preventDefault());
 function finishFit(){G.dv=0;finish()}
