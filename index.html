@@ -156,12 +156,21 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
       </select>
     </label>
   </div>
-  <p class="count" id="count">18作品</p>
+  <p class="count" id="count">19作品</p>
 
   <main class="grid" id="grid">
     <!-- 下の一覧は、JavaScriptが動かない環境（検索エンジンなど）向けの控え。
          ページを開くと、スクリプトの GAMES から作った一覧にそのまま置きかわる。
          ゲームを追加したら、ここにも同じカードを1枚足しておく。 -->
+    <a class="game" href="tire-drift/">
+      <img class="thumb" src="tire-drift/og.png" alt="そのタイヤ、ドリフトで戻れる？の画面" loading="lazy" width="1200" height="630">
+      <div class="info">
+        <span class="badge">NEW</span>
+        <h2>そのタイヤ、ドリフトで戻れる？</h2>
+        <p>外れたタイヤになって転がり、ドリフトで横すべりして、愛車にスポッとはまれ。ズレは1mm単位で「ぴったり度」に。ズレたまま走り出すと、途中でタイヤが取れる。コース3つ＋ランキングつき。</p>
+        <div class="meta"><span class="tag">3D</span><span class="tag">ランキング</span><span class="tag">1分で遊べる</span><span class="date">2026.12.28</span></div>
+      </div>
+    </a>
     <a class="game" href="racket-nage/">
       <img class="thumb" src="racket-nage/og.png" alt="ぶん投げラケットの画面" loading="lazy" width="1200" height="630">
       <div class="info">
@@ -343,6 +352,13 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 /* ゲームを足すときは、ここに1件追加するだけ。
    slug = GitHubのフォルダ名 / thumb は省略するとそのフォルダの og.png を使う（og.jpg なら thumb: "og.jpg"） */
 const GAMES = [
+  {
+    slug: "tire-drift",
+    title: "そのタイヤ、ドリフトで戻れる？",
+    desc: "外れたタイヤになって転がり、ドリフトで横すべりして、愛車にスポッとはまれ。ズレは1mm単位で「ぴったり度」に。ズレたまま走り出すと、途中でタイヤが取れる。コース3つ＋ランキングつき。",
+    tags: ["3D", "ランキング", "1分で遊べる"],
+    date: "2026-12-28"
+  },
   {
     slug: "racket-nage",
     title: "ぶん投げラケット",

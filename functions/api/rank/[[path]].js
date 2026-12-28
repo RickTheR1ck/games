@@ -27,6 +27,13 @@ const GAMES = {
   'konnyaku-gake': { order: 'desc', min: 10, max: 30000, maxPerSec: 150, slack: 100, period: 'daily', bucket: 50, anon: '名無しのこんにゃく', also: ['konnyaku-gake-all'] },
   // こんにゃくの歴代ランキング：自分では受け付けず、'konnyaku-gake' に送られた記録を同時に書く（見るのは board?game=konnyaku-gake-all）
   'konnyaku-gake-all': { order: 'desc', min: 10, max: 30000, period: 'all', bucket: 50, anon: '名無しのこんにゃく', secondary: true },
+  // タイヤ：ぴったり度(%・小数第2位まで)。コースごとに「今日」と「歴代」。100%を出すには最短でも約4秒かかるので、それより速い記録は受け付けない
+  'tire-drift-1': { order: 'desc', min: 1, max: 100, maxPerSec: 25, period: 'daily', bucket: 1, anon: '名無しのタイヤ', also: ['tire-drift-1-all'] },
+  'tire-drift-1-all': { order: 'desc', min: 1, max: 100, period: 'all', bucket: 1, anon: '名無しのタイヤ', secondary: true },
+  'tire-drift-2': { order: 'desc', min: 1, max: 100, maxPerSec: 25, period: 'daily', bucket: 1, anon: '名無しのタイヤ', also: ['tire-drift-2-all'] },
+  'tire-drift-2-all': { order: 'desc', min: 1, max: 100, period: 'all', bucket: 1, anon: '名無しのタイヤ', secondary: true },
+  'tire-drift-3': { order: 'desc', min: 1, max: 100, maxPerSec: 25, period: 'daily', bucket: 1, anon: '名無しのタイヤ', also: ['tire-drift-3-all'] },
+  'tire-drift-3-all': { order: 'desc', min: 1, max: 100, period: 'all', bucket: 1, anon: '名無しのタイヤ', secondary: true },
 };
 const TOP_N = 100;
 const CACHE_SECONDS = 60;
