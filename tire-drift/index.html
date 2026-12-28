@@ -781,11 +781,14 @@ async function rkApi(path,body,game){
   const r=await fetch('/api/rank/'+path+(body?'':'?game='+game),body?{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)}:{cache:'no-cache'}),j=await r.json().catch(()=>({}));if(!r.ok||j.ok===false)throw Object.assign(new Error(j.error||'err'),{status:r.status});return j}
 function rkStart(){const c=stage,o=RK.sid[c];if(o&&Date.now()-o.t<20*6e4)return;const q={t:Date.now()};q.p=rkApi('start',{game:rkGame(c,0)},rkGame(c,0)).then(j=>j.sid).catch(()=>{if(RK.sid[c]===q)RK.sid[c]=null;return null});RK.sid[c]=q}
 const rkPos=j=>j.rank?'<b>'+j.rank+'位</b>':'上位<b>'+(j.pct||'-')+'%</b>';
+/* シェア文を作る。rk は「今日の順位」の1行（TOP100に入ったときだけ、順位が届いてから足す） */
+function setShare(rk){const tx=G.shareHead+rk+'\n#そのタイヤドリフトで戻れる #ブラウザゲーム';$('xBtn').href='https://x.com/intent/tweet?text='+encodeURIComponent(tx)+'&url=https://rickther1ck.com/'+SLUG+'/';G.shareText=tx}
 async function rkSubmit(ok){const L=$('rkLine'),n=++RK.seq,c=stage,s=G.fine,set=t=>{if(n===RK.seq)L.innerHTML=t};set('🏆 ランキング');
   const td=rkToday(),dirty=load('rkdirty',[])||[];if(!ok||(s<=td.s[c]&&!dirty[c]))return;const q=RK.sid[c];if(!q)return;RK.sid[c]=null;set('🏆 ランキングに送信中…');
   try{const sid=await q.p;if(!sid)throw new Error('nosid');await rkKey();const g=rkGame(c,0),j=await rkApi('submit',{game:g,sid,pid:rkPid(),name:rkName(),score:s,run:{}},g),a=j.also&&j.also[rkGame(c,1)];
     RK.top[g]=j.top;if(a)RK.top[rkGame(c,1)]=a.top;const o=rkToday();o.s[c]=Math.max(o.s[c],Number(j.best)||s);save('rkday',o);dirty[c]=0;save('rkdirty',dirty);
-    set((RK.mock?'🏆（見本）':'🏆 ')+'今日 '+rkPos(j)+(a?'　歴代 '+rkPos(a):''))}
+    set((RK.mock?'🏆（見本）':'🏆 ')+'今日 '+rkPos(j)+(a?'　歴代 '+rkPos(a):''));
+    if(n===RK.seq&&!RK.mock&&j.rank&&Math.abs(Number(j.best)-s)<.006)setShare('\n🏆 '+STAGES[c].name+' 今日 '+j.rank+'位')}
   catch(e){set('🏆 ランキング<small>（今回は送れませんでした）</small>')}}
 function rkRender(top){const L=$('rkList');L.innerHTML=top&&top.length?top.map(r=>'<li class="'+(r.key&&r.key===RK.key?'me ':'')+(r.rank<4?'t'+r.rank:'')+'"><span class="n">'+(+r.rank)+'</span><span class="nm">'+esc(r.name)+'</span><span class="s">'+rkPct(r.score)+'</span></li>').join(''):'<li class="no">まだだれもいません。1位のチャンス！</li>'}
 async function rkShow(){const c=RK.c,t=RK.t,k=rkGame(c,t),M=$('rkMsg'),cur=()=>RK.c===c&&RK.t===t;[...$('rkC').children].forEach((b,i)=>b.classList.toggle('on',i===c));[...$('rkT').children].forEach((b,i)=>b.classList.toggle('on',i===t));
@@ -900,8 +903,7 @@ function finish(){if(G.state==='result')return;const ok=!G.cause,old=best[stage]
   show('rE',ok);if(ok){const e=G.e,d=(v,a,b)=>Math.abs(v)<.5?'ぴったり':(v<0?a:b)+' '+Math.abs(v).toFixed(0)+'mm';$('e1').textContent=d(e.x,'左','右');$('e2').textContent=d(e.z,'奥','手前');$('e3').textContent=Math.abs(e.a)<.1?'ぴったり':Math.abs(e.a).toFixed(1)+'°'}
   const c=$('photo');if(G.snap){const g=c.getContext('2d');g.drawImage(G.snap,0,0,c.width,c.height);show('photo',1)}else show('photo',0);
   const nx=stage<2&&ok&&G.score>=UNLOCK[stage+1]&&old<UNLOCK[stage+1];show('next',nx);if(nx)$('next').innerHTML='🔓 コース'+(stage+2)+'「'+STAGES[stage+1].name+'」へ進む ▶<small>次の車は、'+CARNAME[stage+1]+'</small>';
-  const tx=(ok?'タイヤのぴったり度 '+G.score.toFixed(1)+'%\n称号「'+title+'」':'タイヤ、車に戻れず。\n称号「'+title+'」')+'\n#そのタイヤドリフトで戻れる #ブラウザゲーム';
-  $('xBtn').href='https://x.com/intent/tweet?text='+encodeURIComponent(tx)+'&url=https://rickther1ck.com/'+SLUG+'/';G.shareText=tx;
+  G.shareHead=(ok?'タイヤのぴったり度 '+G.score.toFixed(1)+'%\n称号「'+title+'」':'タイヤ、車に戻れず。\n称号「'+title+'」');setShare('');
   rkSubmit(ok);exitSend(1);show('over',1);$('over').firstElementChild.scrollTop=0;stages()}
 function stages(){for(const id of ['stT','stR']){const b=$(id);b.innerHTML='';STAGES.forEach((s,i)=>{const o=document.createElement('button');o.type='button';const k=open_(i);o.className='stg'+(i===stage?' cur':'')+(k?'':' lock');o.disabled=!k;o.innerHTML='<b>'+(k?(i+1)+'. '+s.name:'🔒 コース'+(i+1))+'</b><i>'+(k?(best[i]?'ベスト '+best[i].toFixed(1)+'%':s.sub):'前のコースで'+UNLOCK[i]+'%')+'</i>';o.addEventListener('click',e=>{e.stopPropagation();audio();SFX.tick();stage=i;save('stage',i);if(id==='stR')startGame();else{setStageOnce(i);resetCar();stages()}});b.appendChild(o)})}}
 function takeSnap(){G.wantSnap=false;try{const w=900,h=630,p=camera.position.clone(),q=camera.quaternion.clone(),f=camera.fov,a=camera.aspect,pr=renderer.getPixelRatio(),sz=renderer.getSize(new T.Vector2());renderer.setPixelRatio(1);renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=34;
