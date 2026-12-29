@@ -357,7 +357,7 @@ body.carePhase #tip,body.carePhase #accWrap{display:none}
 <script>/* タイトルの「ゲーム一覧」を押したとき、ゲームの操作に取られないようにする */document.querySelectorAll('#title .rk-tlink').forEach(function(l){['pointerdown','pointerup','mousedown','mouseup','touchstart','touchend','click'].forEach(function(t){l.addEventListener(t,function(e){e.stopPropagation();},{passive:true});});});</script>
 <div id="dbg" class="hide"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../lib/three-r128.min.js"></script>
 <script>
 'use strict';
 // ===================== 調整パラメータ =====================
