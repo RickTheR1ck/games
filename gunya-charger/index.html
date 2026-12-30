@@ -724,6 +724,11 @@ m.addEventListener('pointerdown',e=>{if(e.target===m)close();});
 addEventListener('keydown',e=>{if(m.classList.contains('hide'))return;e.stopImmediatePropagation();if(e.key===' '||e.key==='Spacebar'||e.key.toLowerCase()==='r')e.preventDefault();if(e.key==='Escape')close();},true);
 })();
 </script>
+<style>
+/* Xなどのアプリ内ブラウザ：画面の下に出るバーに「閉じる」などのボタンが隠れないよう、開く画面の下をあける（確認用に ?inapp でも有効） */
+body.inapp #imgModal{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 106px)!important}
+body.inapp #imgModal img{width:auto;max-width:100%;max-height:52vh}
+</style>
 <!-- rk-menu:start サイト共通のメニュー（左上の丸い≡ボタンで開く。どの画面でも左上に固定。遊び方とサイト内のリンク。ゲームの処理・セーブデータには触らない） -->
 <button type="button" id="rkFab" class="rk-menu-open" aria-label="メニュー（遊び方・ゲーム一覧）" title="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="6" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="10.8" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="15.6" width="15" height="2.4" rx="1.2"/></svg></button>
 <div id="rkMenu" class="rk-menu" hidden>
