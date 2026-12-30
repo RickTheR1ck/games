@@ -19,6 +19,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@700;900&display=swap" rel="stylesheet">
 <script src="../lib/three-r128.min.js"></script>
+<script>window.THREE||document.write('<script src="../lib/three-r128.min.js?retry=1"><\/script>')</script>
+<script>window.THREE||(function(){function s(){if(document.getElementById('rkFail'))return;var d=document.createElement('div');d.id='rkFail';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;background:#fffdf5;color:#141414;text-align:center;font:700 17px/1.8 sans-serif';d.innerHTML='<p style="margin:0">ゲームを読み込めませんでした。<br>通信のいい場所で、<br>もう一度試してください。</p><button type="button" style="font:inherit;color:#141414;background:#ffd84d;border:3px solid #141414;border-radius:14px;padding:12px 28px;cursor:pointer">もう一度読み込む</button><a href="https://rickther1ck.com/" style="color:#141414;font-size:15px;padding:8px">ほかのゲームを見る</a>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}document.body&&document.readyState!=='loading'?s():document.addEventListener('DOMContentLoaded',s)})()</script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#140c07;color:#fff;
   font-family:"Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;
@@ -378,7 +380,7 @@ body.inapp #result{padding-bottom:90px}
 <div id="ogtitle" class="hide"><div class="logo"><h1><small>鉄板で勝負！</small><br>ジュワッと！<br>屋台焼きそば</h1></div><br><p>ヘラ2本で、あなたは何点？</p></div>
 
 <script>
-window.__errs=[];function __showErr(m){try{window.__errs.push(m);let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:4px;top:60px;right:4px;z-index:999;background:rgba(120,0,0,.85);color:#fff;font:11px monospace;padding:6px;white-space:pre-wrap;pointer-events:none;max-height:40vh;overflow:hidden';document.body.appendChild(d);}d.textContent=window.__errs.slice(-6).join('\n');}catch(e){}}
+window.__errs=[];function __showErr(m){try{window.__errs.push(m);if(!/[?&]debug/.test(location.search))return;let d=document.getElementById('errbox');if(!d){d=document.createElement('div');d.id='errbox';d.style.cssText='position:fixed;left:4px;top:60px;right:4px;z-index:999;background:rgba(120,0,0,.85);color:#fff;font:11px monospace;padding:6px;white-space:pre-wrap;pointer-events:none;max-height:40vh;overflow:hidden';document.body.appendChild(d);}d.textContent=window.__errs.slice(-6).join('\n');}catch(e){}}
 window.addEventListener('error',e=>__showErr('ERR '+e.message+' @'+(e.lineno||'')+':'+(e.colno||'')));
 window.addEventListener('unhandledrejection',e=>__showErr('REJ '+(e.reason&&e.reason.message||e.reason)));
 </script>

@@ -315,6 +315,8 @@ html,body{font-family:var(--gothic);color:var(--ink)}
 <div id="dbg"></div><pre id="testOut"></pre>
 
 <script src="../lib/three-r128.min.js"></script>
+<script>window.THREE||document.write('<script src="../lib/three-r128.min.js?retry=1"><\/script>')</script>
+<script>window.THREE||(function(){function s(){if(document.getElementById('rkFail'))return;var d=document.createElement('div');d.id='rkFail';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;background:#fffdf5;color:#141414;text-align:center;font:700 17px/1.8 sans-serif';d.innerHTML='<p style="margin:0">ゲームを読み込めませんでした。<br>通信のいい場所で、<br>もう一度試してください。</p><button type="button" style="font:inherit;color:#141414;background:#ffd84d;border:3px solid #141414;border-radius:14px;padding:12px 28px;cursor:pointer">もう一度読み込む</button><a href="https://rickther1ck.com/" style="color:#141414;font-size:15px;padding:8px">ほかのゲームを見る</a>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}document.body&&document.readyState!=='loading'?s():document.addEventListener('DOMContentLoaded',s)})()</script>
 <script>
 (function(){
 'use strict';
