@@ -134,6 +134,15 @@ button{font-family:inherit;cursor:pointer}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
+<!-- rk-rotate：スマホを横にしたときの案内 -->
+<style>
+#rkRot{position:fixed;top:0;left:0;right:0;bottom:0;z-index:2147481000;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#1a0f0a;color:#fff;font:900 18px/1.6 sans-serif;text-align:center}
+#rkRot i{display:block;box-sizing:border-box;width:46px;height:78px;border:4px solid #fff;border-radius:10px;position:relative;animation:rkRot 2s ease-in-out infinite}
+#rkRot i::after{content:"";position:absolute;left:50%;bottom:5px;width:12px;height:3px;margin-left:-6px;border-radius:2px;background:#fff}
+@keyframes rkRot{0%,18%{transform:rotate(-90deg)}55%,100%{transform:rotate(0)}}
+@media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rkRot{display:flex}}
+</style>
+<div id="rkRot"><i></i><div>スマホを縦にしてね</div></div>
 <canvas id="c"></canvas>
 <div id="flash"></div>
 <div id="bigtxt">カチッ！</div>
