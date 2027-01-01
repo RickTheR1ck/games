@@ -1633,6 +1633,38 @@ window.__dbg={S,P,get state(){return state;},startGame,get result(){return resul
 
 </script>
 <script>(function(){var gone=false;var go=function(re){if(gone&&re!=="retry")return;gone=true;var t=document.createElement("script");t.src="../lib/three-r128.min.js"+(re==="retry"?"?retry=1":"");t.onload=function(){setTimeout(function(){var s=document.createElement("script");s.textContent=document.getElementById("gameSrc").textContent;document.body.appendChild(s);},0);};t.onerror=function(){if(re!=="retry"){go("retry");return}(function(){function s(){if(document.getElementById('rkFail'))return;var d=document.createElement('div');d.id='rkFail';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:2147482000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;box-sizing:border-box;background:#fffdf5;color:#141414;text-align:center;font:700 17px/1.8 sans-serif';d.innerHTML='<p style="margin:0">ゲームを読み込めませんでした。<br>通信のいい場所で、<br>もう一度試してください。</p><button type="button" style="font:inherit;color:#141414;background:#ffd84d;border:3px solid #141414;border-radius:14px;padding:12px 28px;cursor:pointer">もう一度読み込む</button><a href="https://rickther1ck.com/" style="color:#141414;font-size:15px;padding:8px">ほかのゲームを見る</a>';d.querySelector('button').onclick=function(){location.reload()};document.body.appendChild(d)}document.body&&document.readyState!=='loading'?s():document.addEventListener('DOMContentLoaded',s)})();};document.head.appendChild(t);};requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(go,0);});});setTimeout(go,400);})();</script>
+<style>
+/* Xなどのアプリ内ブラウザ：画面の下に出るバーに「閉じる」などのボタンが隠れないよう、開く画面の下をあける（確認用に ?inapp でも有効） */
+body.inapp #imgModal{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 106px)!important}
+body.inapp #imgModal img{width:auto;max-width:100%;max-height:52vh}
+/* 縦が短いスマホのXアプリ内：下のランキング・遊び方がXのバーに隠れないように、ステージの札をつめる */
+@media (max-height:619px) and (max-aspect-ratio:1/1){
+ body.inapp #title h1{font-size:clamp(26px,8vw,32px)}
+ body.inapp .tSub{margin-top:4px;font-size:13px}
+ body.inapp .tPanel{gap:7px}
+ body.inapp .stList{gap:5px}
+ body.inapp .stCard{padding:5px 10px}
+ body.inapp .stCard .no{width:34px;height:34px;font-size:17px}
+ body.inapp .stCard .nm{font-size:15px}
+ body.inapp .stCard .ds{font-size:11px;margin-top:0}
+ body.inapp .tStart{height:48px;font-size:19px}
+ body.inapp .tLinks{padding-top:3px}
+}
+/* スマホ横向き：スタートなどのボタンが画面の下に切れて押せなかったので、題名を左・ボタンを右に並べる */
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+ #title{flex-direction:row;align-items:center;gap:20px;padding-top:calc(env(safe-area-inset-top,0px) + 8px);padding-right:calc(env(safe-area-inset-right,0px) + 66px);padding-bottom:calc(env(safe-area-inset-bottom,0px) + 8px);
+  background:linear-gradient(90deg,rgba(14,10,32,.7),rgba(14,10,32,.45))}
+ #title h1{font-size:clamp(26px,5vw,44px)}
+ .tPanel{flex:none;width:min(48vw,400px);gap:7px}
+ .stList{gap:5px}
+ .stCard{padding:5px 10px;border-radius:12px}
+ .stCard .no{width:32px;height:32px;font-size:16px}
+ .stCard .nm{font-size:15px}
+ .stCard .ds{font-size:11px;margin-top:0}
+ .tStart{height:44px;font-size:18px;border-radius:12px}
+ .tLinks{padding-top:4px}
+}
+</style>
 <!-- rk-menu:start サイト共通のメニュー（左上の丸い≡ボタンで開く。どの画面でも左上に固定。遊び方とサイト内のリンク。ゲームの処理・セーブデータには触らない） -->
 <button type="button" id="rkFab" class="rk-menu-open" aria-label="メニュー（遊び方・ゲーム一覧）" title="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="6" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="10.8" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="15.6" width="15" height="2.4" rx="1.2"/></svg></button>
 <div id="rkMenu" class="rk-menu" hidden>
