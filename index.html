@@ -126,6 +126,19 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 .ad-box{margin:20px 0;text-align:center}
 .ad-label{margin:0 0 6px;font-size:12px;font-weight:700;line-height:1.5;color:var(--sub)}
 .ad-slot{display:flex;justify-content:center;align-items:flex-start;min-height:250px}
+/* 左右の縦長広告：横幅が足りるPCだけ。本文とは別の列なので重ならない */
+.side-ad{display:none}
+@media (min-width:1500px){
+  .page{display:grid;grid-template-columns:160px minmax(0,1080px) 160px;column-gap:28px;justify-content:center}
+  .page>.wrap{grid-column:2;grid-row:1;width:100%}
+  .side-ad{display:block;grid-row:1;padding-top:28px;text-align:center}
+  .side-l{grid-column:1}
+  .side-r{grid-column:3}
+  .side-slot{width:160px;height:600px}
+}
+@media (min-width:1500px) and (min-height:670px){
+  .side-in{position:sticky;top:20px}
+}
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6925940726454699"
      crossorigin="anonymous"></script>
@@ -134,6 +147,23 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 </head>
 <body>
+<div class="page">
+<!-- 左右の縦長広告（忍者AdMax 160×600）。横幅1500px以上のPCだけに出す。
+     t.js はページで1回しか広告を探さないので、必ず一覧の下の広告（t.js の読み込み）より前に置くこと -->
+<aside class="side-ad side-l" aria-label="広告"><div class="side-in"><p class="ad-label">広告</p><div class="side-slot" data-id="3e37e24864a1c0dc83b6bba0d397806c"></div></div></aside>
+<aside class="side-ad side-r" aria-label="広告"><div class="side-in"><p class="ad-label">広告</p><div class="side-slot" data-id="7f85fc7db2b17291e855e59c5117ca77"></div></div></aside>
+<script>
+if (window.matchMedia && matchMedia('(min-width:1500px)').matches) {
+  document.querySelectorAll('.side-slot').forEach(function (box) {
+    var d = document.createElement('div');
+    d.className = 'admax-ads';
+    d.setAttribute('data-admax-id', box.dataset.id);
+    d.style.cssText = 'display:inline-block;width:160px;height:600px;';
+    box.appendChild(d);
+    (window.admaxads = window.admaxads || []).push({admax_id: box.dataset.id, type: 'banner'});
+  });
+}
+</script>
 <div class="wrap">
   <header>
     <a class="brand" href="/">
@@ -372,6 +402,7 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
     <span>© 2026 リックザリック</span>
     <span>rickther1ck.com</span>
   </footer>
+</div>
 </div>
 
 <script>
