@@ -126,6 +126,10 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 .ad-box{margin:20px 0;text-align:center}
 .ad-label{margin:0 0 6px;font-size:12px;font-weight:700;line-height:1.5;color:var(--sub)}
 .ad-slot{display:flex;justify-content:center;align-items:flex-start;min-height:250px}
+/* シェア・実況OKのお知らせ（いちばん下） */
+.share-ok{width:100%;margin:12px 0 0;padding:12px 16px;background:var(--card);border:3px solid var(--line);border-radius:12px;font-size:14px;line-height:1.7}
+.share-ok a{display:inline-block;text-decoration-thickness:2px;text-underline-offset:3px}
+.share-ok a:hover{color:var(--pop)}
 /* 左右の縦長広告：横幅が足りるPCだけ。本文とは別の列なので重ならない */
 .side-ad{display:none}
 @media (min-width:1500px){
@@ -401,6 +405,7 @@ if (window.matchMedia && matchMedia('(min-width:1500px)').matches) {
     </nav>
     <span>© 2026 リックザリック</span>
     <span>rickther1ck.com</span>
+    <p class="share-ok">SNSでのシェア・ゲーム実況・配信、大歓迎です！申請なし・収益化もOK。<a href="about/#jikkyo">くわしい決まり</a></p>
   </footer>
 </div>
 </div>
