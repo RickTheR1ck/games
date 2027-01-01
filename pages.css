@@ -73,3 +73,8 @@ footer{border-top:4px solid var(--line);padding-top:16px;display:flex;flex-wrap:
 .site-nav a[aria-current="page"]{background:var(--ink);color:var(--ground)}
 .crumb{margin:-8px 0 0;font-size:13px;font-weight:700;color:var(--sub)}
 .crumb a{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+
+/* 広告（忍者AdMax 300×250）。先に場所を空けて、あとから出てもページが動かないようにする */
+.ad-box{margin:20px 0;text-align:center}
+.ad-label{margin:0 0 6px;font-size:12px;font-weight:700;line-height:1.5;color:var(--sub)}
+.ad-slot{display:flex;justify-content:center;align-items:flex-start;min-height:250px}
