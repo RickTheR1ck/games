@@ -135,7 +135,6 @@ button{font:inherit;color:inherit;cursor:pointer;border:none;background:none}
 #flash{position:fixed;inset:0;background:#fff;z-index:9;pointer-events:none;opacity:0}
 #dbg{position:fixed;left:8px;bottom:8px;z-index:20;background:#000c;color:#fff;padding:8px;border-radius:8px;font-size:11px;width:230px}
 #dbg label{display:block;margin:3px 0}#dbg input{width:100%}
-#recUI{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;background:#000d;color:#fff;padding:20px;border-radius:12px;text-align:center}
 #nogl{position:fixed;inset:0;display:grid;place-items:center;padding:30px;text-align:center;font-weight:800;z-index:50;background:#bfe3ff}
 
 /* ===== 遊び方・コツ（rhow） ===== */
@@ -253,8 +252,6 @@ const SLUG = 'pict-dance';
 const URL_GAME = 'https://rickther1ck.com/pict-dance/';
 const Q = new URLSearchParams(location.search);
 const DEBUG = Q.get('debug') === '1';
-const REC = Q.get('rec') === '1';
-const DEMO = /demo/.test(location.hash) || REC;
 const $ = id => document.getElementById(id);
 
 // ---- 調整パラメータ（?debug=1 でいじれる） ----
@@ -977,7 +974,7 @@ class Ped {
 // ============================================================
 //  音（Web Audio）
 // ============================================================
-let AC = null, master = null, musicBus = null, sfxBus = null, recDest = null, noiseBuf = null, musicNext = 0, musicStep = 0;
+let AC = null, master = null, musicBus = null, sfxBus = null, noiseBuf = null, musicNext = 0, musicStep = 0;
 let muted = store.get('muted', false);
 function initAudio() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
@@ -985,7 +982,6 @@ function initAudio() {
     AC = new (window.AudioContext || window.webkitAudioContext)();
     master = AC.createGain(); master.gain.value = muted ? 0 : .9;
     const comp = AC.createDynamicsCompressor(); master.connect(comp); comp.connect(AC.destination);
-    if (REC && AC.createMediaStreamDestination) { recDest = AC.createMediaStreamDestination(); comp.connect(recDest); }
     musicBus = AC.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
     sfxBus = AC.createGain(); sfxBus.gain.value = .9; sfxBus.connect(master);
     noiseBuf = AC.createBuffer(1, AC.sampleRate, AC.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
@@ -1050,7 +1046,6 @@ let peds = [], nextSpawn = 0, spawnCount = 0, gameT = 0, arrivedCount = 1, caugh
 let showK = 0, dispHype = 0, lastCount = 0, dawnT = 0, dawnPhoto = false, dawnBuzz = false, dawnBonus = 0, crowd = [];
 let shakeAmt = 0, hitstopUntil = 0, freezeSnd = false, firstWatchDone = false, hintTimer = 0, savedCount = 0, wasWatched = false;
 let camDist = 4, camLook = new THREE.Vector3(0, 2, 0), camPos = new THREE.Vector3(0, 2, 6);
-let autoplay = false, demoCatchAt = 17000;
 
 function resetSigns() {
   signs.forEach(s => {
@@ -1075,7 +1070,7 @@ function resetGame() {
 }
 function startGame() {
   initAudio();
-  if (!autoplay && window.rickPlay) rickPlay(SLUG);
+  if (window.rickPlay) rickPlay(SLUG);
   resetGame();
   $('title').classList.add('hide'); $('result').classList.add('hide'); $('site').classList.add('hide');
   $('hud').classList.remove('hide');
@@ -1107,12 +1102,12 @@ function completeDance(now) {
   popAt(SIGN.main.root, `+${gain.toLocaleString()}${spurt ? ' ×2' : ''}`); $('hype').animate([{ transform: 'scale(1.25)' }, { transform: 'scale(1)' }], { duration: 250 });
   burst(dancingSigns(), 6 + R.mult * 3, 1 + R.mult * .08);
   // 図鑑に記録
-  const dd = store.get('ddex', {}); const isNew = !dd[d.id]; if (!autoplay) { dd[d.id] = (dd[d.id] || 0) + 1; store.set('ddex', dd); }
-  runDances.push({ id: d.id, isNew: isNew && !autoplay });
+  const dd = store.get('ddex', {}); const isNew = !dd[d.id]; { dd[d.id] = (dd[d.id] || 0) + 1; store.set('ddex', dd); }
+  runDances.push({ id: d.id, isNew: isNew });
   // 次の踊りを抽選
   curDance = drawDance(d.id); danceTaps = 0; dispProg = 0; revealT = .55;
   signs.forEach(sg => sg.figs.forEach(unwind));
-  rouletteUI(isNew && !autoplay ? d : null);
+  rouletteUI(isNew ? d : null);
   if (d.r === 'SSR' || d.r === 'UR') { // キマった！
     hitstopUntil = now + 180; burst(dancingSigns(), 40, 1.8); shake(.1); showBig('キマった！', RARITY[d.r].col, d.name);
     dancingSigns().forEach(sg => sg.figs.forEach(f => { if (!f.fixed) { f.cur = { ...f.cur, ...POSE.yUp, ry: 0, rz: 0, oz: 0 }; } }));
@@ -1295,9 +1290,9 @@ function updateSpecial(dt, w) {
     a.def.end && a.def.end(a.s); a.s.figs.forEach(unwind);
     const bonus = 2000 + (Math.random() * 999 | 0) + (spurt ? 2000 : 0); hype += bonus;
     popAt(a.s.root, `ソロ +${bonus.toLocaleString()}`); SPOT.visible = false; burst([a.s], 26, 1.4); shake(.05); sfxMove('SSR');
-    const sd = store.get('sdex', {}); const isNew = !sd[a.s.def.id]; if (!autoplay) { sd[a.s.def.id] = (sd[a.s.def.id] || 0) + 1; store.set('sdex', sd); }
-    runSpecials.push({ id: a.s.def.id, isNew: isNew && !autoplay });
-    if (isNew && !autoplay) showHint(`📖 NEW！ソロ「${a.def.name}」`, 1.4);
+    const sd = store.get('sdex', {}); const isNew = !sd[a.s.def.id]; { sd[a.s.def.id] = (sd[a.s.def.id] || 0) + 1; store.set('sdex', sd); }
+    runSpecials.push({ id: a.s.def.id, isNew: isNew });
+    if (isNew) showHint(`📖 NEW！ソロ「${a.def.name}」`, 1.4);
     activeSpecial = null; setDanceLabel(curDance); updateDanceUI();
   }
 }
@@ -1406,12 +1401,12 @@ const TITLES = [
 ];
 function earnTitles(r) {
   const td = store.get('tdex', {}), got = [];
-  TITLES.forEach(t => { try { if (t.test(r)) { got.push({ t, isNew: !td[t.id] }); if (!autoplay) td[t.id] = (td[t.id] || 0) + 1; } } catch (e) {} });
-  if (!autoplay) store.set('tdex', td); return got;
+  TITLES.forEach(t => { try { if (t.test(r)) { got.push({ t, isNew: !td[t.id] }); td[t.id] = (td[t.id] || 0) + 1; } } catch (e) {} });
+  store.set('tdex', td); return got;
 }
 function showResult() {
   state = 'result';
-  const n = arrivedCount, title = rankOf(hype), best = store.get('best3', 0), isNew = hype > best && !autoplay;
+  const n = arrivedCount, title = rankOf(hype), best = store.get('best3', 0), isNew = hype > best;
   if (isNew) store.set('best3', hype);
   resultData = { hype, title, n, caughtBy, comp: comparison(n), isNew };
   const likes = Math.round((hype * .37 + n * 120 + 3) * (caughtBy === 'dawn' ? (dawnBuzz ? 3 : .3) : 1));
@@ -1441,7 +1436,6 @@ function showResult() {
   (function roll() { const k = Math.min(1, (performance.now() - t0) / 1400), v = Math.round(likes * (1 - Math.pow(1 - k, 3))); el.textContent = `♥ ${v.toLocaleString()}　🔁 ${Math.round(v * .31).toLocaleString()}　拡散中…`; if (k < 1 && state === 'result') requestAnimationFrame(roll); })();
   if (AC) { const t = AC.currentTime; [523, 659, 784, 1046].forEach((f, i) => osc('triangle', f, t + i * .09, .3, .1, sfxBus)); }
   renderDex();
-  if (REC) setTimeout(stopRec, 2500);
 }
 
 // ============================================================
@@ -1515,18 +1509,12 @@ function frame() {
     ar.classList.toggle('hide', watchedAny || !incoming);
     ar.textContent = soon ? '⚠ 人が来る！' : '🚶 奥から人が来る…';
     $('watchLab').classList.toggle('hide', !watchedAny);
-    // デモ：自動で連打
-    if (autoplay) {
-      const danger = peds.some(p => p.watching || (p.coming && p.d > p.win[0] - 3) || p.phase === 'notice' || p.phase === 'pause');
-      if ((!danger || hype >= demoCatchAt) && Math.random() < dt * 10) tap();
-    }
   }
   if (hintTimer > 0) { hintTimer -= dt; if (hintTimer <= 0) $('hint').style.opacity = 0; }
 
   if (state === 'dawn') {
     energy = Math.max(0, energy - dt * CFG.decay); dance += (energy - dance) * Math.min(1, dt * (energy > dance ? 25 : 14));
     if (!dawnPhoto) { dispProg += (danceTaps / CFG.tapsPerDance - dispProg) * Math.min(1, dt * 10); const w = smooth(Math.min(1, Math.max(0, (dance - .06) / .22))); const pose = samplePose(curDance, dispProg); dancingSigns().forEach(s => s.figs.forEach(f => { if (!f.fixed) f.tgt = blendPose(f.rest, pose, w); })); }
-    if (autoplay && !dawnPhoto && Math.random() < dt * 10) tap();
     updateDawn(dt);
   }
   if (state === 'caught') {
@@ -1625,16 +1613,16 @@ setDawn(0);
 // ============================================================
 //  入力
 // ============================================================
-cv.addEventListener('pointerdown', e => { e.preventDefault(); if ((state === 'play' || state === 'dawn') && !autoplay) tap(); });
+cv.addEventListener('pointerdown', e => { e.preventDefault(); if ((state === 'play' || state === 'dawn')) tap(); });
 addEventListener('keydown', e => {
   if (e.repeat) return;
-  if (state === 'play' || state === 'dawn') { if (!autoplay && !['Escape', 'Tab', 'MetaLeft', 'MetaRight', 'AltLeft', 'ControlLeft'].includes(e.code)) { tap(); e.preventDefault(); } return; }
+  if (state === 'play' || state === 'dawn') { if (!['Escape', 'Tab', 'MetaLeft', 'MetaRight', 'AltLeft', 'ControlLeft'].includes(e.code)) { tap(); e.preventDefault(); } return; }
   if (!$('dexOv').classList.contains('hide')) { if (e.code === 'Escape') $('dexOv').classList.add('hide'); return; }
   if ((state === 'result' && performance.now() - resultShownAt > 600 || state === 'title') && (e.code === 'Space' || e.code === 'KeyR' || e.code === 'Enter')) { e.preventDefault(); startGame(); }
 });
 let resultShownAt = 0;
 new MutationObserver(() => { if (!$('result').classList.contains('hide')) resultShownAt = performance.now(); }).observe($('result'), { attributes: true });
-$('title').addEventListener('pointerdown', e => { if (REC || DEMO) return; e.preventDefault(); startGame(); tap(); });
+$('title').addEventListener('pointerdown', e => { e.preventDefault(); startGame(); tap(); });
 $('result').addEventListener('click', () => { if (performance.now() - resultShownAt > 600) startGame(); });
 $('retry').addEventListener('click', e => { e.stopPropagation(); startGame(); });
 ['more', 'site', 'phone', 'rDances'].forEach(id => $(id).addEventListener('click', e => e.stopPropagation()));
@@ -1685,7 +1673,7 @@ $('shareImg').addEventListener('click', async e => {
   setTimeout(() => open(intent(), '_blank', 'noopener'), 400);
 });
 const MORE = [{ slug: 'warabimochi', title: 'わらび餅職人', thumb: 'og.jpg' }, { slug: 'ichiman-lighter', title: '1万分の1ライター', thumb: 'og.png' }, { slug: 'mosamosa-trimming', title: 'モサモサわんこトリミング', thumb: 'og.jpg' }];
-$('moreList').innerHTML = MORE.map(m => `<a ${'hr'+'ef'}="../${m.slug}/"><img ${'sr'+'c'}="../${m.slug}/${m.thumb}" alt="" loading="lazy">${m.title}</a>`).join('');
+$('moreList').innerHTML = MORE.map(m => `<a ${'hr'+'ef="../'+m.slug+'/"'}><img ${'sr'+'c="../'+m.slug+'/'+m.thumb+'"'} alt="" loading="lazy">${m.title}</a>`).join('');
 
 let tipIdx = Math.random() * TIPS.length | 0;
 function showTip() { $('tip').textContent = '💡 コツ：' + TIPS[tipIdx++ % TIPS.length]; }
@@ -1739,29 +1727,6 @@ function renderDex() {
 }
 renderDex(); showTip();
 
-// ============================================================
-//  デモ・撮影モード（#demo / ?rec=1）：記録には残さない
-// ============================================================
-let recorder = null, recChunks = [];
-function stopRec() { if (recorder && recorder.state === 'recording') recorder.stop(); }
-if (DEMO) {
-  autoplay = true;
-  const ui = document.createElement('div'); ui.id = 'recUI';
-  ui.innerHTML = REC ? '<b>撮影モード</b><br><small>自動プレイを録画します（記録には残りません）</small><br><br><button class="btn" style="background:#1d5fd1;color:#fff">● 録画スタート</button>' : '<b>デモ</b><br><br><button class="btn" style="background:#1d5fd1;color:#fff">▶ 自動プレイ</button>';
-  document.body.appendChild(ui);
-  ui.querySelector('button').addEventListener('click', e => {
-    e.stopPropagation(); ui.remove(); initAudio();
-    if (REC && cv.captureStream && window.MediaRecorder) {
-      const stream = cv.captureStream(60); if (recDest) recDest.stream.getAudioTracks().forEach(tr => stream.addTrack(tr));
-      const mime = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'].find(t => MediaRecorder.isTypeSupported(t)) || '';
-      recorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 8e6 } : {}); recChunks = [];
-      recorder.ondataavailable = ev => ev.data.size && recChunks.push(ev.data);
-      recorder.onstop = () => { const b = new Blob(recChunks, { type: recorder.mimeType }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'pict-dance.' + (recorder.mimeType.includes('mp4') ? 'mp4' : 'webm'); document.body.appendChild(a); a.click(); a.remove(); };
-      recorder.start();
-    }
-    startGame();
-  });
-}
 if (DEBUG) {
   const d = document.createElement('div'); d.id = 'dbg';
   const rows = [['tapEnergy', .05, .5, .01, '連打1回のエネルギー'], ['decay', .5, 5, .1, '止まる速さ'], ['tapsPerDance', 3, 20, 1, '踊り1つの連打数'], ['susRate', .5, 6, .1, '怪しまれる速さ'], ['spawnMul', .3, 3, .05, '通行人の間隔'], ['shake', 0, 3, .1, '揺れ'], ['hitstop', 0, .15, .005, 'ヒットストップ秒']];
@@ -1771,7 +1736,7 @@ if (DEBUG) {
   ['click', 'pointerdown', 'keydown'].forEach(ev => d.addEventListener(ev, e => e.stopPropagation()));
   $('dbgHype').addEventListener('click', () => { hype += 3000; });
 }
-window.__pd = { get runDances() { return runDances; }, get cur() { return curDance; }, get state() { return state; }, get hype() { return hype; }, get peds() { return peds; }, get signs() { return signs; }, get resultData() { return resultData; }, set demoCatchAt(v) { demoCatchAt = v; }, addHype(v) { hype += v; }, makeShareImage, tap };
+window.__pd = { get runDances() { return runDances; }, get cur() { return curDance; }, get state() { return state; }, get hype() { return hype; }, get peds() { return peds; }, get signs() { return signs; }, get resultData() { return resultData; }, addHype(v) { hype += v; }, makeShareImage, tap };
 requestAnimationFrame(frame);
 </script>
 <div id="rhow" class="rhow-hide" role="dialog" aria-modal="true" aria-labelledby="rhowT"><div class="rhow-panel"><div class="rhow-body">
@@ -1908,10 +1873,6 @@ btns.forEach(function(b){
  ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
  b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
 });
-/* 撮影モード（?rec や #rec・#demo）では、動画に映らないように丸ボタンを隠す */
-function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(rec|demo)/.test(location.hash);}catch(e){return false;}}
-function applyRec(){if(fab)fab.hidden=rec();}
-applyRec();addEventListener('hashchange',applyRec);
 /* 丸ボタンはどの画面でも左上に出す。ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだだけ隠す（その画面の上にかぶらないように） */
 var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,#flavor,.modal';
 function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}

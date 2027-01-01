@@ -389,7 +389,7 @@ const Q=new URLSearchParams(location.search);
 const SLUG='ichirinsha-touge',URL_GAME='https://rickther1ck.com/ichirinsha-touge/';
 const INAPP=/Twitter|TwitterAndroid|XApp|Line\/|Instagram|FBAN|FBAV|FB_IAB|TikTok|musical_ly|BytedanceWebview|Threads|Discord|KAKAOTALK|; wv\)/i.test(navigator.userAgent)||Q.has('inapp')||location.hash==='#inapp';
 if(INAPP)document.body.classList.add('inapp');
-const DEMO=Q.has('demo')||Q.has('rec')||/demo|rec|sim|ogshot|tumbleshot|airshot|forestshot|resultshot|rankdemo|driftshot|autotest/.test(location.hash);
+const DEMO=/sim|ogshot|tumbleshot|airshot|forestshot|resultshot|rankdemo|driftshot|autotest/.test(location.hash);
 const DEBUG=Q.has('debug')||location.hash==='#debug';
 const TINFO=DEMO||DEBUG;
 if(TINFO){const d=document.createElement('div');d.id='tinfo';d.style.cssText='position:fixed;left:4px;bottom:4px;z-index:99;font:11px monospace;color:#0f0;background:rgba(0,0,0,.6);padding:2px 4px;pointer-events:none;white-space:pre';document.body.appendChild(d);addEventListener('error',e=>{d.textContent='ERR '+e.message+' @'+e.lineno+'\n'+d.textContent;window.__err=(window.__err||'')+e.message;});}
@@ -1456,8 +1456,8 @@ function shareX(){open('https://twitter.com/intent/tweet?text='+encodeURICompone
 function showImage(){const url=makeImage().toDataURL('image/png');$('mImg').src=url;$('dl').href=url;$('imgModal').classList.remove('hide');}
 $('shareImg').addEventListener('click',doShare);$('shareX').addEventListener('click',shareX);$('saveImg').addEventListener('click',showImage);$('mClose').addEventListener('click',()=>$('imgModal').classList.add('hide'));
 const RECS=[{slug:'ichiman-lighter',title:'1万分の1ライター'},{slug:'warabimochi',title:'わらび餅職人',thumb:'og.jpg'},{slug:'gunya-charger',title:'ぐにゃぐにゃ充電器、何秒で刺さる？'},{slug:'unagi',title:'ぬめぬめうなぎ掴み'},{slug:'yakitori-dart',title:'爆速焼き鳥ダーツ'},{slug:'chokokuto-chikyu',title:'彫刻刀で地球の中心まで、何秒で彫れる？'}];
-function renderRecs(){const box=$('recs');box.innerHTML='';RECS.slice().sort(()=>Math.random()-0.5).slice(0,3).forEach(g=>{const a=document.createElement('a');a.className='rec';a.href=`https://rickther1ck.com/${g.slug}/`;
- a.innerHTML=`<img loading="lazy" ${'sr'+'c'}="https://rickther1ck.com/${g.slug}/${g.thumb||'og.png'}" alt=""><div>${g.title}</div>`;box.appendChild(a);});}
+function renderRecs(){const box=$('recs');box.innerHTML='';RECS.slice().sort(()=>Math.random()-0.5).slice(0,3).forEach(g=>{const a=document.createElement('a');a.className='rec';a.href=`${'https://rickther1ck.com/'}${g.slug}/`;
+ a.innerHTML=`<img loading="lazy" ${'sr'+'c'}="${'https://rickther1ck.com/'}${g.slug}/${g.thumb||'og.png'}" alt=""><div>${g.title}</div>`;box.appendChild(a);});}
 function flash(a){const f=$('flash');f.style.transition='none';f.style.opacity=a;requestAnimationFrame(()=>{f.style.transition='opacity .4s';f.style.opacity=0;});}
 
 /* ===== HUD ===== */
@@ -1575,7 +1575,6 @@ resize();setView(FP);resetRun();state='title';requestAnimationFrame(loop);
 applyQL();
 setTimeout(()=>{try{const hid=[];scene.traverse(o=>{if(!o.visible){hid.push(o);o.visible=true;}});renderer.compile(scene,camera);hid.forEach(o=>o.visible=false);}catch(e){}
  renderer.render(scene,camera);window.__loadMs=performance.now();requestAnimationFrame(()=>requestAnimationFrame(()=>{const l=$('loading');if(l){l.style.transition='opacity .3s';l.style.opacity=0;setTimeout(()=>l.remove(),320);}}));},30);
-if(DEMO&&!/sim|ogshot|tumbleshot|airshot|forestshot|resultshot|rankdemo|driftshot|autotest/.test(location.hash)){setTimeout(()=>{if(state==='title')startGame();},600);}
 if(/sim/.test(location.hash)){window.__sim=true;setTimeout(()=>{const out=[];const run=(mode)=>{AP.mode=mode;startGame();let n=0;
   while(n<60*200){tick(1/60);n++;if(state==='result')break;}AP.sc=null;
   out.push(`${mode}: t${S.time.toFixed(1)} s${S.sMax.toFixed(0)} v${(S.topV*3.6).toFixed(0)}\n  ${S.timeout?'TIMEOUT':'GOAL'} T${S.tumbles} J${S.jumps}P${S.perfects} B${S.boosts} SC${Math.round(S.shortcutGain)}`);};
@@ -1733,10 +1732,6 @@ btns.forEach(function(b){
  ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
  b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
 });
-/* 撮影モード（?rec や #rec・#demo）では、動画に映らないように丸ボタンを隠す */
-function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(rec|demo)/.test(location.hash);}catch(e){return false;}}
-function applyRec(){if(fab)fab.hidden=rec();}
-applyRec();addEventListener('hashchange',applyRec);
 /* 丸ボタンはどの画面でも左上に出す。ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだだけ隠す（その画面の上にかぶらないように） */
 var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,#flavor,.modal';
 function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}

@@ -967,7 +967,7 @@ let PICK=null;
 const HAND={pork:2,cab:5,carrot:3,pman:3,moya:5},MAXTAP=6,MAXPIECES=84;
 function normMix(v){const m={};for(const i of ING){const t=v&&v[i.k]|0;if(t>0)m[i.k]=Math.min(MAXTAP,t);}return m;}
 function loadMix(){if(PICK)return PICK;let v=store.get('mix',null);if(!v||!Object.keys(normMix(v)).length)v={pork:3,cab:3};
-  if(location.hash==='#demo-all'||location.hash==='#preview-all')v={pork:2,cab:2,carrot:2,pman:2,moya:2};PICK=normMix(v);return PICK;}
+  if(location.hash==='#preview-all')v={pork:2,cab:2,carrot:2,pman:2,moya:2};PICK=normMix(v);return PICK;}
 function mixPieces(m){let n=0;for(const k in m)n+=m[k]*HAND[k];return n;}
 function mixLabel(m){m=normMix(m);const ks=ING.filter(i=>m[i.k]).map(i=>({n:i.name,t:m[i.k]}));if(!ks.length)return '';
   if(ks.length===1)return ks[0].n+(ks[0].t>=5?'だけマシマシ':'だけ');
@@ -1053,7 +1053,7 @@ function updateParticles(dt){
 function startGame(keep){
   clearTimeout(window.__lgT);$('legendFx').classList.add('hide');
   audioInit();
-  if(window.rickPlay&&!(typeof DEMO!=='undefined'&&DEMO))rickPlay(SLUG);
+  if(window.rickPlay)rickPlay(SLUG);
   if(!(keep&&G&&G.prePlaced)){G=newGame();clearFood();}parts=[];pops=[];state='play';snapCanvas=null;
   $('title').classList.add('hide');$('result').classList.add('hide');$('pick').classList.add('hide');$('hud').classList.remove('hide');$('bottom').classList.remove('hide');
   setCamMode('play');gotoStep(0);
@@ -1129,7 +1129,7 @@ function renderPick(){const m=G&&G.mix||{};const tot=mixPieces(m);
   $('pkMix').textContent=tot?'「'+mixLabel(m)+'」':'';
   const go=$('pkGo');go.disabled=!tot;go.textContent=tot?'これで焼く！':'具材をタップしてのせよう';$('pkReset').disabled=!tot;
   const last=store.get('mix',null);$('pkLast').style.display=last&&Object.keys(normMix(last)).length?'':'none';}
-function openPick(){if(DEMO){startGame();return;}audioInit();clearTimeout(window.__lgT);$('legendFx').classList.add('hide');
+function openPick(){audioInit();clearTimeout(window.__lgT);$('legendFx').classList.add('hide');
   G=newGame();G.mix={};G.prePlaced=true;clearFood();parts=[];pops=[];state='pick';snapCanvas=null;
   $('title').classList.add('hide');$('result').classList.add('hide');$('hud').classList.add('hide');$('bottom').classList.add('hide');
   renderPick();$('pick').classList.remove('hide');setCamMode('play');setSizzle(0.25);}
@@ -1602,7 +1602,7 @@ function makeShareImage(){const r=resultData;const S=1080;const c=document.creat
   g.fillText(`${r.legend?'✨伝説「'+r.legend+'」✨':'タイプ：'+r.style}　rickther1ck.com/yakisoba`,S/2,S-20);
   return c;}
 const OTHER=[{slug:'warabimochi',title:'わらび餅職人',e:'🍡',img:'og.jpg'},{slug:'ichiman-lighter',title:'1万分の1ライター',e:'🔥',img:'og.png'},{slug:'pict-dance',title:'ピクトさん、踊りだす',e:'🚶',img:'og.png'}];
-$('otherList').innerHTML=OTHER.map(o=>`<a ${'hr'+'ef'}="https://rickther1ck.com/${o.slug}/"><div class="th" style="background-image:url('${'https://rickther1ck.com/'}${o.slug}/${o.img}')">${''}</div><div class="t">${o.e} ${o.title}</div></a>`).join('');
+$('otherList').innerHTML=OTHER.map(o=>`<a ${'hr'+'ef'}="${'https://rickther1ck.com/'}${o.slug}/"><div class="th" style="background-image:url('${'https://rickther1ck.com/'}${o.slug}/${o.img}')">${''}</div><div class="t">${o.e} ${o.title}</div></a>`).join('');
 document.querySelectorAll('#otherList a,#allgames').forEach(a=>a.addEventListener('click',e=>e.stopPropagation()));
 
 function bucketColor(s,tone){const base=mix(RAW,COOKED,G.cooked);let c=s<=0.8?mix(base,SAUCE,s*1.25):mix(SAUCE,SAUCE2,Math.min(1,(s-0.8)/0.9));return tone?dark(c,0.94):c;}
@@ -1666,7 +1666,6 @@ function frame(t){
   let dt=Math.min(0.05,(t-last)/1000);last=t;AU.crk=0;
   let ud=dt*CFG.timeScale;if(hitstop>0){hitstop-=dt;ud=0;}
   if(G){
-    if(DEMO&&ud>0)updateDemo(ud);
     if(state==='play')updateStep(ud);
     else if(state==='reveal')updateReveal(ud);
     else if(state==='pick')updatePick(ud);
@@ -1687,26 +1686,6 @@ if(DEBUG){const d=$('dbg');d.classList.remove('hide');const R={cook:[.05,.5],bur
   d.querySelectorAll('input').forEach(i=>i.addEventListener('input',()=>{CFG[i.dataset.k]=parseFloat(i.value);i.nextElementSibling.textContent=i.value;}));
   d.addEventListener('pointerdown',e=>e.stopPropagation());d.addEventListener('click',e=>e.stopPropagation());}
 
-/* ================= DEMO (#demo / ?rec=1: autoplay for recording) ================= */
-let DEMO=location.hash.startsWith('#demo')||qs.has('rec');addEventListener('hashchange',()=>{DEMO=location.hash.startsWith('#demo')||qs.has('rec');if(location.hash==='#demo-all')PICK=null;});let demoT=0,demoK=0;
-function updateDemo(dt){
-  demoT+=dt;store.set=()=>{};
-  if(state==='title'){if(demoT>1.5){demoT=0;startGame();}return;}
-  if(state==='result'){if(demoT>5){demoT=0;startGame();}return;}
-  if(state!=='play')return;
-  const t=G.stepT,cx=500,cy=H/2;pointer.touch=false;pointer.in=true;
-  const go=(x,y,d)=>{pointer.wx=x;pointer.wy=y;pointer.down=d;};
-  if(G.step===0){if(t<0)return;go(cx+Math.cos(t*3.3)*330,cy+Math.sin(t*4.7)*H*0.3,true);if(t>8.6){pointer.down=false;endStep();}}
-  else if(G.step===1){waterHeld=t>-0.4&&t<0.75;if(t>0.9){const b=G.blocks[Math.floor(t*0.9)%3]||{x:cx,y:cy};go(b.x+Math.cos(t*9)*95,b.y+Math.sin(t*7)*85,true);}if(t>8){pointer.down=false;endStep();}}
-  else if(G.step===2){if(t<0.2)return;const u=(t-0.2)/1.9;if(u<1){const row=Math.floor(u*6);const fx=(u*6)%1;go(cx-300+600*(row%2?1-fx:fx),cy-H*0.28+H*0.56*u,true);}else{pointer.down=false;if(t>3)endStep();}}
-  else if(G.step===3){if(t<0)return;const fl=(t%1.8)<0.14&&t>1;if(t<6)go(cx-120+Math.cos(t*2.9)*200+(fl?(t%1.8)*3600:0),cy+Math.sin(t*4.1)*H*0.22,true);else pointer.down=false;if(t>8.5)endStep();}
-  else if(G.step===4){if(!G.pack||!G.pack.done)return;demoK+=dt;const P=(x,y,tool)=>{G.tool=tool;pointer.wx=x;pointer.wy=y;toolDown();};
-    if(!G.flags.d1&&demoK>0.4){G.flags.d1=1;for(let i=0;i<9;i++)P(PACK.cx+rnd(-220,220),PACK.cy+rnd(-150,150),'aonori');}
-    if(!G.flags.d2&&demoK>1.0){G.flags.d2=1;P(PACK.cx+150,PACK.cy+90,'beni');P(PACK.cx-170,PACK.cy-80,'beni');}
-    if(!G.flags.d3&&demoK>1.5){G.flags.d3=1;P(PACK.cx-30,PACK.cy-20,'katsuo');P(PACK.cx+60,PACK.cy+30,'katsuo');}
-    if(!G.flags.d4&&demoK>2.0){G.flags.d4=1;P(PACK.cx-180,PACK.cy-40,'mayo');for(let i=1;i<14;i++){pointer.wx=PACK.cx-180+i*28;pointer.wy=PACK.cy-40+(i%2?50:-10);G.curMayo.push([pointer.wx,pointer.wy]);}G.curMayo=null;}
-    if(demoK>3.2){demoK=0;endStep();}}
-}
 function runPreview(){store.set=()=>{};if(location.hash==='#preview-all'){PICK=null;}buildShowcase(true);{const z=[];const R=G.packR||{rx:170,ry:100};for(let i=0;i<=16;i++){z.push([PACK.cx-R.rx*0.8+i*R.rx*0.1,PACK.cy+(i%2?R.ry*0.45:-R.ry*0.45)+i*3]);}G.mayo.push(z);}state='play';G.scores=[95,93,96,92,97];G.notes=['いい焼き色！','きれいにほぐれた！','ジュワッと完璧！','香ばしい！','映える盛り付け！'];G.stats={koge:0.3,sauce:55,water:45,burnt:0,raw:0};
   $('title').classList.add('hide');startReveal();}
 addEventListener('hashchange',()=>{if(location.hash==='#preview-hero')window.__holdHero=1;if(((location.hash.startsWith('#preview-result')||location.hash==='#preview-all')||location.hash==='#preview-hero')&&state==='title')runPreview();});
@@ -1827,10 +1806,6 @@ btns.forEach(function(b){
  ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
  b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
 });
-/* 撮影モード（?rec や #rec・#demo）では、動画に映らないように丸ボタンを隠す */
-function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(rec|demo)/.test(location.hash);}catch(e){return false;}}
-function applyRec(){if(fab)fab.hidden=rec();}
-applyRec();addEventListener('hashchange',applyRec);
 /* 丸ボタンはどの画面でも左上に出す。ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだだけ隠す（その画面の上にかぶらないように） */
 var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,#flavor,.modal';
 function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}

@@ -267,11 +267,9 @@ a.xshare{background:#111;color:#fff;border-color:#111;box-shadow:0 3px 0 #555}
 const SLUG='racket-nage';
 const $=id=>document.getElementById(id);
 const Q=new URLSearchParams(location.search);
-const AUTO=Q.has('auto');                 // テスト・デモ用の自動プレイ
-const AUTO_ERR=parseFloat(Q.get('auto')||'0')||0;
 const OGSHOT=Q.has('og');
 const DEBUG=Q.get('debug')==='1';
-const NOREC=AUTO||OGSHOT||/demo|debug|test|rec/.test(location.hash)||/[?&](rec|debug|test|demo)(=|&|$)/.test(location.search);
+const NOREC=OGSHOT||/demo|debug|test|rec/.test(location.hash)||/[?&](rec|debug|test|demo)(=|&|$)/.test(location.search);
 const MOBILE=/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
 if(/Twitter|TwitterAndroid|Line\/|Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent)||Q.has('inapp'))document.body.classList.add('inapp');
 
@@ -773,7 +771,7 @@ function hitRadius(type){return CFG.hitR*ITEMS[type].r*(1-Math.min(rally,40)*0.0
 
 /* ---------- 研究用の離脱記録（全ゲーム共通の形：/api/exit に1プレイ1回） ---------- */
 const EXIT={on:false,sent:false,step:'',t0:0,retries:-1};
-function exitAllowed(){return !AUTO&&!OGSHOT&&location.protocol==='https:'&&/(^|\.)rickther1ck\.com$/.test(location.hostname)&&!/demo|debug|test|rec/.test(location.hash)&&!/[?&](rec|debug|test|demo)(=|&|$)/.test(location.search)}
+function exitAllowed(){return !OGSHOT&&location.protocol==='https:'&&/(^|\.)rickther1ck\.com$/.test(location.hostname)&&!/demo|debug|test|rec/.test(location.hash)&&!/[?&](rec|debug|test|demo)(=|&|$)/.test(location.search)}
 function exitStart(){if(EXIT.on&&!EXIT.sent)exitSend(0);EXIT.retries++;EXIT.on=true;EXIT.sent=false;EXIT.step='1-ラリー';EXIT.t0=performance.now()}
 function exitStep(s){if(EXIT.on&&!EXIT.sent)EXIT.step=s}
 function exitSend(done){if(!EXIT.on||EXIT.sent)return;EXIT.sent=true;if(!exitAllowed())return;
@@ -1323,7 +1321,6 @@ function tick(rdt){
   const dt=rdt*timeScale;
   if(state==='title'||state==='play'){
     if(state==='title'){if(!balls.some(b=>b.owner===0)){const b=newBall(0);b.holdT=0.6;}autoPlay(dt,0.35);}
-    if(state==='play'&&AUTO)autoPlay(dt,AUTO_ERR);
     acc+=dt;let n=0;while(acc>=STEP&&n<12){simStep(STEP);acc-=STEP;n++;}
   }else if(state==='replay'){acc=0;updReplay(rdt);}
   updParts(dt);
@@ -1396,7 +1393,6 @@ function render(rdt){
 /* ---------- 起動 ---------- */
 $('tbest').textContent='ベスト：'+best+'回';
 startToss();
-if(AUTO){setTimeout(startGame,300);}
 if(OGSHOT){$('title').classList.add('hide');
   // og画像用の止め絵：回転するラケットがボールをとらえる瞬間＋乱入した部長
   setTimeout(()=>{clearWorld();CAM0.set(-2.6,2.4,15.6);LOOK0.set(-0.4,1.6,6);camP.copy(CAM0);camL.copy(LOOK0);
@@ -1508,10 +1504,6 @@ btns.forEach(function(b){
  ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
  b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
 });
-/* 撮影モード（?rec や #rec・#demo）では、動画に映らないように丸ボタンを隠す */
-function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(rec|demo)/.test(location.hash);}catch(e){return false;}}
-function applyRec(){if(fab)fab.hidden=rec();}
-applyRec();addEventListener('hashchange',applyRec);
 /* 丸ボタンはどの画面でも左上に出す。ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだだけ隠す（その画面の上にかぶらないように） */
 var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,.modal';
 function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}

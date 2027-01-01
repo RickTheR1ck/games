@@ -1095,7 +1095,6 @@ const rpick = a => a[Math.floor(Math.random() * a.length)];
 
 // ================= サウンド =================
 const AC = window.AudioContext || window.webkitAudioContext;
-let recOut = null;
 let ac = null, master = null, noiseBuf = null, roar = null, revIn = null; const B = {};
 let distCurve = null;
 function route(g, o){ let n = g;
@@ -1109,7 +1108,7 @@ function audioInit(){
   if (!AC) return;
   try {
     ac = new AC(); master = ac.createGain(); master.gain.value = save.muted ? 0 : .8;
-    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; master.connect(comp); comp.connect(ac.destination); recOut = comp;
+    const comp = ac.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; master.connect(comp); comp.connect(ac.destination);
     try { const conv = ac.createConvolver(); const len = Math.floor(ac.sampleRate * 1.1); const ir = ac.createBuffer(2, len, ac.sampleRate);
       for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.4); }
       conv.buffer = ir; revIn = ac.createGain(); revIn.gain.value = .6; const hp = ac.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 350; revIn.connect(hp); hp.connect(conv); conv.connect(master); } catch (e) { revIn = null; }
@@ -1379,7 +1378,7 @@ function strike(power, byPheno, isTest){
   sparks(Math.round(26 * power), 0xffd890, power);
   sparkLight.position.copy(wheelWorld()); sparkLight.intensity = 3 * power;
   bubbleUp(2 + Math.floor(Math.random() * 3));
-  if (!isTest || REC) phOnStrike(it);
+  if (!isTest) phOnStrike(it);
   if (!isTest) maybePheno();
   updateHud();
   if (it.id === 'fire') { startFireSeq(); persist(); return; }
@@ -1437,7 +1436,7 @@ function ignite(){
   const tall = camera.aspect < .8; camDistT = baseDist * (tall ? .95 : .82); camLookYT = tall ? 1.15 : .45;
   $('fireBig').innerHTML = ['点', 'い', 'た', '。'].map((c, i) => '<span class="ch" style="animation-delay:' + (i * .13) + 's">' + c + '</span>').join('');
   $('fireSub').innerHTML = testRun ? '' : save.strikes.toLocaleString() + '回目で、確率 1/10000 を引いた。<small>伝説・出現率 0.01%・通算 ' + save.fires + ' 回目の点火</small>';
-  setTimeout(() => { $('fireOv').classList.remove('hide'); fireShownAt = performance.now(); }, 650);
+  setTimeout(() => { $('fireOv').classList.remove('hide'); }, 650);
   confettiT = 3.5;
 }
 function extinguish(){
@@ -1457,9 +1456,8 @@ function duck(on){ if (!ac || !master) return; const t = ac.currentTime; master.
 function startFireSeq(){
   state = 'fireseq'; if (autoOn) setAuto(false); document.body.classList.add('cine');
   let steps = [];
-  if (fsForce) { steps = fsForce.slice(); fsForce = null; }
-  else { if (Math.random() < P.fsFake) steps.push('fake'); if (Math.random() < P.fsPuchun) steps.push('puchun'); steps.push('silence'); }
-  fs = { steps, i: 0, t: 0, soma: !REC && Math.random() < P.fsSoma, sub: {} };
+  { if (Math.random() < P.fsFake) steps.push('fake'); if (Math.random() < P.fsPuchun) steps.push('puchun'); steps.push('silence'); }
+  fs = { steps, i: 0, t: 0, soma: Math.random() < P.fsSoma, sub: {} };
   enterStep();
 }
 function enterStep(){
@@ -1524,107 +1522,6 @@ function updateFireSeq(rdt){
 }
 
 
-// ================= 撮影モード（?rec=1） =================
-// 約25秒のデモを自動で再生し、画面と音を動画ファイルに保存する。記録（回数・図鑑）には残らない。
-const REC = /[?&]rec=1/.test(location.search) || location.hash === '#rec';
-let rec = null, fsForce = null, cardShownAt = 0, fireShownAt = 0;
-const RCOL = ['#9aa3b2', '#4fa3ff', '#ffc83d', '#ff6bd6', '#a860ff', '#ff7a1a', '#3dffcf'];
-const DEMO = [
-  [0.6, 'chikuwa'], [1.6, 'roach'], [2.5, 'spark'], [3.4, 'pigeon'], [5.1, 'ojisan'],
-  [5.7, 'ph:eyes'], [6.1, 'duck'], [6.7, 'ph:dancer'], [7.0, 'egg'], [7.9, 'coin10'], [8.8, 'saturn'],
-  [10.9, 'tissue'], [11.5, 'ph:beatbuddy'], [11.8, 'banana'], [12.7, 'octo'], [13.6, 'blackhole'],
-  [16.5, 'spark'], [17.4, 'fire'], [27.0, 'end']
-];
-function recStart(){
-  audioInit();
-  const w = canvas.width, h = canvas.height;
-  const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const cx = cv.getContext('2d');
-  let stream = null; try { stream = cv.captureStream(60); } catch (e) {}
-  if (stream && ac && recOut && ac.createMediaStreamDestination) { const d = ac.createMediaStreamDestination(); recOut.connect(d); d.stream.getAudioTracks().forEach(t => stream.addTrack(t)); }
-  const types = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4;codecs=avc1,opus', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
-  const mime = (window.MediaRecorder && types.find(t => MediaRecorder.isTypeSupported(t))) || '';
-  let mr = null; try { if (stream && window.MediaRecorder) mr = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 14000000 } : undefined); } catch (e) { mr = null; }
-  const chunks = [];
-  if (mr) { mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; mr.onstop = () => recSave(chunks, mr.mimeType || mime); mr.start(250); }
-  rec = { cv, cx, mr, t0: performance.now(), i: 0 };
-  recolorLighter(new THREE.Color(0xff3b4f));
-}
-function recUpdate(){
-  const t = (performance.now() - rec.t0) / 1000; const ev = DEMO[rec.i]; if (!ev || t < ev[0]) return;
-  const id = ev[1];
-  if (id === 'end') { rec.i++; activePh.slice().forEach(phEnd); if (rec.mr && rec.mr.state !== 'inactive') rec.mr.stop(); else recSave([], ''); return; }
-  if (id.indexOf('ph:') === 0) { phStart(id.slice(3)); rec.i++; return; }
-  if (state !== 'idle') return;
-  if (id === 'fire') { activePh.slice().forEach(phEnd); fsForce = ['fake', 'silence']; }
-  forceNext = ITEM_BY[id]; strike(1.15, false, true); rec.i++;
-}
-function recSave(chunks, mime){
-  const done = rec; rec = null; if (!done) return;
-  const msg = $('title'); msg.classList.remove('hide');
-  if (!chunks.length) { msg.innerHTML = '<div class="sub">このブラウザでは録画できませんでした。<br>Chrome か Edge で開いてください。</div>'; return; }
-  const ext = /mp4/.test(mime) ? 'mp4' : 'webm';
-  const blob = new Blob(chunks, { type: mime || 'video/' + ext });
-  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'ichiman-lighter-play.' + ext; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
-  msg.innerHTML = '<div><h1><span class="b">保存しました</span></h1><div class="sub">ichiman-lighter-play.' + ext + '（' + (blob.size / 1048576).toFixed(1) + 'MB）' + (ext === 'webm' ? '<br>WebM形式です。XにはMP4で投稿してください。' : '') + '</div></div><div class="go" id="recAgain">もう一度撮る</div>';
-  $('recAgain').addEventListener('click', e => { e.stopPropagation(); location.reload(); });
-}
-function bgLayer(cx, W, H, id, inner, outer, ax, ay){ const el = $(id); const op = el ? parseFloat(getComputedStyle(el).opacity) : 0; if (op < .01) return; const g = cx.createRadialGradient(W * ax, H * ay, 0, W * ax, H * ay, Math.max(W, H) * .75); g.addColorStop(0, inner); g.addColorStop(1, outer); cx.globalAlpha = op; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
-const JPF = '"Hiragino Sans","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP",sans-serif';
-function recDraw(){
-  const cx = rec.cx, W = rec.cv.width, H = rec.cv.height, d = W / window.innerWidth, nowp = performance.now();
-  // 背景
-  const g0 = cx.createRadialGradient(W * .5, H * .42, 0, W * .5, H * .42, Math.max(W, H) * .72); g0.addColorStop(0, '#241d33'); g0.addColorStop(1, '#0c0a12'); cx.fillStyle = g0; cx.fillRect(0, 0, W, H);
-  bgLayer(cx, W, H, 'bgSpace', '#20185a', '#010207', .28, .26); bgLayer(cx, W, H, 'bgBlack', '#000', '#000', .5, .5);
-  bgLayer(cx, W, H, 'bgLit', '#5a2a12', '#070403', .5, .4); bgLayer(cx, W, H, 'bgUr', '#2a1240', '#06030b', .5, .42); bgLayer(cx, W, H, 'bgKai', '#0b2a28', '#020807', .5, .42);
-  cx.drawImage(canvas, 0, 0, W, H);
-  // 暗転のスポットライト
-  const vop = parseFloat(getComputedStyle(veilEl).opacity);
-  if (vop > .01) { const st = veilEl.style; const vx = parseFloat(st.getPropertyValue('--vx')) || 50, vy = parseFloat(st.getPropertyValue('--vy')) || 52, vr = parseFloat(st.getPropertyValue('--vr')) || 12;
-    const R = Math.hypot(W, H) / 100; const g = cx.createRadialGradient(W * vx / 100, H * vy / 100, 0, W * vx / 100, H * vy / 100, R * (vr + 18));
-    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(vr / (vr + 18), 'rgba(0,0,0,.2)'); g.addColorStop(1, 'rgba(0,0,0,.97)'); cx.globalAlpha = vop; cx.fillStyle = g; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
-  // 点いた。
-  if (!$('fireOv').classList.contains('hide') && fireShownAt) {
-    const k = Math.min(1, (nowp - fireShownAt) / 700); const e = 1 + 2.4 * Math.pow(1 - k, 3); const fsz = Math.min(window.innerWidth * .26, 140) * d;
-    cx.save(); cx.translate(W / 2, H * .09 + fsz * .55); cx.scale(e, e); cx.globalAlpha = Math.min(1, k * 2);
-    cx.font = '900 ' + fsz + 'px ' + JPF; cx.textAlign = 'center'; cx.textBaseline = 'middle';
-    const g = cx.createLinearGradient(0, -fsz / 2, 0, fsz / 2); g.addColorStop(0, '#fff6c2'); g.addColorStop(.45, '#ffb030'); g.addColorStop(1, '#ff3a10');
-    cx.shadowColor = 'rgba(255,120,20,.85)'; cx.shadowBlur = 30 * d; cx.fillStyle = g; cx.fillText('点いた。', 0, 0); cx.restore();
-  }
-  // 結果カード
-  if (cardEl.classList.contains('show')) {
-    const k = Math.min(1, (nowp - cardShownAt) / 320); const ee = 1 + 2.4 * Math.pow(k - 1, 3) + 1.4 * Math.pow(k - 1, 2);
-    const r = +((cardEl.className.match(/r(\d)/) || [0, 0])[1]); const col = RCOL[r];
-    const bw = Math.min(window.innerWidth * .92, 420) * d, bh = 92 * d; const bx = (W - bw) / 2 + (cardEl.classList.contains('glitch') ? (Math.random() - .5) * 18 * d : 0); const by = H - 64 * d - bh + (1 - ee) * 24 * d;
-    cx.save(); cx.globalAlpha = Math.min(1, k * 1.4);
-    cx.shadowColor = col; cx.shadowBlur = r >= 2 ? 26 * d : 8 * d; cx.fillStyle = 'rgba(14,12,20,.86)';
-    cx.beginPath(); cx.roundRect(bx, by, bw, bh, 16 * d); cx.fill(); cx.shadowBlur = 0; cx.lineWidth = 2 * d; cx.strokeStyle = col; cx.stroke();
-    const rk = cardEl.querySelector('.rar') ? cardEl.querySelector('.rar').textContent : ''; const nm = cardEl.querySelector('.nm') ? cardEl.querySelector('.nm').textContent : '';
-    const ds = cardEl.querySelector('.ds') ? cardEl.querySelector('.ds').textContent : ''; const mt = cardEl.querySelector('.meta') ? cardEl.querySelector('.meta').textContent : '';
-    cx.font = '900 ' + (12 * d) + 'px ' + JPF; const rw = cx.measureText(rk).width + 16 * d;
-    cx.fillStyle = col; cx.beginPath(); cx.roundRect(bx + 16 * d, by + 15 * d, rw, 20 * d, 6 * d); cx.fill();
-    cx.fillStyle = r >= 4 && r !== 5 ? '#000' : '#111'; if (r === 4 || r === 6) { cx.fillStyle = '#0b0710'; cx.fillRect(bx + 16 * d, by + 15 * d, rw, 20 * d); cx.fillStyle = col; }
-    cx.textBaseline = 'middle'; cx.textAlign = 'left'; cx.fillText(rk, bx + 24 * d, by + 25.5 * d);
-    cx.fillStyle = '#f5f1ea'; cx.font = '900 ' + (22 * d) + 'px ' + JPF; cx.fillText(nm, bx + 24 * d + rw, by + 26 * d);
-    cx.fillStyle = '#d8d2e2'; cx.font = '500 ' + (13 * d) + 'px ' + JPF; cx.fillText(ds, bx + 16 * d, by + 54 * d);
-    cx.fillStyle = '#a59fb3'; cx.font = '500 ' + (11 * d) + 'px ' + JPF; cx.fillText(mt, bx + 16 * d, by + 75 * d);
-    cx.restore();
-  }
-  // フラッシュ
-  const fcs = getComputedStyle(flashEl); const fop = parseFloat(fcs.opacity);
-  if (fop > .01) { cx.globalAlpha = fop; cx.fillStyle = fcs.backgroundColor; cx.fillRect(0, 0, W, H); cx.globalAlpha = 1; }
-  // ロゴ
-  cx.textBaseline = 'top'; cx.textAlign = 'left'; cx.shadowColor = 'rgba(0,0,0,.6)'; cx.shadowBlur = 8 * d;
-  cx.font = '900 ' + (20 * d) + 'px ' + JPF; const lg = cx.createLinearGradient(0, 14 * d, 0, 40 * d); lg.addColorStop(0, '#ffe58a'); lg.addColorStop(1, '#ff6a1f'); cx.fillStyle = lg; cx.fillText('1万分の1', 16 * d, 16 * d);
-  const lw = cx.measureText('1万分の1').width; cx.fillStyle = '#f5f1ea'; cx.fillText('ライター', 16 * d + lw + 6 * d, 16 * d);
-  cx.font = '700 ' + (13 * d) + 'px ' + JPF; cx.textAlign = 'right'; cx.textBaseline = 'bottom'; cx.fillStyle = 'rgba(245,241,234,.75)'; cx.fillText('rickther1ck.com', W - 16 * d, H - 14 * d);
-  cx.shadowBlur = 0;
-}
-if (REC) {
-  const t = $('title'); t.querySelector('.go').textContent = '● 録画スタート';
-  t.querySelector('.sub').innerHTML = '撮影モード：約25秒のデモを自動で再生して<br>動画ファイルに保存します（記録には残りません）';
-  $('titleRec').textContent = 'ブラウザのウィンドウの大きさ＝動画の大きさになります';
-}
-
 // ================= 現象 =================
 const PH = {}, PH_LIST = [];
 function defP(d){ PH[d.id] = d; PH_LIST.push(d); }
@@ -1639,7 +1536,7 @@ function phStart(id){
   const a = { d, t: 0, rt: 0, dur: d.dur || Infinity, g: new THREE.Group(), st: {}, ending: false, endT: 0 };
   scene.add(a.g); activePh.push(a);
   try { d.start(a); } catch (e) { console.warn(e); }
-  const isNew = !save.pheno[id]; if (!REC) { save.pheno[id] = (save.pheno[id] || 0) + 1; persist(); }
+  const isNew = !save.pheno[id]; save.pheno[id] = (save.pheno[id] || 0) + 1; persist();
   banner('異変：' + d.name, isNew);
   updateHud();
   return a;
@@ -2001,8 +1898,7 @@ function showCard(it, isNew, wasFake){
   cardEl.querySelector('.ds').textContent = wasFake ? '…ガセ演出でした。' : it.desc;
   const g = save.got[it.id];
   cardEl.querySelector('.meta').textContent = R.name + '・' + (it.r === 6 ? '現象中だけ出る' : '出現率 ' + rate(it)) + (g ? '・これまで ' + g.n + ' 回' : '');
-  if (REC) cardEl.querySelector('.meta').textContent = R.name + '・' + (it.r === 6 ? '現象中だけ出る' : '出現率 ' + rate(it));
-  void cardEl.offsetWidth; cardEl.classList.add('show'); cardShownAt = performance.now();
+  void cardEl.offsetWidth; cardEl.classList.add('show');
 }
 function hideCard(){ cardEl.classList.remove('show'); }
 const bannerEl = $('banner');
@@ -2138,7 +2034,6 @@ function startGame(){
   audioInit(); sfx.ui();
   recolorLighter(randomLighterColor());
   $('title').classList.add('hide'); document.body.classList.remove('titling'); state = 'idle'; camLookYT = 0; updateHud();
-  if (REC) recStart();
 }
 ['pointerdown', 'pointerup', 'click', 'touchend'].forEach(ev => $('title').addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); startGame(); }));
 /* タイトルの「ゲーム一覧」リンクを押したときは、ゲームを始めずにそのまま移動する */
@@ -2185,7 +2080,6 @@ function frame(nowMs){
   T += dt;
   step(dt, rdt);
   renderer.render(scene, camera);
-  if (rec) { try { recUpdate(); recDraw(); } catch (e) { console.warn(e); } }
 }
 function step(dt, rdt){
   const fdt = dt * freezeK;
@@ -2434,10 +2328,6 @@ btns.forEach(function(b){
  ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
  b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
 });
-/* 撮影モード（?rec や #rec・#demo）では、動画に映らないように丸ボタンを隠す */
-function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(rec|demo)/.test(location.hash);}catch(e){return false;}}
-function applyRec(){if(fab)fab.hidden=rec();}
-applyRec();addEventListener('hashchange',applyRec);
 /* 丸ボタンはどの画面でも左上に出す。ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだだけ隠す（その画面の上にかぶらないように） */
 var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,#flavor,.modal';
 function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}

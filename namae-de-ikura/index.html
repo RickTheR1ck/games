@@ -365,11 +365,10 @@ body.inapp #sheet{padding-bottom:calc(env(safe-area-inset-bottom) + 92px)}
 window.addEventListener('error',e=>{const el=document.getElementById('err');el.style.display='block';el.textContent='エラー: '+e.message;});
 const SLUG='namae-de-ikura';
 const PARAMS=new URLSearchParams(location.search);
-const REC=PARAMS.has('rec')||/#(rec|demo)/.test(location.hash);
 const DEBUG=PARAMS.get('debug')==='1'||location.hash==='#debug';
 const CFG={stepMs:650,pauseMs:420,shake:1,hitstop:70,nameW:1};
 function lsGet(k,d){try{const v=localStorage.getItem(SLUG+'_'+k);return v==null?d:JSON.parse(v);}catch(e){return d;}}
-function lsSet(k,v){if(REC)return;try{localStorage.setItem(SLUG+'_'+k,JSON.stringify(v));}catch(e){}}
+function lsSet(k,v){try{localStorage.setItem(SLUG+'_'+k,JSON.stringify(v));}catch(e){}}
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 if(/Twitter|TwitterAndroid|Line\/|Instagram|FBAN|FBAV|TikTok|musical_ly/i.test(navigator.userAgent)||PARAMS.has('inapp'))document.body.classList.add('inapp');
@@ -1526,7 +1525,7 @@ async function startAppraise(raw){
   if(running)return;
   if(!init3D())return;
   running=true;skip=false;curName=normName(raw);
-  if(!REC&&window.rickPlay)rickPlay(SLUG);
+  if(window.rickPlay)rickPlay(SLUG);
   const st=drawStats();
   result=evaluate(raw,st,CFG.nameW);
   show('app');show3D();resetPainting();drawPlate(result.name||'無題');
@@ -1679,16 +1678,6 @@ window.addEventListener('keydown',e=>{
 
 /* ================= デバッグ ================= */
 if(DEBUG){const d=$('dbg');d.style.display='block';const sl=[['stepMs',200,1500,10],['pauseMs',0,1200,10],['shake',0,3,0.1],['hitstop',0,200,5],['nameW',0.3,2,0.05]];const tb=document.createElement('div');tb.textContent='会場: ';for(let i=0;i<TIERS.length;i++){const b=document.createElement('button');b.textContent=i;b.style.margin='2px';b.addEventListener('click',()=>{if(!init3D())return;drawPlate('テスト');show('app');show3D();$('appTitleT').textContent='会場'+i;setTier(i,false);});tb.appendChild(b);}d.appendChild(tb);for(const [k,a,b,s] of sl){const l=document.createElement('label');l.innerHTML=k+' <span>'+CFG[k]+'</span><br>';const i=document.createElement('input');i.type='range';i.min=a;i.max=b;i.step=s;i.value=CFG[k];i.addEventListener('input',()=>{CFG[k]=+i.value;l.querySelector('span').textContent=i.value;});l.appendChild(i);d.appendChild(l);}['pointerdown','click'].forEach(ev=>d.addEventListener(ev,e=>e.stopPropagation()));}
-
-/* ================= 撮影モード（?rec=1） ================= */
-if(REC){
-  setTimeout(()=>{startDraw(true);const pts=[];for(let a=0;a<=Math.PI*2+0.1;a+=0.12)pts.push([320+Math.cos(a)*150*(1+0.1*Math.sin(a*3)),330+Math.sin(a)*130]);
-    const strokesR=[pts,[[230,230],[200,120],[280,200]],[[400,200],[450,110],[430,230]],[[270,320],[272,322]],[[380,320],[382,322]],[[300,390],[330,410],[360,390]],[[470,380],[560,370],[540,280]]];
-    let si=0,pi=0;penSize=11;
-    const iv=setInterval(()=>{const s=strokesR[si];if(!s){clearInterval(iv);setTimeout(()=>{startName('');const RN=PARAMS.get('name')||'ちくわ';setTimeout(()=>{$('nameIn').value=RN;setTimeout(()=>startAppraise(RN),900);},600);},500);return;}
-      if(pi===0)usedColors.add(penColor);if(pi>0)seg({x:s[pi-1][0],y:s[pi-1][1]},{x:s[pi][0],y:s[pi][1]});pi++;if(pi>=s.length){si++;pi=0;}},16);
-  },800);
-}
 </script>
 <!-- rk-menu:start サイト共通のメニュー（左上の丸い≡ボタンで開く。どの画面でも左上に固定。遊び方とサイト内のリンク。ゲームの処理・セーブデータには触らない） -->
 <button type="button" id="rkFab" class="rk-menu-open" aria-label="メニュー（遊び方・ゲーム一覧）" title="メニュー" aria-haspopup="dialog" aria-controls="rkMenu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4.5" y="6" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="10.8" width="15" height="2.4" rx="1.2"/><rect x="4.5" y="15.6" width="15" height="2.4" rx="1.2"/></svg></button>
@@ -1786,10 +1775,6 @@ btns.forEach(function(b){
  ['keydown','keyup'].forEach(function(t){b.addEventListener(t,function(e){if(e.key===' '||e.key==='Enter'||e.key==='Spacebar')e.stopPropagation();});});
  b.addEventListener('click',function(e){e.preventDefault();open(b,e.detail===0);});
 });
-/* 撮影モード（?rec や #rec・#demo）では、動画に映らないように丸ボタンを隠す */
-function rec(){try{return new URLSearchParams(location.search).has('rec')||/^#(rec|demo)/.test(location.hash);}catch(e){return false;}}
-function applyRec(){if(fab)fab.hidden=rec();}
-applyRec();addEventListener('hashchange',applyRec);
 /* 丸ボタンはどの画面でも左上に出す。ゲームの「遊び方」「図鑑」などの画面（画面の1/4以上をおおうもの）が開いているあいだだけ隠す（その画面の上にかぶらないように） */
 var OVL='#rhow,#howto,#howM,#shareM,#howModal,#dex,#dexOv,#dexModal,#zukan,#rzukan,#imgModal,#imgView,#rkModal,#zkModal,#flavor,.modal';
 function shown(e){if(!e||e.closest('#rkMenu'))return false;var c=getComputedStyle(e);if(c.display==='none'||c.visibility==='hidden'||parseFloat(c.opacity)<0.05)return false;var r=e.getBoundingClientRect();return r.width*r.height>=innerWidth*innerHeight*0.25;}
